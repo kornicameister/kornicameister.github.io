@@ -62,7 +62,7 @@ We will build one Astro static site in this repository with three routes.
 ## Sources
 
 - `index.html` and `LICENSE` on `master` of this repository.
-- CV repository (local checkout `/Users/tomasztrebski/dev/CV`): `CLAUDE.md`, `Makefile` (target `web`), `web/astro.config.mjs`, `web/package.json`, `.github/workflows/deploy-web.yml`, `.github/workflows/ci.yml`.
+- [CV repository](https://github.com/kornicameister/CV), including its [build targets](https://github.com/kornicameister/CV/blob/HEAD/Makefile), [web configuration](https://github.com/kornicameister/CV/tree/HEAD/web) and [workflows](https://github.com/kornicameister/CV/tree/HEAD/.github/workflows).
 - https://docs.github.com/en/pages (Pages behaviour, custom domains, publishing source; not yet verified for the claims below).
 - https://docs.astro.build/en/guides/content-collections/ and https://docs.astro.build/en/recipes/rss/
 
