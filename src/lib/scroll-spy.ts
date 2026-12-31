@@ -2,6 +2,25 @@ const WIDE_VIEWPORT = '(min-width: 68.75rem)';
 /** Slack, in px, below a section's scroll-margin-top: a section is "in view" once its top is above that line. */
 const READING_SLACK = 32;
 
+/** Decode a URL fragment; a malformed one is treated as empty instead of throwing. */
+export function decodeHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash.replace(/^#/, ''));
+  } catch {
+    return '';
+  }
+}
+
+/** Scroll a horizontal strip so that the link is centred. Does nothing when the strip does not scroll. */
+export function keepVisible(
+  strip: HTMLElement | null,
+  link: HTMLElement,
+): void {
+  if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+  const room = strip.clientWidth - link.offsetWidth;
+  strip.scrollTo({ left: link.offsetLeft - room / 2 });
+}
+
 /**
  * Progressive enhancement for the section navigation (ScrollSpyNav.astro).
  * Without this script the nav is a plain list of anchors. With it, the section in view is
@@ -9,23 +28,29 @@ const READING_SLACK = 32;
  *
  * A scroll listener is used instead of IntersectionObserver on purpose: the question is
  * "which heading has crossed the reading line", which intersection events do not report
- * reliably for short sections.
+ * reliably for short sections. Above the first section nothing is current; at the very
+ * bottom of the page the last section is.
  */
 export function initScrollSpy(nav: HTMLElement): void {
   const links: HTMLAnchorElement[] = Array.from(
     nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
   );
   const targets: (HTMLElement | null)[] = links.map((link) =>
-    document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    document.getElementById(decodeHash(link.hash)),
   );
   const strip = nav.querySelector<HTMLElement>('ol');
-  const nodes = Array.from(nav.querySelectorAll<SVGElement>('.node'));
   const wide: MediaQueryList = window.matchMedia(WIDE_VIEWPORT);
+  const nodes = Array.from(nav.querySelectorAll<SVGElement>('.node'));
   let frame = 0;
-  let shown = -1;
+  let shown = -2;
 
   function activeIndex(): number {
-    let active = 0;
+    const atEnd =
+      window.scrollY > 0 &&
+      window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+    if (atEnd) return links.length - 1;
+    let active = -1;
     targets.forEach((target, index) => {
       if (!target) return;
       const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
@@ -33,12 +58,6 @@ export function initScrollSpy(nav: HTMLElement): void {
         active = index;
     });
     return active;
-  }
-
-  function keepVisible(link: HTMLAnchorElement): void {
-    if (!strip || wide.matches) return;
-    const room = strip.clientWidth - link.offsetWidth;
-    strip.scrollTo({ left: link.offsetLeft - room / 2 });
   }
 
   function update(): void {
@@ -54,7 +73,7 @@ export function initScrollSpy(nav: HTMLElement): void {
       node.classList.toggle('is-active', index === active),
     );
     const link = links[active];
-    if (link) keepVisible(link);
+    if (link && !wide.matches) keepVisible(strip, link);
   }
 
   function schedule(): void {
