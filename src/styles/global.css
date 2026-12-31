@@ -7,9 +7,16 @@
 html {
   font-family: var(--font-text);
   font-size: 100%;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--color-background);
+  color: var(--color-text);
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -17,103 +24,25 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  font-size: var(--text-m);
-  line-height: var(--leading);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-regular);
+  overflow-wrap: break-word;
 }
 
-.wrap {
-  width: 100%;
-  max-width: calc(var(--measure) + 2 * var(--space-4));
-  margin-inline: auto;
-  padding-inline: var(--space-4);
+::selection {
+  background: var(--color-accent);
+  color: var(--color-background);
 }
 
-header.site {
-  padding-block: var(--space-4) var(--space-3);
-  border-bottom: 1px solid var(--rule);
-}
-
-header.site .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.brand {
-  font-weight: 700;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-nav ul {
-  display: flex;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-nav a {
-  color: var(--ink);
-  text-decoration: none;
-  padding-block: var(--space-1);
-  border-bottom: 2px solid transparent;
-}
-
-nav a:hover {
-  border-bottom-color: var(--rule);
-}
-
-nav a[aria-current='page'],
-nav a.active-section {
-  border-bottom-color: var(--ink);
-}
-
-main {
-  flex: 1;
-  padding-block: var(--space-5) var(--space-6);
-}
-
-h1,
-h2 {
-  line-height: 1.2;
-  font-weight: 700;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--text-xl);
-  margin: 0 0 var(--space-4);
-  letter-spacing: -0.01em;
-}
-
-h2 {
-  font-size: var(--text-l);
-  margin: var(--space-5) 0 var(--space-3);
-}
-
-p,
-ul,
-dl {
-  margin: 0 0 var(--space-3);
-  max-width: var(--measure);
-}
-
-.lead {
-  font-size: calc(var(--text-m) * 1.12);
-  color: var(--ink);
-}
-
-.muted {
-  color: var(--ink-soft);
-}
+/* ---------- Links and focus ---------- */
 
 a {
-  color: var(--link);
-  text-underline-offset: 0.18em;
+  color: var(--color-accent);
   text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness var(--motion-duration)
+    var(--motion-easing);
 }
 
 a:hover {
@@ -121,85 +50,1068 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius);
 }
 
 .skip {
   position: absolute;
   left: var(--space-3);
-  top: -4rem;
-  padding: var(--space-2) var(--space-3);
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  z-index: 10;
+  top: -5rem;
+  z-index: 40;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
 }
 
 .skip:focus {
-  top: var(--space-2);
+  top: var(--space-3);
 }
 
-/* Experience: years in a fixed column, the typesetting is the point. */
-.timeline {
+/* ---------- Frame, header, footer ---------- */
+
+.frame {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--content-padding-inline));
+  margin-inline: auto;
+  padding-inline: var(--content-padding-inline);
+}
+
+.has-rail .site-footer .frame {
+  max-width: calc(
+    var(--rail-width) + var(--rail-gap) + var(--content-max) + 2 *
+      var(--content-padding-inline)
+  );
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: var(--header-row) var(--header-quote);
+  align-items: center;
+  column-gap: var(--space-6);
+  padding-inline: var(--edge);
+  background: var(--color-background);
+  border-bottom: var(--border-width) solid var(--rule);
+}
+
+/* On wide screens the two rows are one grid; on phones they are two blocks (see the media query below). */
+.bar-main,
+.bar-sub {
+  display: contents;
+}
+
+.wordmark {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  justify-self: start;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-heading);
+  text-decoration: none;
+}
+
+.main-nav {
+  grid-area: 1 / 2;
+}
+
+.profile-nav {
+  display: contents;
+}
+
+.profile-links {
+  grid-area: 1 / 3;
+}
+
+.quote {
+  grid-area: 2 / 1 / 3 / -1;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  line-height: var(--header-quote);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.main-nav ul,
+.profile-links {
+  display: flex;
+  margin: 0 calc(-1 * var(--space-3));
   padding: 0;
   list-style: none;
 }
 
-.timeline li {
-  display: grid;
-  grid-template-columns: 8.5rem 1fr;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-top: 1px solid var(--rule);
+.profile-links {
+  padding-left: var(--space-3);
+  margin-left: 0;
+  border-left: var(--border-width) solid var(--rule);
 }
 
-.timeline .years {
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-s);
-  padding-top: 0.2em;
+.main-nav a,
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
 }
 
-.timeline .role {
-  display: block;
-  color: var(--ink-soft);
-  font-size: var(--text-s);
+.profile-links svg {
+  display: none;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-@media (max-width: 34rem) {
-  .timeline li {
-    grid-template-columns: 1fr;
-    gap: 0;
+.main-nav a:hover,
+.profile-links a:hover {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-border);
+}
+
+.main-nav a[aria-current='page'],
+.main-nav a.active-section {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+/* Phones: the name row sticks; the quote row, with the profile links, scrolls away to save space. */
+@media (max-width: 40rem) {
+  :root {
+    --header-quote: 2.75rem;
+    --header-stick: var(--header-row);
+  }
+
+  .site-header {
+    display: contents;
+  }
+
+  .bar-main,
+  .bar-sub {
+    display: flex;
+    align-items: center;
+    column-gap: var(--space-4);
+    padding-inline: var(--edge);
+    background: var(--color-background);
+    border-bottom: var(--border-width) solid var(--rule);
+  }
+
+  .bar-main {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    justify-content: space-between;
+    height: var(--header-row);
+  }
+
+  .bar-sub {
+    height: var(--header-quote);
+  }
+
+  .quote {
+    flex: 1;
+  }
+
+  .profile-links {
+    flex: none;
+    margin-right: calc(-1 * var(--space-3));
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .profile-links svg {
+    display: block;
+  }
+
+  .profile-links .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
-.links {
+.site-footer {
+  border-top: var(--border-width) solid var(--rule);
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.site-footer .frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-6);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer p:nth-child(2) {
+  flex-basis: 100%;
+  order: 3;
+  padding-bottom: var(--space-3);
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.site-footer .links {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.links li {
-  margin-bottom: var(--space-1);
+/* ---------- Page grid ---------- */
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.placeholder {
-  border-left: 3px solid var(--rule);
-  padding-left: var(--space-3);
+.page {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  grid-template-columns:
+    [full-start] minmax(var(--content-padding-inline), 1fr)
+    [body-start] minmax(0, var(--content-max)) [body-end]
+    minmax(var(--content-padding-inline), 1fr) [full-end];
 }
 
-footer.site {
-  padding-block: var(--space-4);
-  border-top: 1px solid var(--rule);
-  font-size: var(--text-s);
-  color: var(--ink-soft);
+.page > .body {
+  grid-column: body-start / body-end;
+  padding-block: var(--space-2) var(--space-12);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
+/* A little extra room after the last section. The scroll-spy marks the last section current at the very bottom
+   of the page, so it no longer needs a full-screen runway to reach its reading line. */
+.page--rail > .body {
+  padding-bottom: max(var(--space-12), calc(100dvh - 32rem));
+}
+
+@media (min-width: 76rem) {
+  .page--rail {
+    grid-template-columns:
+      [full-start] minmax(var(--content-padding-inline), 1fr)
+      [rail-start] var(--rail-width) [rail-end]
+      var(--rail-gap) [body-start] minmax(0, var(--content-max)) [body-end]
+      minmax(var(--content-padding-inline), 1fr) [full-end];
+    grid-template-rows: auto 1fr;
+  }
+
+  .page--rail > .spy {
+    grid-column: rail-start / rail-end;
+    grid-row: 1 / 3;
+  }
+
+  .page--rail > .hero {
+    grid-row: 1;
+  }
+
+  /* Compact bands are short: the rail starts below them instead of crossing their border. */
+  .page--rail:has(> .hero) > .spy {
+    grid-row: 2;
+  }
+
+  .page--rail > .body {
+    grid-row: 2;
+  }
+}
+
+/* ---------- Hero band ---------- */
+
+.hero {
+  grid-column: full-start / full-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  border-bottom: var(--border-width) solid var(--rule);
+  scroll-margin-top: var(--anchor-offset);
+}
+
+.hero-inner {
+  grid-column: body-start / body-end;
+  padding-block: var(--space-12) var(--space-8);
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 24ch;
+  font-size: var(--text-h1);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* ---------- Section navigation (scroll-spy) ---------- */
+
+/* Narrow: a sticky strip, one row of links, never hidden. */
+.spy {
+  position: sticky;
+  top: var(--header-stick);
+  z-index: 5;
+  grid-column: full-start / full-end;
+  background: var(--color-background);
+  border-bottom: var(--border-width) solid var(--rule);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.spy-title {
+  display: none;
+}
+
+.spy ol {
+  display: flex;
+  margin: 0;
+  padding: 0 calc(var(--content-padding-inline) - var(--space-3));
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.spy ol::-webkit-scrollbar {
+  display: none;
+}
+
+.spy li {
+  flex: none;
+}
+
+.spy a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
+}
+
+.spy a:hover {
+  color: var(--color-text);
+}
+
+.spy a[aria-current='location'] {
+  color: var(--color-accent);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+/* Wide: a rail in the left gutter. Each item has a hairline dash that grows when active. */
+@media (min-width: 76rem) {
+  .spy {
+    top: calc(var(--header-stick) + var(--space-6));
+    align-self: start;
+    grid-column: rail-start / rail-end;
+    margin-top: var(--space-8);
+    background: none;
+    border: 0;
+  }
+
+  .spy-title {
+    display: block;
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+  }
+
+  .spy ol {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* A long label wraps inside the rail instead of running under the text column. */
+  .spy a {
+    gap: var(--space-3);
+    padding-block: var(--space-1);
+    padding-inline: 0;
+    box-shadow: none;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .spy a::before {
+    content: '';
+    flex: none;
+    width: 1.25rem;
+    height: 1px;
+    background: currentcolor;
+    transition: width var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy a[aria-current='location'] {
+    box-shadow: none;
+  }
+
+  .spy a[aria-current='location']::before {
+    width: 2.5rem;
+    height: 2px;
+  }
+
+  .spy a {
+    margin-right: calc(-1 * var(--space-4));
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  position: relative;
+  padding-block: var(--space-12) var(--space-4);
+  scroll-margin-top: var(--anchor-offset);
+}
+
+/* Divider: a double rule (two 1px lines, 3px apart) with a small diamond on it. */
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 4px;
+  border-block: var(--border-width) solid var(--rule);
+}
+
+.section::after {
+  content: '';
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-background);
+  border: var(--border-width) solid var(--ornament);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.body > .section:first-child {
+  padding-top: var(--space-8);
+}
+
+.body > .section:first-child::before,
+.body > .section:first-child::after {
+  display: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-heading);
+}
+
+h2 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-h2);
+  text-wrap: balance;
+  scroll-margin-top: var(--anchor-offset);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--text-h3);
+  scroll-margin-top: var(--anchor-offset);
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+small,
+.small {
+  font-size: var(--text-small);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--leading-code);
+}
+
+@media (min-width: 76rem) {
+  :root {
+    --anchor-offset: calc(var(--header-stick) + var(--space-6));
+  }
+}
+
+/* ---------- Surfaces ---------- */
+
+.panel {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--rule);
+  border-left: var(--callout-rule-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  padding: var(--space-5) var(--space-6);
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Blog index ---------- */
+
+.post-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--rule);
+}
+
+.post-list li {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-5);
+  border-bottom: var(--border-width) solid var(--rule);
+}
+
+.post-list time {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.post-list .post-title {
+  font-size: var(--text-h3);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-heading);
+}
+
+.post-list p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+@media (min-width: 40rem) {
+  .post-list li {
+    grid-template-columns: 9rem 1fr;
+  }
+}
+
+/* ---------- Prose (blog posts) ---------- */
+
+.prose > * + * {
+  margin-top: var(--space-5);
+}
+
+.prose h2 {
+  margin: var(--space-12) 0 var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--rule);
+}
+
+.prose h3 {
+  margin: var(--space-8) 0 var(--space-3);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-bottom: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: var(--space-6);
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: var(--space-1) var(--space-5);
+  border-left: var(--callout-rule-width) solid var(--color-accent-2);
+  color: var(--color-muted);
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.prose pre {
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-x: auto;
+  background: var(--color-surface) !important;
+  border: var(--border-width) solid var(--rule);
+  border-radius: var(--radius);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--leading-code);
+}
+
+.prose pre code {
+  font-size: inherit;
+}
+
+.prose pre span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .prose pre span {
+    color: var(--shiki-dark);
+  }
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--border-width) solid var(--rule);
+}
+
+.prose th {
+  border-bottom: 2px solid var(--color-text);
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--border-width) solid var(--rule);
+  margin-block: var(--space-8);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Labels and joined cells ---------- */
+
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--leading-code);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* A two-cell tag: label and state. */
+.tag {
+  display: inline-flex;
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.tag > span {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--rule);
+}
+
+.tag > span + span {
+  margin-left: -1px;
+  color: var(--color-muted);
+}
+
+/* In the rail, wide screens only: the active node follows the active link. */
+.spy .graph {
+  display: none;
+}
+
+@media (min-width: 76rem) {
+  .spy--graph .graph {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.5rem;
+    height: calc(var(--graph-count, 5) * 2.75rem);
+    overflow: visible;
+  }
+
+  .spy-list {
+    position: relative;
+  }
+
+  .spy--graph a {
+    padding-left: 2.25rem;
+  }
+
+  .spy--graph a::before {
+    display: none;
+  }
+
+  .spy--graph a[aria-current='location'] {
+    color: var(--color-accent);
+  }
+
+  .spy .graph line {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .spy .graph .skip {
+    stroke-dasharray: 2 3;
+    opacity: 0.4;
+  }
+
+  .spy .graph .node {
+    fill: var(--color-background);
+    stroke: var(--color-muted);
+    stroke-width: 1.25;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill var(--motion-duration) var(--motion-easing),
+      transform var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy .graph .node.is-active {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    transform: scale(1.35);
+  }
+}
+
+/* ---------- Brain navigation (NAV_LAYOUT = 'brain-left') ---------- */
+
+.spy--brain .brain-art {
+  display: none;
+}
+
+.spy--brain .dot {
+  display: none;
+}
+
+@media (min-width: 76rem) {
+  /* Geometry. The brain is 23 rem wide and sits --edge (1.25 to 4 rem) from the left edge of the viewport. The text
+     column is centred in the page; when the viewport is too narrow for that, the left grid track keeps its minimum
+     (edge + brain + gap) and the column moves right instead. Smallest viewport: 2.3 rem edge (3vw at 1216 px)
+     + 23 + 1.5 + 46 rem column + 1.25 rem padding = 74.05 rem, plus about 1 rem for a classic scrollbar,
+     inside the 76 rem (1216 px) breakpoint. Below it the sticky strip is used. */
+  .has-brain {
+    --rail-width: 23rem;
+    --rail-gap: 1.5rem;
+    --brain-track: calc(var(--edge) + var(--rail-width) + var(--rail-gap));
+  }
+
+  .has-brain .page--rail {
+    grid-template-columns:
+      [full-start] minmax(var(--brain-track), 1fr)
+      [body-start] minmax(0, var(--content-max)) [body-end]
+      minmax(var(--content-padding-inline), 1fr) [full-end];
+  }
+
+  .has-brain .page--rail > .spy {
+    grid-column: full-start / body-start;
+  }
+
+  /* The footer follows the same columns. */
+  .has-brain .site-footer .frame {
+    --col-left: max(var(--brain-track), calc((100% - var(--content-max)) / 2));
+    max-width: none;
+    margin-inline: 0;
+    padding-left: var(--col-left);
+    padding-right: max(
+      var(--content-padding-inline),
+      calc(100% - var(--col-left) - var(--content-max))
+    );
+  }
+
+  .spy--brain .spy-title {
+    display: none;
+  }
+
+  .spy--brain .brain-art {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+  }
+
+  /* The brain floats: fixed to the viewport, vertically centred below the header, and it stays inside its own
+     grid track, so it cannot reach the text column. */
+  .spy--brain .spy-list {
+    position: fixed;
+    left: var(--edge);
+    top: max(
+      50dvh,
+      calc(var(--header-stick) + var(--space-4) + var(--rail-width) * 0.375)
+    );
+    transform: translateY(-50%);
+    width: var(--rail-width);
+    aspect-ratio: 320 / 240;
+    z-index: 5;
+  }
+
+  .spy--brain ol {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .spy--brain li {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+  }
+
+  .spy--brain a {
+    position: absolute;
+    top: -1.375rem;
+    left: -1.375rem;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    min-height: 2.75rem;
+  }
+
+  .spy--brain li[data-side='left'] a {
+    left: auto;
+    right: -1.375rem;
+    flex-direction: row-reverse;
+  }
+
+  .spy--brain a::before {
+    display: none;
+  }
+
+  .spy--brain .dot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .spy--brain .dot::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    box-sizing: border-box;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 50%;
+    background: var(--color-background);
+    transition:
+      background-color var(--motion-duration) var(--motion-easing),
+      border-color var(--motion-duration) var(--motion-easing),
+      transform var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy--brain .text {
+    padding: 0.125rem 0.375rem;
+    background: color-mix(in srgb, var(--color-background) 80%, transparent);
+    white-space: nowrap;
+  }
+
+  .spy--brain a[aria-current='location'] .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain a:hover .text,
+  .spy--brain a:focus-visible .text {
+    color: var(--color-text);
+  }
+
+  .spy--brain .outline path,
+  .spy--brain .folds path {
+    stroke: var(--ornament);
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+
+  .spy--brain .folds path {
+    opacity: 0.5;
+  }
+
+  .spy--brain .edges line {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    opacity: 0.55;
+    transition:
+      stroke var(--motion-duration) var(--motion-easing),
+      opacity var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
+    li[data-n~='0']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
+    a[data-i='0']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
+    :is(line[data-from='0'], line[data-to='0']) {
+    stroke: var(--color-accent);
+    opacity: 1;
+  }
+
+  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
+    li[data-n~='1']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
+    a[data-i='1']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
+    :is(line[data-from='1'], line[data-to='1']) {
+    stroke: var(--color-accent);
+    opacity: 1;
+  }
+
+  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
+    li[data-n~='2']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
+    a[data-i='2']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
+    :is(line[data-from='2'], line[data-to='2']) {
+    stroke: var(--color-accent);
+    opacity: 1;
+  }
+
+  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
+    li[data-n~='3']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
+    a[data-i='3']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
+    :is(line[data-from='3'], line[data-to='3']) {
+    stroke: var(--color-accent);
+    opacity: 1;
+  }
+
+  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
+    li[data-n~='4']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
+    a[data-i='4']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
+    :is(line[data-from='4'], line[data-to='4']) {
+    stroke: var(--color-accent);
+    opacity: 1;
+  }
+
+  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
+    li[data-n~='5']
+    .dot::before {
+    border-color: var(--color-accent);
+  }
+
+  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
+    a[data-i='5']
+    .dot::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: scale(1.35);
+  }
+
+  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
+    :is(line[data-from='5'], line[data-to='5']) {
+    stroke: var(--color-accent);
+    opacity: 1;
   }
 }

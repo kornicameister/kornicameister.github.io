@@ -1,41 +1,82 @@
-/* Design tokens, direction A (plain text, document-like). Change values here to try another direction. */
+/* Design tokens. Palette, type, spacing and motion; every value used by the CSS lives here. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+  --color-background: #f7f4ed;
+  --color-surface: #ffffff;
+  --color-text: #242323;
+  --color-muted: #5e5a56;
+  --color-accent: #7e2936;
+  --color-accent-2: #67513f;
+  --color-warning: #8f5746;
+  --color-border: #7b838c;
+  /* Gold is decoration only on light (2.37:1 on paper); on dark it may carry labels (6.9:1). */
+  --color-gold: #c19a63;
 
-  --font-text:
-    Charter, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia,
-    serif;
-  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
-  --text-s: 0.9375rem;
-  --text-m: 1.1875rem;
-  --text-l: 1.5rem;
-  --text-xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-  --leading: 1.6;
-  --measure: 38rem;
+  --font-text: 'Site Text', ui-serif, serif;
+  --font-code: 'Site Mono', ui-monospace, monospace;
+  /* Fluid scale (Utopia-style): one clamp() per step, no breakpoints. */
+  --text-small: 0.88em;
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-h3: clamp(1.15rem, 1.1rem + 0.3vw, 1.3rem);
+  --text-h2: clamp(1.35rem, 1.2rem + 0.8vw, 1.8rem);
+  --text-h1: clamp(1.9rem, 1.5rem + 2vw, 2.9rem);
+  --text-label: 0.75rem;
+  --label-tracking: 0.08em;
+  --leading-body: 1.6;
+  --leading-heading: 1.15;
+  --leading-code: 1.5;
+  --weight-regular: 400;
+  --weight-strong: 700;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --content-max: 46rem;
+  --content-padding-inline: var(--space-5);
+  --content-padding-block: var(--space-8);
+  --radius: 0.25rem;
+  --border-width: 1px;
+  --callout-rule-width: 2px;
+  --shadow: none;
+  --motion-duration: 150ms;
+  --motion-easing: ease-out;
 
-  --paper: #fafaf8;
-  --ink: #15171b;
-  --ink-soft: #444a55;
-  --rule: #cfd2d8;
-  --link: #1a4a9c;
-  --focus: #1a4a9c;
+  /* Derived. Hairlines are the border colour at reduced strength; the full colour is for controls. */
+  --rule: color-mix(in srgb, var(--color-border) 55%, transparent);
+  --ornament: color-mix(in srgb, var(--color-gold) 70%, transparent);
+  --rail-width: 11rem;
+  --rail-gap: 2.5rem;
+  /* Header: one sticky bar with a name row and a quote row. On phones only the name row sticks (see global.css). */
+  --header-row: 3.25rem;
+  --header-quote: 2rem;
+  --header-stick: calc(var(--header-row) + var(--header-quote));
+  --edge: clamp(1.25rem, 3vw, 4rem);
+  --strip-h: 2.75rem;
+  /* Where a scrolled-to section lands: under the header, and under the section strip where there is one. */
+  --anchor-offset: calc(var(--header-stick) + var(--strip-h) + var(--space-4));
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #14161a;
-    --ink: #e9eaee;
-    --ink-soft: #b4b9c4;
-    --rule: #3a3f49;
-    --link: #9cbcff;
-    --focus: #9cbcff;
+    color-scheme: dark;
+    --color-background: #16171b;
+    --color-surface: #26313a;
+    --color-text: #e2ddd4;
+    --color-muted: #b7b2aa;
+    --color-accent: #e5a5a9;
+    --color-accent-2: #c19a63;
+    --color-warning: #efa88b;
+    --ornament: var(--color-gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
   }
 }

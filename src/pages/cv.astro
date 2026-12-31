@@ -1,19 +1,177 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import '../styles/cv.css';
+import CvNav from '../components/CvNav.astro';
+import { CV_MOBILE_STRIP } from '../../site.config.mjs';
+import { categoryLabel, dateRange, loadCv, portraitFile } from '../lib/cv';
+import type { SectionLink } from '../lib/sections';
+
+const { cv, isSample } = loadCv();
+const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
+const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
+// Never link to a third-party image. A portrait is used only if a file of that name is in public/media.
+const portrait = portraitFile(cv.basic.photoUrl);
+const portraitSrc =
+  portrait && existsSync(join(process.cwd(), 'public', 'media', portrait))
+    ? `/media/${portrait}`
+    : undefined;
+
+const sections: SectionLink[] = [
+  { id: 'experience', label: 'Experience' },
+  { id: 'certs', label: 'Certifications' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+];
 ---
 
 <Layout
-  title="CV, Tomasz Trębski"
-  description="The CV of Tomasz Trębski."
+  title={isSample ? `${name} - CV (sample)` : `${name} - CV`}
+  description={isSample
+    ? `A sample CV page built from a synthetic fixture.`
+    : `The CV of ${name}.`}
   path="/cv/"
+  noindex={isSample}
+  wide
 >
-  <h1>CV</h1>
-  <div class="placeholder">
-    <p>The CV will be shown here, inside this site. It is not built yet.</p>
-    <p>
-      Until then, the current version is at <a href="/CV/"
-        >kornicameister.github.io/CV/</a
-      >.
-    </p>
-  </div>
+  <CvNav slot="nav" items={sections} strip={CV_MOBILE_STRIP} />
+
+  <Hero slot="hero" id="hero" full>
+    <div class="cv-hero">
+      {
+        portraitSrc ? (
+          <img
+            class="portrait"
+            src={portraitSrc}
+            alt={`${name}, portrait`}
+            width="200"
+            height="200"
+          />
+        ) : (
+          <span class="portrait portrait--empty" aria-hidden="true">
+            {initials}
+          </span>
+        )
+      }
+      {
+        isSample && (
+          <p class="sample-note" role="note">
+            <span class="tag">
+              <>
+                <span>Sample data</span>
+                <span>Not the real CV</span>
+              </>
+            </span>
+          </p>
+        )
+      }
+      <h1>{name}</h1>
+      <p class="role">{cv.basic.position}</p>
+      {cv.basic.summary && <hr class="hero-divider" />}
+      {cv.basic.summary && <p class="summary">{cv.basic.summary}</p>}
+    </div>
+  </Hero>
+
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <ol class="jobs">
+      {
+        cv.experience.map((job, index) => (
+          <li>
+            <details name="jobs" open={index === 0}>
+              <summary>
+                <h3 class="job-head">
+                  <span class="job-company">{job.company}</span>
+                  <span class="job-position">{job.position}</span>
+                  <span class="job-dates">{dateRange(job.start, job.end)}</span>
+                </h3>
+              </summary>
+              <div class="job-panel">
+                <p class="job-city">{job.city}</p>
+                {job.tasks.map((task) => (
+                  <>
+                    <h4>{task.project}</h4>
+                    <ul>
+                      {task.entries.map((entry) => (
+                        <li>{entry}</li>
+                      ))}
+                    </ul>
+                  </>
+                ))}
+              </div>
+            </details>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="certs" aria-labelledby="certs-title">
+    <h2 id="certs-title">Certifications</h2>
+    <ul class="cards cards--certs">
+      {
+        cv.cert.map((cert) => (
+          <li class="card">
+            <svg
+              class="badge"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                fill="currentColor"
+                d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8L12 2.5Z"
+              />
+            </svg>
+            <h3>{cert.title}</h3>
+            <p class="cert-code">{cert.code}</p>
+            <p class="muted">{cert.when}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title">Skills</h2>
+    <ul class="cards cards--skills">
+      {
+        cv.skill.map((group) => (
+          <li class="card">
+            <h3>{categoryLabel(group.category)}</h3>
+            <ul class="pills">
+              {group.subskill.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="education" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <ul class="cards cards--education">
+      {
+        cv.education.map((entry) => (
+          <li class="card">
+            <div class="edu-main">
+              <h3>{entry.school}</h3>
+              <p class="edu-faculty">{entry.faculty}</p>
+              <p class="muted">{entry.city}</p>
+              {entry.thesis && (
+                <p>
+                  <strong>Thesis:</strong> {entry.thesis}
+                </p>
+              )}
+            </div>
+            <p class="years-badge">{entry.years}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Layout>

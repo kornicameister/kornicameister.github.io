@@ -1,0 +1,133 @@
+---
+import type { SectionLink } from '../lib/sections';
+import { BRAIN_EDGES, BRAIN_NODES, canDrawBrain } from '../lib/brain';
+
+interface Props {
+  /** Anchors of the sections on the page, in reading order. */
+  items: SectionLink[];
+  /** Draw a small node graph beside the links on wide screens; the active node follows the active link. */
+  graph?: boolean;
+  /** Draw the navigation as nodes inside a brain outline on wide screens. */
+  brain?: boolean;
+}
+
+const { items, graph = false, brain = false } = Astro.props;
+const drawBrain = brain && canDrawBrain(items.map((item) => item.id));
+const indexOf = new Map(items.map((item, i) => [item.id, i]));
+const brainEdges = BRAIN_EDGES.flatMap(([a, b]) => {
+  const from = indexOf.get(a);
+  const to = indexOf.get(b);
+  return from === undefined || to === undefined ? [] : [{ from, to, a, b }];
+});
+const neighbours = (i: number): string =>
+  brainEdges
+    .flatMap((e) => (e.from === i ? [e.to] : e.to === i ? [e.from] : []))
+    .join(' ');
+const PITCH = 44;
+const points = items.map((_, i): [number, number] => [
+  i % 2 === 0 ? 7 : 17,
+  PITCH / 2 + i * PITCH,
+]);
+---
+
+<nav
+  class:list={[
+    'spy',
+    { 'spy--graph': graph && !drawBrain, 'spy--brain': drawBrain },
+  ]}
+  aria-label="On this page"
+  data-spy
+  style={`--graph-count: ${items.length}`}
+>
+  <p class="spy-title" aria-hidden="true">On this page</p>
+  <div class="spy-list">
+    {
+      graph && !drawBrain && (
+        <svg
+          class="graph"
+          viewBox={`0 0 24 ${items.length * PITCH}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          {points.slice(0, -2).map(([x, y], i) => (
+            <line
+              class="skip"
+              x1={x}
+              y1={y}
+              x2={points[i + 2][0]}
+              y2={points[i + 2][1]}
+            />
+          ))}
+          {points.slice(0, -1).map(([x, y], i) => (
+            <line x1={x} y1={y} x2={points[i + 1][0]} y2={points[i + 1][1]} />
+          ))}
+          {points.map(([x, y]) => (
+            <circle class="node" cx={x} cy={y} r="3.5" />
+          ))}
+        </svg>
+      )
+    }
+    {
+      drawBrain && (
+        <svg
+          class="brain-art"
+          viewBox="0 0 320 240"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g class="outline">
+            <path d="M58 140C28 126 22 88 48 66C66 44 100 30 138 30C182 24 226 34 252 62C280 74 296 104 288 134C284 154 262 166 240 164C226 172 206 170 196 160C184 180 152 186 132 172C112 164 92 168 78 160C68 156 62 150 58 140Z" />
+            <path d="M70 158C74 186 112 200 142 184M82 172C98 184 118 186 132 180" />
+            <path d="M146 178C150 196 152 212 156 226M170 172C172 190 176 208 180 224" />
+          </g>
+          <g class="folds">
+            <path d="M152 32C160 60 146 84 152 108M118 130C160 112 202 118 232 146M98 44C90 70 98 92 88 116M214 40C206 62 222 80 212 100" />
+          </g>
+          <g class="edges">
+            {brainEdges.map((e) => (
+              <line
+                data-from={e.from}
+                data-to={e.to}
+                x1={BRAIN_NODES[e.a].x}
+                y1={BRAIN_NODES[e.a].y}
+                x2={BRAIN_NODES[e.b].x}
+                y2={BRAIN_NODES[e.b].y}
+              />
+            ))}
+          </g>
+        </svg>
+      )
+    }
+    <ol>
+      {
+        items.map((item, i) => {
+          const node = drawBrain ? BRAIN_NODES[item.id] : undefined;
+          return (
+            <li
+              data-n={drawBrain ? neighbours(i) : undefined}
+              data-side={node?.side}
+              style={
+                node
+                  ? `--x: ${(node.x / 3.2).toFixed(3)}%; --y: ${(node.y / 2.4).toFixed(3)}%`
+                  : undefined
+              }
+            >
+              <a href={`#${item.id}`} data-i={i}>
+                {drawBrain && <span class="dot" aria-hidden="true" />}
+                <span class="text">{item.label}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</nav>
+
+<script>
+  import { initScrollSpy } from '../lib/scroll-spy';
+
+  document
+    .querySelectorAll<HTMLElement>('[data-spy]')
+    .forEach((nav) => initScrollSpy(nav));
+</script>

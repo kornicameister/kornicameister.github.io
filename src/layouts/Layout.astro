@@ -1,7 +1,13 @@
 ---
+import '../styles/fonts.css';
 import '../styles/tokens.css';
+import '../styles/background.css';
 import '../styles/global.css';
-import { SITE } from '../../site.config.mjs';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import ScrollSpyNav from '../components/ScrollSpyNav.astro';
+import { loadProfile } from '../lib/profile';
+import type { SectionLink } from '../lib/sections';
+import { BACKGROUND, NAV_LAYOUT, SITE } from '../../site.config.mjs';
 
 interface Props {
   title: string;
@@ -9,9 +15,32 @@ interface Props {
   /** Path of the page, with leading and trailing slash, e.g. "/me/". */
   path: string;
   noindex?: boolean;
+  /** Sections for the scroll-spy navigation. Leave out for pages without one. */
+  sections?: SectionLink[];
+  /** A wider body column, for pages with card grids. */
+  wide?: boolean;
+  /** Show the node graph beside the section navigation. */
+  graph?: boolean;
+  /** Offer the brain-shaped navigation when NAV_LAYOUT asks for it. */
+  brain?: boolean;
 }
 
-const { title, description, path, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  noindex = false,
+  sections = [],
+  wide = false,
+  graph = false,
+  brain = false,
+} = Astro.props;
+const profile = loadProfile();
+// One h1 per page: on /me the header quote is the h1 (the page has no other title); elsewhere the page title is the h1.
+const quoteIsH1 = path === '/me/';
+const Quote = quoteIsH1 ? 'h1' : 'p';
+const hasRail = sections.length > 1;
+const useBrain = hasRail && brain && NAV_LAYOUT === 'brain-left';
 const canonical = new URL(path, SITE).href;
 const nav = [
   { href: '/me/', label: 'Me' },
@@ -22,7 +51,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bg={BACKGROUND}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,13 +70,32 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="color-scheme" content="light dark" />
+    <!-- Inline icon: no file to fetch, so the browser does not request /favicon.ico. -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316171b'/%3E%3Ctext x='16' y='23.5' font-family='serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23e2ddd4'%3ET%3C/text%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="/fonts/site-text-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/site-text-bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
-  <body>
+  <body id="top" class:list={{ 'has-rail': hasRail, 'has-brain': useBrain }}>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site">
-      <div class="wrap">
-        <a class="brand" href="/me/">Tomasz Trębski</a>
-        <nav aria-label="Main">
+    <header class="site-header">
+      <div class="bar-main">
+        <a class="wordmark" href="/me/">Tomasz Trębski</a>
+        <nav class="main-nav" aria-label="Main">
           <ul>
             {
               nav.map((item) => (
@@ -67,13 +115,33 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
           </ul>
         </nav>
       </div>
+      <div class="bar-sub">
+        <Quote class="quote">{profile.quote}</Quote>
+        <ProfileLinks links={profile.links} />
+      </div>
     </header>
-    <main id="main" class="wrap">
-      <slot />
+    <main id="main">
+      <div class:list={['page', { 'page--rail': hasRail, 'page--wide': wide }]}>
+        <slot name="nav" />
+        {
+          hasRail && (
+            <ScrollSpyNav items={sections} graph={graph} brain={useBrain} />
+          )
+        }
+        <slot name="hero" />
+        <div class="body">
+          <slot />
+        </div>
+      </div>
     </main>
-    <footer class="site">
-      <div class="wrap">
-        <p>© Tomasz Trębski. <a href="/blog/rss.xml">Feed</a></p>
+    <footer class="site-footer">
+      <div class="frame">
+        <p>© Tomasz Trębski</p>
+        <p>Background image: AI-assisted, blurred.</p>
+        <ul class="links">
+          <li><a href="/blog/rss.xml">Feed</a></li>
+          <li><a href="#top">Top</a></li>
+        </ul>
       </div>
     </footer>
   </body>

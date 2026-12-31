@@ -12,13 +12,15 @@
     "format": "prettier --write \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
     "skills:restore": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 install --frozen-lockfile -a claude-code --copy",
-    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 list"
+    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 list",
+    "validate:html": "html-validate \"dist/**/*.html\""
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",
     "astro": "7.5.7"
   },
   "devDependencies": {
+    "html-validate": "11.30.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "0.14.1"
   }

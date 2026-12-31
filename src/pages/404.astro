@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
 ---
 
 <Layout
@@ -8,10 +9,15 @@ import Layout from '../layouts/Layout.astro';
   path="/404/"
   noindex
 >
-  <h1>Page not found</h1>
-  <p>
-    There is nothing at this address. Try <a href="/me/">Me</a>, <a href="/cv/"
-      >CV</a
-    > or <a href="/blog/">Blog</a>.
-  </p>
+  <Hero slot="hero">
+    <p class="kicker">404</p>
+    <h1>Page not found</h1>
+  </Hero>
+  <div class="section">
+    <p>
+      There is nothing at this address. Try <a href="/me/">Me</a>, <a
+        href="/cv/">CV</a
+      > or <a href="/blog/">Blog</a>.
+    </p>
+  </div>
 </Layout>

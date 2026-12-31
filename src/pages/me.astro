@@ -1,79 +1,101 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { SHOW_CONSULTING } from '../../site.config.mjs';
+import type { SectionLink } from '../lib/sections';
+
+const sections: SectionLink[] = [
+  { id: 'human', label: 'Human' },
+  { id: 'code', label: 'Code' },
+  { id: 'work', label: 'Work' },
+  ...(SHOW_CONSULTING ? [{ id: 'consulting', label: 'Consulting' }] : []),
+  { id: 'blog', label: 'Blog' },
+  { id: 'contact', label: 'Contact' },
+];
 ---
 
 <Layout
   title="Tomasz Trębski"
-  description="Backend and cloud engineer working with Python, TypeScript and AWS. Agentic AI systems, serverless architectures, infrastructure as code."
+  description="Personal site of Tomasz Trębski. Python, TypeScript and AWS: agentic AI systems, serverless architectures and infrastructure as code."
   path="/me/"
+  sections={sections}
+  graph
+  brain
 >
-  <h1>Tomasz Trębski</h1>
-  <p class="lead">
-    I build backend systems and cloud infrastructure, most recently agentic AI
-    systems on AWS Bedrock. I work in Python and TypeScript and like to stay
-    close to the whole path, from the domain model to the IAM policy.
-  </p>
-  <p>
-    I led backend and cloud engineering teams at AppYourself and Fujitsu. I use
-    infrastructure as code and automation to reduce operational work.
-  </p>
+  <section class="section" id="human" aria-labelledby="human-title">
+    <h2 id="human-title">Behind the keyboard</h2>
+    <p>
+      I build backend systems and cloud infrastructure, most recently agentic AI
+      systems on AWS Bedrock.
+    </p>
+    <p>
+      I am a father, a developer and a World of Tanks player, usually all at
+      once. I have been building software professionally since 2012. What keeps
+      me at it is simple: I like to make things, and I like to tinker with them
+      until they work properly. I am lucky to spend my days on work I would
+      choose anyway.
+    </p>
+  </section>
 
-  <h2>Work</h2>
-  <ul class="timeline">
-    <li>
-      <span class="years">2024 – now</span>
-      <div>
-        LCloud, Warsaw
-        <span class="role">Cloud Engineer</span>
-        Agentic AI systems on AWS Bedrock AgentCore, generative AI research projects
-        for clients, and scheduling problems solved with Timefold.
-      </div>
-    </li>
-    <li>
-      <span class="years">2021 – 2024</span>
-      <div>
-        AppYourself, Łódź
-        <span class="role">Lead Backend Developer</span>
-        A CDK-based deployment model and AWS organisation for a set of microservices,
-        with API-first development driven by OpenAPI.
-      </div>
-    </li>
-    <li>
-      <span class="years">2015 – 2021</span>
-      <div>
-        Fujitsu Technology Solutions, Łódź
-        <span class="role">Lead Software Engineer</span>
-        Built and operated cloud infrastructure on AWS.
-      </div>
-    </li>
-    <li>
-      <span class="years">2012 – 2014</span>
-      <div>
-        Transition Technologies Solutions, Łódź
-        <span class="role">Intern, then Java and JavaScript Developer</span>
-      </div>
-    </li>
-  </ul>
+  <section class="section" id="code" aria-labelledby="code-title">
+    <h2 id="code-title">Code</h2>
+    <p>
+      Code quality is a craft, and AI will not replicate it on its own. Good
+      code reads like a good book: a clear plot, no filler, and an ending that
+      does not surprise you. AI is a capable assistant here. The taste still has
+      to come from a person.
+    </p>
+  </section>
 
-  <h2>Open source</h2>
-  <ul>
-    <li>
-      <a href="https://github.com/kornicameister/loguru-mypy">loguru-mypy</a>, a
-      mypy plugin that checks the use of the loguru logging library.
-    </li>
-  </ul>
+  <section class="section" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Work</h2>
+    <p>
+      At a previous company I architected the deployment model for a set of
+      microservices on AWS. It consisted of reusable infrastructure constructs
+      published as libraries, and the pipelines around them, so that every
+      developer on the team could deploy independently.
+    </p>
+    <p>
+      Lately I have been exploring how far AI-assisted development can go on a
+      larger project of my own.
+    </p>
+  </section>
 
-  <h2>Elsewhere</h2>
-  <ul class="links">
-    <li><a href="/cv/">CV</a></li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="https://github.com/kornicameister">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a></li>
-    <li><a href="https://gitlab.com/kornicameister">GitLab</a></li>
-    <li>
-      <a href="https://stackoverflow.com/users/1396508/kornicameister"
-        >Stack Overflow</a
+  {
+    SHOW_CONSULTING && (
+      <section
+        class="section"
+        id="consulting"
+        aria-labelledby="consulting-title"
       >
-    </li>
-  </ul>
+        <h2 id="consulting-title">Consulting</h2>
+        <p>
+          I take on consulting work, especially on AI projects. A recent example
+          is a prototype of an AI assistant for a small service business (my own
+          demo).
+        </p>
+      </section>
+    )
+  }
+
+  <section class="section" id="blog" aria-labelledby="blog-title">
+    <h2 id="blog-title">Blog</h2>
+    <p>
+      A blog is coming: technical notes from my working weeks, with the employer
+      details left out.
+    </p>
+    <p>
+      <a href="/blog/">Blog</a> and its <a href="/blog/rss.xml">feed</a>.
+    </p>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <p>
+      The best way to reach me is{' '}
+      <a
+        href="https://www.linkedin.com/in/tomasz-tr%C4%99bski/"
+        rel="me noopener">LinkedIn</a
+      >.
+    </p>
+  </section>
 </Layout>

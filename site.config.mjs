@@ -1,2 +1,42 @@
 // The only place that knows the public address. A custom domain changes this value (and adds a CNAME file).
 export const SITE = 'https://kornicameister.github.io';
+
+// Background layers for the page and the hero band: any of grain, dots, hatch, vignette, frame
+// (space-separated, empty string for none). See docs/assets.md.
+export const BACKGROUND = 'grain vignette';
+
+// /cv behaviour switches. Defaults differ from the original CV site in these three places
+// (see docs/cv-behaviour.md); flip a value to get the original behaviour back.
+// 1. Phones: a sticky section strip (true) instead of no navigation (false).
+export const CV_MOBILE_STRIP = true;
+// 2. While scrolling, rewrite the current history entry ('replace') or add one per section ('push').
+export const CV_HISTORY_MODE = 'replace';
+// 3. Hash on load: scroll once, deterministically ('deterministic') or after 100 ms, smoothly ('legacy').
+export const CV_HASH_LOAD = 'deterministic';
+
+// Optional section on /me. Off: it does not render and its navigation item and graph node disappear.
+export const SHOW_CONSULTING = false;
+
+// Section navigation on /me at 1100 px and wider: 'rail' (a plain list in the left gutter with a small node graph)
+// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport).
+// Below 1100 px both use the sticky section strip.
+export const NAV_LAYOUT = 'brain-left';
+
+// Shown in the header on every page. The links are always these exact addresses (no tracking parameters). The quote
+// comes from the real CV data (src/data/cv.json) when it is present; builds without it use the text below, because
+// the CV data is then the synthetic fixture and must not leak into the pages.
+export const PROFILE = {
+  quote: 'Every complex structure needs an architect',
+  links: [
+    {
+      key: 'github',
+      label: 'GitHub',
+      href: 'https://github.com/kornicameister',
+    },
+    {
+      key: 'linkedin',
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/tomasz-tr%C4%99bski/',
+    },
+  ],
+};
