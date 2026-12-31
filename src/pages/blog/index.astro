@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { visiblePosts } from '../../lib/posts';
+
+const posts = visiblePosts(await getCollection('blog'));
+const date = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<Layout
+  title="Blog, Tomasz Trębski"
+  description="Articles by Tomasz Trębski."
+  path="/blog/"
+>
+  <h1>Blog</h1>
+  {
+    posts.length === 0 ? (
+      <p>
+        No articles yet. New ones will appear here and in the{' '}
+        <a href="/blog/rss.xml">feed</a>.
+      </p>
+    ) : (
+      <ul class="timeline">
+        {posts.map((post) => (
+          <li>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {date.format(post.data.pubDate)}
+            </time>
+            <div>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              <span class="role">{post.data.description}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Layout>

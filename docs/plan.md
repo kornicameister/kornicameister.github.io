@@ -27,7 +27,8 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 
 ## 2. `/blog` empty, feed ready
 
-- Content collection with the typed schema, `/blog` index with a neutral empty state, `/blog/rss.xml` generated from the collection, sitemap, canonical and Open Graph tags in the layout. No sample post.
+- PR #2 includes the typed content collection, the empty `/blog` index, `/blog/rss.xml`, and canonical and Open Graph tags in the layout.
+- The sitemap remains pending.
 - Accepts when: with an empty collection `/blog` renders the empty state and `rss.xml` is a valid feed with zero items; a throwaway post added only in a local test (not committed) appears in the index, the feed and the sitemap with the canonical URL on this site, and a future-dated post does not; a post that breaks the schema fails the build.
 
 ## 3. `/cv` built at deploy
@@ -38,7 +39,8 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 
 ## 4. Deploy workflow and preview
 
-- Workflow with two jobs: build (on pull requests and manual runs) uploads `dist/` as a workflow artifact; deploy (manual dispatch only, on `master`) publishes through the Pages actions. The deploy job is not run before increment 5.
+- PR #2 includes an artifact workflow for pull requests and manual runs. The separate Pages workflow requires a manual run on `master` and the repository variable `DEPLOY_ENABLED` set to `true`.
+- Verification of a manual artifact build on GitHub remains pending until the workflow is on the default branch. The owner enables Pages deployment in increment 5.
 - Accepts when: a pull request produces a downloadable artifact that opens locally with all three routes; the deploy job cannot run from a branch other than `master`; no secret is used; the workflow never touches the live site during pull requests.
 
 ## 5. Cut-over and retirement (owner approves each step)

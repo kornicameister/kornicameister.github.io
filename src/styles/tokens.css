@@ -1,0 +1,41 @@
+/* Design tokens, direction A (plain text, document-like). Change values here to try another direction. */
+:root {
+  color-scheme: light dark;
+
+  --font-text:
+    Charter, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia,
+    serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-s: 0.9375rem;
+  --text-m: 1.1875rem;
+  --text-l: 1.5rem;
+  --text-xl: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
+  --leading: 1.6;
+  --measure: 38rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+
+  --paper: #fafaf8;
+  --ink: #15171b;
+  --ink-soft: #444a55;
+  --rule: #cfd2d8;
+  --link: #1a4a9c;
+  --focus: #1a4a9c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14161a;
+    --ink: #e9eaee;
+    --ink-soft: #b4b9c4;
+    --rule: #3a3f49;
+    --link: #9cbcff;
+    --focus: #9cbcff;
+  }
+}

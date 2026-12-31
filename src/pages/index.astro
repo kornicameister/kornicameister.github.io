@@ -1,0 +1,21 @@
+---
+import { SITE } from '../../site.config.mjs';
+
+// "/" is only a redirect to /me/. Immediate meta refresh, canonical link and a visible fallback link.
+const target = new URL('/me/', SITE).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tomasz Trębski</title>
+    <meta http-equiv="refresh" content="0; url=/me/" />
+    <link rel="canonical" href={target} />
+    <meta name="color-scheme" content="light dark" />
+  </head>
+  <body>
+    <p><a href="/me/">Tomasz Trębski</a></p>
+  </body>
+</html>
