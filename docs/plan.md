@@ -1,14 +1,29 @@
 # Plan
 
-Five small increments in this repository, then later items. Each increment is one pull request of worker size, ends with a build that runs locally, and does not change what `master` serves until increment 5. Related: [ADR 0001](adr/0001-one-repo-astro-site-three-routes.md) (Proposed; decisions it lists are the owner's).
+Five small increments in this repository, then later items. Each increment is one pull request of worker size, ends with a build that runs locally, and does not change what `master` serves until increment 5. Related: [ADR 0001](adr/0001-one-repo-astro-site-three-routes.md) (Proposed; the owner's decisions of 2026-12-31 are recorded there and summarised below).
+
+## Decisions (owner, 2026-12-31)
+
+- `/` redirects to `/me` (immediate meta refresh, canonical link, visible fallback link).
+- One shared layout and navigation across `/me`, `/cv`, `/blog`; `/cv` is wrapped in the layout.
+- `/CV/` (CV repository's project page) becomes a quiet redirect to `/cv/` after the cut-over; until the owner approves, `/CV/` stays untouched. The CV repository stays the source of the CV data and is built into `/cv` at deploy.
+- `korni` is retired without redirects.
+- Design: direction A, tokens, `frontend-design` skill.
+- `/blog` starts empty; later many articles, a schedule and LinkedIn teasers.
+- Vendored skills stay as they are until the owner says otherwise.
+- Custom domain later (one `CNAME`); no costs now.
+
+## Verified Pages facts
+
+One tree serves `/me`, `/blog`, `/cv`; a missing path is a plain `404`; directory names are case-sensitive (`/cv/`, `/Cv/`, `/CV/` are independent); after a repository rename the old project URL is `404` and the new one deploys in about 30 s; custom-domain inheritance is documented but untested. Details in the ADR.
 
 Gates for all increments: `npm run build` succeeds, Prettier check passes on changed files, the Lighthouse baselines of the [design brief](design-brief.md) are met on the built output of each new route (by hand).
 
 ## 1. Skeleton and `/me`
 
-- Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout, design tokens in CSS, a 404 page, a minimal `/` page, and `/me` with owner-approved text.
-- Needs from the owner: the design direction and the `/me` text.
-- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html`; no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript file in `dist`; skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
+- Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout with navigation across `/me`, `/cv`, `/blog`, design tokens in CSS (direction A), a 404 page, `/` as a redirect to `/me`, `/me` from verified public facts, a `/cv` placeholder inside the layout, an empty `/blog` with an RSS feed, a build workflow (artifact only) and an inert deploy workflow.
+- Needs from the owner: review of the `/me` text (items marked `needs owner input`).
+- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (meta refresh to `/me/` with canonical and fallback link); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript file in `dist`; skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
 
 ## 2. `/blog` empty, feed ready
 
@@ -29,11 +44,11 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 ## 5. Cut-over and retirement (owner approves each step)
 
 1. Switch the Pages source of this repository and run the deploy once; check `/me`, `/blog`, `/cv`, `/`.
-2. `CV` repository: replace its last Pages deployment with the static "moved to /cv" page, then disable its web deploy.
-3. `korni` repository: archive, disable Pages.
+2. `CV` repository: replace its Pages deployment with a one-page stub that redirects quietly to `/cv/` (immediate meta refresh, canonical link), then stop its other web deploys. `/CV/` is untouched until this step is approved.
+3. `korni` repository: archive, disable Pages. No redirects.
 4. Remove the old redirecting `index.html` (replaced by the new `/`).
 
-- Accepts when: the three routes answer on `https://kornicameister.github.io`, `/CV/` shows the moved page, `/korni/` is gone, and the rollback (switch the source back) is written down in the pull request.
+- Accepts when: the three routes answer on `https://kornicameister.github.io`, `/CV/` redirects to `/cv/`, `/korni/` is gone, and the rollback (switch the source back) is written down in the pull request.
 
 ## Later (separate items, not in the first pull request)
 
