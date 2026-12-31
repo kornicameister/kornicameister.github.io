@@ -8,7 +8,7 @@ interface Props {
   large?: boolean;
   /** Fills the first screen and centres its content. */
   full?: boolean;
-  /** Corner marks, halftone field and margin strip. Keep for one band per page. */
+  /** Corner marks and a faint node graph. Keep for one band per page. */
   ornaments?: boolean;
   /** Background layers for this band only, e.g. "grain dots". Defaults to the site setting. */
   bg?: string;
@@ -25,12 +25,9 @@ const corners = ['tl', 'tr', 'bl', 'br'];
 >
   {
     ornaments && (
-      <>
-        <span class="hero-field" aria-hidden="true">
-          <GraphMotif />
-        </span>
-        <span class="hero-strip" aria-hidden="true" />
-      </>
+      <span class="hero-field" aria-hidden="true">
+        <GraphMotif />
+      </span>
     )
   }
   <div class="hero-inner">

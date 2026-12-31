@@ -120,6 +120,8 @@ a:hover {
 .main-nav a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   padding-inline: var(--space-3);
   color: var(--color-muted);
@@ -172,6 +174,8 @@ a:hover {
 .site-footer a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
 }
 
@@ -206,9 +210,10 @@ main {
   padding-block: var(--space-2) var(--space-12);
 }
 
-/* Runway after the last section, so that it can reach the reading line of the scroll-spy. */
+/* A little extra room after the last section. The scroll-spy marks the last section current at the very bottom
+   of the page, so it no longer needs a full-screen runway to reach its reading line. */
 .page--rail > .body {
-  padding-bottom: max(var(--space-12), calc(100dvh - 15rem));
+  padding-bottom: max(var(--space-12), calc(100dvh - 32rem));
 }
 
 @media (min-width: 68.75rem) {
@@ -277,12 +282,6 @@ main {
 .hero .lead + p {
   margin: var(--space-4) 0 0;
   color: var(--color-muted);
-}
-
-.hero .meta {
-  margin: var(--space-3) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
 }
 
 /* ---------- Section navigation (scroll-spy) ---------- */
@@ -368,10 +367,14 @@ main {
     overflow: visible;
   }
 
+  /* A long label wraps inside the rail instead of running under the text column. */
   .spy a {
     gap: var(--space-3);
+    padding-block: var(--space-1);
     padding-inline: 0;
     box-shadow: none;
+    white-space: normal;
+    line-height: 1.25;
   }
 
   .spy a::before {
@@ -534,15 +537,6 @@ samp {
   .post-list li {
     grid-template-columns: 9rem 1fr;
   }
-}
-
-/* ---------- 404 ---------- */
-
-.code-mark {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-code);
-  font-size: var(--text-small);
-  color: var(--color-muted);
 }
 
 /* ---------- Prose (blog posts) ---------- */
@@ -712,52 +706,16 @@ samp {
   right: calc(-1 * var(--space-1));
 }
 
-/* Halftone dots that fade out from the right edge. */
-.hero-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(
-    circle at center,
-    color-mix(in srgb, var(--color-text) 16%, transparent) 1.1px,
-    transparent 1.5px
-  );
-  background-size: 10px 10px;
-  mask-image: linear-gradient(to left, #000 0%, transparent 55%);
-}
-
-/* A hatch strip in the left margin, wide screens only. */
-.hero-strip {
-  display: none;
-}
-
-@media (min-width: 68.75rem) {
-  .hero-strip {
-    display: block;
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 1.25rem;
-    border-right: var(--border-width) solid var(--rule);
-    background: repeating-linear-gradient(
-      135deg,
-      var(--ornament) 0 1px,
-      transparent 1px 6px
-    );
-    opacity: 0.6;
-    pointer-events: none;
-  }
-}
-
 /* ---------- Node graph (decorative) ---------- */
 
-/* Behind the hero: very faint on light, gold on dark. */
+/* Behind the hero: very faint on light, gold on dark. It fades out towards the text. */
 .hero-field {
-  display: block;
+  position: absolute;
   inset: 0 0 0 auto;
+  z-index: -1;
+  display: block;
   width: min(34rem, 70%);
-  background: none;
+  pointer-events: none;
   mask-image: linear-gradient(to left, #000 0%, transparent 85%);
 }
 
