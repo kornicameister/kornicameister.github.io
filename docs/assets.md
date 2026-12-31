@@ -4,7 +4,7 @@ The only raster asset is `public/img/bg-main.webp`, a blurred, metadata-free bac
 
 ## The page background image
 
-In the dark scheme the image is a fixed page background (`html::before`) under a 55% scrim in the page colour. Measured on the built page at 320, 768 and 1280 px, every text run keeps at least 4.5:1 against the pixels under it (lowest: 4.74). The vector layers sit on top as subtle ornament. In the light scheme the image is not used: it is too dark, and the paper background reads better. The footer carries the note "Background image: AI-assisted, blurred."; keep it with the image. The image is a CSS background, so it has no alt text. If you replace it, re-run the contrast check.
+In the dark scheme the image is a fixed page background (`html::before`) under a 55% scrim in the page colour. Measured on the built page at 320 to 1920 px, every text run keeps at least 4.5:1 against the pixels under it (lowest: 4.74). The vector layers sit on top as subtle ornament. In the light scheme the image is not used: it is too dark, and the paper background reads better. The footer carries the note "Background image: AI-assisted, blurred."; keep it with the image. The image is a CSS background, so it has no alt text. If you replace it, re-run the contrast check.
 
 ## Layers
 
@@ -18,7 +18,7 @@ Five layers, each switched by one custom property. A property holds either `none
 | Vignette         | `vignette`        | `--bg-vignette` | Soft darkening towards the edges (a light tint in the light scheme).                                      |
 | Gold double rule | `frame`           | `--bg-frame`    | A thin double border in the warm gold accent (`--color-accent-2`). No letters.                            |
 
-The base of the hero band is a gradient from `--color-surface` to `--color-background`: teal-slate to near-black in dark, white to paper in light. The page itself gets grain and dots only; the hero band gets all five. The default is `grain vignette`.
+The base of a hero band (the title band on `/blog`, a post, the 404 page and the `/cv` opening screen; `/me` has none) is a gradient from `--color-surface` to `--color-background`: teal-slate to near-black in dark, white to paper in light. The page itself gets grain and dots only; the hero band gets all five. The default is `grain vignette`.
 
 ## The switch
 
@@ -42,4 +42,4 @@ Nothing is added until the owner approves a specific file.
 
 ## Other decorative elements
 
-All are inline SVG or CSS and hidden from assistive technology: the faint node graph behind the `/me` hero, four plus marks at its corners, a hatch strip in the left margin on wide screens, and the diamond on section dividers. The small node graph in the `/me` rail is also decorative: the real links carry `aria-current`. Gold (`--color-gold`) is decoration only in the light scheme (2.37:1 on paper).
+All are inline SVG or CSS and hidden from assistive technology: the diamond on section dividers. (The hero ornaments of the first `/me` design, a faint node graph, corner marks and a hatch strip, were removed together with the `/me` hero.) The small node graph in the `/me` rail is also decorative: the real links carry `aria-current`. Gold (`--color-gold`) is decoration only in the light scheme (2.37:1 on paper).

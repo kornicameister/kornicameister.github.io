@@ -23,7 +23,7 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 
 - Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout with navigation across `/me`, `/cv`, `/blog`, design tokens in CSS (direction A), a 404 page, `/` as a redirect to `/me`, `/me` from verified public facts, a `/cv` placeholder inside the layout, an empty `/blog` with an RSS feed, a build workflow (artifact only) and an inert deploy workflow.
 - Needs from the owner: review of the `/me` text (items marked `needs owner input`).
-- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (meta refresh to `/me/` with canonical and fallback link); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the one scroll-spy script (the navigation works without it); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
+- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (meta refresh to `/me/` with canonical and fallback link); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the two small scroll-spy scripts (the navigation works without them); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
 
 ## 2. `/blog` empty, feed ready
 

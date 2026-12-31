@@ -1,6 +1,6 @@
 # /cv behaviour
 
-`/cv` follows the structure and behaviour of the earlier CV site: a full-height hero first (portrait slot, name, role, divider, italic quote, summary, GitHub and LinkedIn links), then Experience (a job list where one job is open at a time), Certifications, Skills and Education. A fixed dot rail on the right marks the section in view. The look comes from the shared design tokens, header and footer.
+`/cv` follows the structure and behaviour of the earlier CV site: a full-height hero first (portrait slot, name, role, divider, summary; the quote and the GitHub and LinkedIn links are in the shared header), then Experience (a job list where one job is open at a time), Certifications, Skills and Education. A fixed dot rail on the right marks the section in view. The look comes from the shared design tokens, header and footer.
 
 ## Data
 
