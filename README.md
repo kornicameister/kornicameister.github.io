@@ -6,7 +6,8 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 
 - Decision: [ADR 0001](docs/adr/0001-one-repo-astro-site-three-routes.md) (Proposed)
 - Rollout plan: [docs/plan.md](docs/plan.md)
-- Design options: [docs/design-brief.md](docs/design-brief.md)
+- Design brief and chosen direction: [docs/design-brief.md](docs/design-brief.md)
+- Backgrounds and image slot: [docs/assets.md](docs/assets.md)
 - Installed agent skills: [docs/skills.md](docs/skills.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
 

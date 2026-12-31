@@ -1,19 +1,51 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import type { SectionLink } from '../lib/sections';
+
+// Placeholder structure. The sections below mirror the planned CV build; the real content replaces them.
+const sections: SectionLink[] = [
+  { id: 'status', label: 'Status' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'certifications', label: 'Certifications' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+];
+const planned = sections.slice(1);
 ---
 
 <Layout
   title="CV, Tomasz Trębski"
   description="The CV of Tomasz Trębski."
   path="/cv/"
+  sections={sections}
 >
-  <h1>CV</h1>
-  <div class="placeholder">
-    <p>The CV will be shown here, inside this site. It is not built yet.</p>
-    <p>
-      Until then, the current version is at <a href="/CV/"
-        >kornicameister.github.io/CV/</a
-      >.
-    </p>
-  </div>
+  <Hero slot="hero">
+    <h1>CV</h1>
+  </Hero>
+
+  <section class="section" id="status" aria-labelledby="status-title">
+    <h2 id="status-title">Status</h2>
+    <div class="panel">
+      <p>The CV will be shown here, inside this site. It is not built yet.</p>
+      <p>
+        Until then, the current version is at <a href="/CV/"
+          >kornicameister.github.io/CV/</a
+        >.
+      </p>
+    </div>
+  </section>
+
+  {
+    planned.map((section) => (
+      <section
+        class="section"
+        id={section.id}
+        aria-labelledby={`${section.id}-title`}
+      >
+        <h2 id={`${section.id}-title`}>{section.label}</h2>
+        <p class="placeholder">Not built yet.</p>
+      </section>
+    ))
+  }
 </Layout>

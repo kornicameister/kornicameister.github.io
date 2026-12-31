@@ -1,0 +1,39 @@
+# Backgrounds and image assets
+
+The site has no raster artwork. Every background is CSS or one inline SVG filter, drawn with the palette in `src/styles/tokens.css`. The code is in `src/styles/background.css`.
+
+## Layers
+
+Five layers, each switched by one custom property. A property holds either `none` (off) or the layer image; `--bg-frame` holds `0` or `1`.
+
+| Layer            | Name in `data-bg` | Property        | What it is                                                                                                |
+| ---------------- | ----------------- | --------------- | --------------------------------------------------------------------------------------------------------- |
+| Grain            | `grain`           | `--bg-grain`    | Low-opacity SVG `feTurbulence` noise (inline data URI, no request). Separate strength for light and dark. |
+| Dot grid         | `dots`            | `--bg-dots`     | Fine dots, 9% of the text colour, 14 px pitch.                                                            |
+| Hatch            | `hatch`           | `--bg-hatch`    | Diagonal hairlines, 7% of the text colour.                                                                |
+| Vignette         | `vignette`        | `--bg-vignette` | Soft darkening towards the edges (a light tint in the light scheme).                                      |
+| Gold double rule | `frame`           | `--bg-frame`    | A thin double border in the warm gold accent (`--color-accent-2`). No letters.                            |
+
+The base of the hero band is a gradient from `--color-surface` to `--color-background`: teal-slate to near-black in dark, white to paper in light. The page itself gets grain and dots only; the hero band gets all five.
+
+## The switch
+
+`BACKGROUND` in `site.config.mjs` is a space-separated list of layer names, for example `'grain dots vignette'` (the default) or `''` for none. The layout writes it to `<html data-bg="...">`. A single band can override it: `<Hero bg="grain frame">`. There is no script and no query string.
+
+`SHOW_BACKGROUND_PREVIEW` in `site.config.mjs` shows three combinations as samples at the end of `/me`. Set it to `false` once one is chosen; the section and its rail entry disappear.
+
+## Readability
+
+Layers are tuned so that text keeps at least 4.5:1 contrast over them in both schemes (checked by sampling rendered pixels under every text run, not by arithmetic on the base colours). If you raise a layer's strength, re-check.
+
+## Adding an approved image later
+
+Nothing is added until the owner approves a specific file.
+
+1. Put the file in `public/images/hero/` (WebP or AVIF, under 150 KB, with the licence or source noted next to it).
+2. In `src/styles/background.css` set, on `:root`:
+   - `--hero-image: url('/images/hero/<file>');`
+   - `--hero-scrim: 1;` so that a scrim keeps text readable over it.
+   - optionally `--hero-image-size` and `--hero-image-position`.
+3. The image sits above the base gradient and below the layers, so grain, dots and the rest still apply on top.
+4. Decorative images need no alt text, because they are CSS backgrounds. Check contrast again with the screenshots procedure.

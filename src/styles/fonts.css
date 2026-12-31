@@ -1,0 +1,32 @@
+/* Self-hosted, subsetted fonts (Latin, Latin-1, Latin Extended-A). Licences: public/fonts/LICENSES.md */
+@font-face {
+  font-family: 'Site Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/site-text-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Site Text';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/site-text-bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Site Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/site-text-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Site Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/site-mono-regular.woff2') format('woff2');
+}

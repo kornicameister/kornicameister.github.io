@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Hero from '../../components/Hero.astro';
 import { visiblePosts } from '../../lib/posts';
 
 const posts = visiblePosts(await getCollection('blog'));
@@ -15,23 +16,29 @@ const date = new Intl.DateTimeFormat('en-GB', {
   description="Articles by Tomasz Trębski."
   path="/blog/"
 >
-  <h1>Blog</h1>
+  <Hero slot="hero">
+    <h1>Blog</h1>
+  </Hero>
   {
     posts.length === 0 ? (
-      <p>
-        No articles yet. New ones will appear here and in the{' '}
-        <a href="/blog/rss.xml">feed</a>.
-      </p>
+      <div class="panel">
+        <p>
+          No articles yet. New ones will appear here and in the{' '}
+          <a href="/blog/rss.xml">feed</a>.
+        </p>
+      </div>
     ) : (
-      <ul class="timeline">
+      <ul class="post-list">
         {posts.map((post) => (
           <li>
             <time datetime={post.data.pubDate.toISOString()}>
               {date.format(post.data.pubDate)}
             </time>
             <div>
-              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-              <span class="role">{post.data.description}</span>
+              <a class="post-title" href={`/blog/${post.id}/`}>
+                {post.data.title}
+              </a>
+              <p>{post.data.description}</p>
             </div>
           </li>
         ))}

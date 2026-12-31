@@ -1,0 +1,135 @@
+/*
+ * Background system. Vector only: CSS gradients and one inline SVG filter. No raster files.
+ * Five layers, each switched by one custom property that holds either `none` or the layer image:
+ *   --bg-grain, --bg-dots, --bg-hatch, --bg-vignette  (images)
+ *   --bg-frame                                        (0 or 1, a double rule in the gold accent)
+ * Presets are chosen with the data-bg attribute (space-separated names), see docs/assets.md.
+ * --hero-image is the slot for an approved picture; it stays `none` until one is added.
+ */
+:root {
+  --hero-image: none;
+  --hero-scrim: 0; /* set to 1 together with --hero-image */
+  --hero-image-size: cover;
+  --hero-image-position: center;
+
+  /* Layer definitions, light scheme. */
+  --layer-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E");
+  --layer-dots: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--color-text) 9%, transparent) 1px,
+    transparent 1.4px
+  );
+  --layer-hatch: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-text) 7%, transparent) 0 1px,
+    transparent 1px 8px
+  );
+  --layer-vignette: radial-gradient(
+    ellipse at 50% 35%,
+    transparent 55%,
+    color-mix(in srgb, var(--color-text) 9%, transparent) 130%
+  );
+  --layer-base: linear-gradient(
+    165deg,
+    var(--color-surface) 0%,
+    color-mix(in srgb, var(--color-surface) 45%, var(--color-background)) 55%,
+    var(--color-background) 100%
+  );
+
+  /* Active layers: off by default. */
+  --bg-grain: none;
+  --bg-dots: none;
+  --bg-hatch: none;
+  --bg-vignette: none;
+  --bg-frame: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --layer-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+    --layer-vignette: radial-gradient(
+      ellipse at 50% 35%,
+      transparent 50%,
+      rgb(0 0 0 / 0.38) 130%
+    );
+  }
+}
+
+/* A [data-bg] element resets all layers, then switches on the ones it names. */
+[data-bg] {
+  --bg-grain: none;
+  --bg-dots: none;
+  --bg-hatch: none;
+  --bg-vignette: none;
+  --bg-frame: 0;
+}
+[data-bg~='grain'] {
+  --bg-grain: var(--layer-grain);
+}
+[data-bg~='dots'] {
+  --bg-dots: var(--layer-dots);
+}
+[data-bg~='hatch'] {
+  --bg-hatch: var(--layer-hatch);
+}
+[data-bg~='vignette'] {
+  --bg-vignette: var(--layer-vignette);
+}
+[data-bg~='frame'] {
+  --bg-frame: 1;
+}
+
+/* The page: texture only, no vignette or frame. The hero band: everything. */
+body {
+  background-color: var(--color-background);
+  background-image: var(--bg-dots), var(--bg-grain);
+  background-size:
+    14px 14px,
+    160px 160px;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-background);
+  background-image:
+    var(--bg-vignette), var(--bg-hatch), var(--bg-dots), var(--bg-grain),
+    var(--hero-image), var(--layer-base);
+  background-size:
+    auto,
+    auto,
+    14px 14px,
+    160px 160px,
+    var(--hero-image-size),
+    auto;
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    var(--hero-image-position),
+    0 0;
+  background-repeat: no-repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+}
+
+/* An approved picture must stay readable: a scrim sits between it and the text. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color-background) 78%, transparent);
+  opacity: var(--hero-scrim);
+}
+
+/* Gold double rule. Decorative, no letters. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0.625rem;
+  z-index: -1;
+  border: 3px double var(--color-accent-2);
+  border-radius: var(--radius);
+  opacity: calc(var(--bg-frame) * 0.7);
+  pointer-events: none;
+}

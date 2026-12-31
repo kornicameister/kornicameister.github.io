@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** Anchor id, when the band is also a section of the page navigation. */
+  id?: string;
+  /** More air above and below, for the landing page. */
+  large?: boolean;
+  /** Background layers for this band only, e.g. "grain dots". Defaults to the site setting. */
+  bg?: string;
+}
+
+const { id, large = false, bg } = Astro.props;
+---
+
+<section class:list={['hero', { 'hero--large': large }]} id={id} data-bg={bg}>
+  <div class="hero-inner">
+    <slot />
+  </div>
+</section>

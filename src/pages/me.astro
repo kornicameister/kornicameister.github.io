@@ -1,79 +1,151 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import { SHOW_BACKGROUND_PREVIEW } from '../../site.config.mjs';
+import type { SectionLink } from '../lib/sections';
+
+const sections: SectionLink[] = [
+  { id: 'intro', label: 'Intro' },
+  { id: 'work', label: 'Work' },
+  { id: 'open-source', label: 'Open source' },
+  { id: 'elsewhere', label: 'Elsewhere' },
+  ...(SHOW_BACKGROUND_PREVIEW
+    ? [{ id: 'backgrounds', label: 'Backgrounds' }]
+    : []),
+];
+
+const links = [
+  { label: 'CV', href: '/cv/' },
+  { label: 'Blog', href: '/blog/' },
+  { label: 'GitHub', href: 'https://github.com/kornicameister' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tomasz.trebski' },
+  { label: 'GitLab', href: 'https://gitlab.com/kornicameister' },
+  {
+    label: 'Stack Overflow',
+    href: 'https://stackoverflow.com/users/1396508/kornicameister',
+  },
+].map((link) => ({
+  ...link,
+  where: link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
+}));
+
+const samples = [
+  { bg: 'grain dots vignette', name: 'Grain, dots and vignette' },
+  { bg: 'grain frame vignette', name: 'Grain, gold double rule and vignette' },
+  { bg: 'hatch dots frame', name: 'Hatch, dots and gold double rule' },
+];
 ---
 
 <Layout
   title="Tomasz Trębski"
   description="Backend and cloud engineer working with Python, TypeScript and AWS. Agentic AI systems, serverless architectures, infrastructure as code."
   path="/me/"
+  sections={sections}
 >
-  <h1>Tomasz Trębski</h1>
-  <p class="lead">
-    I build backend systems and cloud infrastructure, most recently agentic AI
-    systems on AWS Bedrock. I work in Python and TypeScript and like to stay
-    close to the whole path, from the domain model to the IAM policy.
-  </p>
-  <p>
-    I led backend and cloud engineering teams at AppYourself and Fujitsu. I use
-    infrastructure as code and automation to reduce operational work.
-  </p>
+  <Hero slot="hero" id="intro" large>
+    <h1>Tomasz Trębski</h1>
+    <p class="lead">
+      I build backend systems and cloud infrastructure, most recently agentic AI
+      systems on AWS Bedrock. I work in Python and TypeScript and like to stay
+      close to the whole path, from the domain model to the IAM policy.
+    </p>
+    <p>
+      I led backend and cloud engineering teams at AppYourself and Fujitsu. I
+      use infrastructure as code and automation to reduce operational work.
+    </p>
+  </Hero>
 
-  <h2>Work</h2>
-  <ul class="timeline">
-    <li>
-      <span class="years">2024 – now</span>
-      <div>
-        LCloud, Warsaw
-        <span class="role">Cloud Engineer</span>
-        Agentic AI systems on AWS Bedrock AgentCore, generative AI research projects
-        for clients, and scheduling problems solved with Timefold.
-      </div>
-    </li>
-    <li>
-      <span class="years">2021 – 2024</span>
-      <div>
-        AppYourself, Łódź
-        <span class="role">Lead Backend Developer</span>
-        A CDK-based deployment model and AWS organisation for a set of microservices,
-        with API-first development driven by OpenAPI.
-      </div>
-    </li>
-    <li>
-      <span class="years">2015 – 2021</span>
-      <div>
-        Fujitsu Technology Solutions, Łódź
-        <span class="role">Lead Software Engineer</span>
-        Built and operated cloud infrastructure on AWS.
-      </div>
-    </li>
-    <li>
-      <span class="years">2012 – 2014</span>
-      <div>
-        Transition Technologies Solutions, Łódź
-        <span class="role">Intern, then Java and JavaScript Developer</span>
-      </div>
-    </li>
-  </ul>
+  <section class="section" id="work" aria-labelledby="work-title">
+    <h2 id="work-title">Work</h2>
+    <ol class="timeline">
+      <li data-current>
+        <p class="years">2024 – now</p>
+        <div class="entry">
+          <h3 class="place">LCloud, Warsaw</h3>
+          <p class="role">Cloud Engineer</p>
+          <p>
+            Agentic AI systems on AWS Bedrock AgentCore, generative AI research
+            projects for clients, and scheduling problems solved with Timefold.
+          </p>
+        </div>
+      </li>
+      <li>
+        <p class="years">2021 – 2024</p>
+        <div class="entry">
+          <h3 class="place">AppYourself, Łódź</h3>
+          <p class="role">Lead Backend Developer</p>
+          <p>
+            A CDK-based deployment model and AWS organisation for a set of
+            microservices, with API-first development driven by OpenAPI.
+          </p>
+        </div>
+      </li>
+      <li>
+        <p class="years">2015 – 2021</p>
+        <div class="entry">
+          <h3 class="place">Fujitsu Technology Solutions, Łódź</h3>
+          <p class="role">Lead Software Engineer</p>
+          <p>Built and operated cloud infrastructure on AWS.</p>
+        </div>
+      </li>
+      <li>
+        <p class="years">2012 – 2014</p>
+        <div class="entry">
+          <h3 class="place">Transition Technologies Solutions, Łódź</h3>
+          <p class="role">Intern, then Java and JavaScript Developer</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 
-  <h2>Open source</h2>
-  <ul>
-    <li>
-      <a href="https://github.com/kornicameister/loguru-mypy">loguru-mypy</a>, a
-      mypy plugin that checks the use of the loguru logging library.
-    </li>
-  </ul>
+  <section class="section" id="open-source" aria-labelledby="oss-title">
+    <h2 id="oss-title">Open source</h2>
+    <div class="panel">
+      <p>
+        <a
+          class="project-name"
+          href="https://github.com/kornicameister/loguru-mypy">loguru-mypy</a
+        >, a mypy plugin that checks the use of the loguru logging library.
+      </p>
+    </div>
+  </section>
 
-  <h2>Elsewhere</h2>
-  <ul class="links">
-    <li><a href="/cv/">CV</a></li>
-    <li><a href="/blog/">Blog</a></li>
-    <li><a href="https://github.com/kornicameister">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a></li>
-    <li><a href="https://gitlab.com/kornicameister">GitLab</a></li>
-    <li>
-      <a href="https://stackoverflow.com/users/1396508/kornicameister"
-        >Stack Overflow</a
-      >
-    </li>
-  </ul>
+  <section class="section" id="elsewhere" aria-labelledby="elsewhere-title">
+    <h2 id="elsewhere-title">Elsewhere</h2>
+    <ul class="link-list">
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href}>
+              <span class="label">{link.label}</span>
+              <span class="where">{link.where}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    SHOW_BACKGROUND_PREVIEW && (
+      <section class="section" id="backgrounds" aria-labelledby="bg-title">
+        <h2 id="bg-title">Background options</h2>
+        <p class="muted">
+          Temporary samples for choosing a look. The chosen combination goes
+          into <code>BACKGROUND</code> in <code>site.config.mjs</code>
+          (see <code>docs/assets.md</code>).
+        </p>
+        {samples.map((sample, index) => (
+          <div class="bg-sample hero" data-bg={sample.bg}>
+            <h3>
+              Option {index + 1}: {sample.name}
+            </h3>
+            <p class="muted">
+              <code>{sample.bg}</code>
+            </p>
+          </div>
+        ))}
+      </section>
+    )
+  }
 </Layout>
