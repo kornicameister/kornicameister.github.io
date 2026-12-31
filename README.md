@@ -14,4 +14,6 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 
 Run `npm ci`, `npm run build` and `npm run preview` to serve the built site locally. Open the preview URL with the Playwright server from [`.mcp.json`](.mcp.json) in an MCP client that supports project configuration. The client launches the pinned server through `npx`.
 
+Worktree setup: [`orca.yaml`](orca.yaml) installs dependencies and restores agent skills in a new Orca worktree. Orca asks the owner to approve the script the first time it runs.
+
 Licence: see [LICENSE](LICENSE).
