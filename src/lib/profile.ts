@@ -1,5 +1,5 @@
 import { PROFILE } from '../../site.config.mjs';
-import { loadCv, socialLinks } from './cv';
+import { loadCv } from './cv';
 
 export interface ProfileLink {
   key: string;
@@ -12,13 +12,11 @@ export interface Profile {
   links: ProfileLink[];
 }
 
-/** The quote and the profile links for the header: the CV data when it is real, the configured defaults otherwise. */
+/** The quote for the header (the real CV data when present, the configured text otherwise) and the profile links. */
 export function loadProfile(): Profile {
   const { cv, isSample } = loadCv();
-  if (isSample) return { quote: PROFILE.quote, links: PROFILE.links };
-  const links = socialLinks(cv.social);
   return {
-    quote: cv.quote || PROFILE.quote,
-    links: links.length > 0 ? links : PROFILE.links,
+    quote: (!isSample && cv.quote) || PROFILE.quote,
+    links: PROFILE.links,
   };
 }

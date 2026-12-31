@@ -22,8 +22,9 @@ export const SHOW_CONSULTING = false;
 // Below 1100 px both use the sticky section strip.
 export const NAV_LAYOUT = 'brain-left';
 
-// Shown in the header on every page. The real CV data (src/data/cv.json) wins when it is present; these are used
-// for builds without it, where the CV data is the synthetic fixture and must not leak into the pages.
+// Shown in the header on every page. The links are always these exact addresses (no tracking parameters). The quote
+// comes from the real CV data (src/data/cv.json) when it is present; builds without it use the text below, because
+// the CV data is then the synthetic fixture and must not leak into the pages.
 export const PROFILE = {
   quote: 'Every complex structure needs an architect',
   links: [
@@ -35,7 +36,7 @@ export const PROFILE = {
     {
       key: 'linkedin',
       label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/tomasz.trebski',
+      href: 'https://www.linkedin.com/in/tomasz-tr%C4%99bski/',
     },
   ],
 };

@@ -79,24 +79,6 @@ export function portraitFile(photoUrl: string | undefined): string | undefined {
   return name && /^[\w.-]+$/.test(name) ? name : undefined;
 }
 
-const SOCIAL: Record<
-  string,
-  { label: string; url: (value: string) => string }
-> = {
-  github: { label: 'GitHub', url: (v) => `https://github.com/${v}` },
-  linkedin: { label: 'LinkedIn', url: (v) => `https://linkedin.com/in/${v}` },
-};
-
-/** Only the known keys are rendered; anything else in the data is ignored. */
-export function socialLinks(social: CvSocial[]) {
-  return social.flatMap((item) => {
-    const known = SOCIAL[item.key];
-    return known
-      ? [{ key: item.key, label: known.label, href: known.url(item.value) }]
-      : [];
-  });
-}
-
 export function dateRange(
   start: string | number,
   end: string | number,
