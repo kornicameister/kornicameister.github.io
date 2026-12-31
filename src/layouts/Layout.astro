@@ -18,7 +18,7 @@ const nav = [
   { href: '/cv/', label: 'CV' },
   { href: '/blog/', label: 'Blog' },
 ];
-const current = (href: string) => path === href || path.startsWith(href);
+const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
 ---
 
 <!doctype html>
@@ -54,7 +54,10 @@ const current = (href: string) => path === href || path.startsWith(href);
                 <li>
                   <a
                     href={item.href}
-                    aria-current={current(item.href) ? 'page' : undefined}
+                    aria-current={path === item.href ? 'page' : undefined}
+                    class:list={{
+                      'active-section': item.href === '/blog/' && isBlogPost,
+                    }}
                   >
                     {item.label}
                   </a>

@@ -10,4 +10,8 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 - Installed agent skills: [docs/skills.md](docs/skills.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
 
+## Visual review
+
+Run `npm ci`, `npm run build` and `npm run preview` to serve the built site locally. Open the preview URL with the Playwright server from [`.mcp.json`](.mcp.json) in an MCP client that supports project configuration. The client launches the pinned server through `npx`.
+
 Licence: see [LICENSE](LICENSE).

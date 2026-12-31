@@ -21,6 +21,7 @@ dist/
 # The owner's global ignore hides these; the repository tracks them on purpose
 !AGENTS.md
 !CLAUDE.md
+!/.mcp.json
 
 # Installed agent skills: restored from skills-lock.json (npm run skills:restore)
 /.claude/skills/

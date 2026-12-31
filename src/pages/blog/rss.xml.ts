@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: 'Tomasz Trębski, blog',
     description: 'Articles by Tomasz Trębski.',
-    site: context.site!,
+    site: new URL('/blog/', context.site),
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.teaser ?? post.data.description,
