@@ -7,7 +7,7 @@ export interface BrainNode {
 }
 
 export const BRAIN_NODES: Record<string, BrainNode> = {
-  about: { x: 256, y: 104, side: 'left' },
+  human: { x: 256, y: 104, side: 'left' },
   code: { x: 160, y: 58, side: 'right' },
   work: { x: 196, y: 148, side: 'right' },
   consulting: { x: 238, y: 124, side: 'left' },
@@ -16,13 +16,13 @@ export const BRAIN_NODES: Record<string, BrainNode> = {
 };
 
 export const BRAIN_EDGES: [string, string][] = [
-  ['about', 'code'],
+  ['human', 'code'],
   ['code', 'work'],
-  ['about', 'work'],
+  ['human', 'work'],
   ['code', 'blog'],
   ['blog', 'work'],
   ['work', 'contact'],
-  ['about', 'consulting'],
+  ['human', 'consulting'],
   ['consulting', 'work'],
 ];
 

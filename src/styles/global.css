@@ -859,9 +859,15 @@ samp {
 }
 
 @media (min-width: 68.75rem) {
+  /* 17.5 + 1.5 + 46 rem of content + 2 x 1.25 rem of padding = 67.5 rem: fits inside the 68.75 rem breakpoint,
+     so the text column keeps its full 46 rem. */
   .has-brain {
-    --rail-width: 20rem;
+    --rail-width: 17.5rem;
     --rail-gap: 1.5rem;
+  }
+
+  .spy--brain .spy-title {
+    display: none;
   }
 
   .spy--brain .brain-art {
@@ -874,10 +880,15 @@ samp {
     fill: none;
   }
 
+  /* The brain floats: fixed to the viewport, centred vertically, with its left edge where the rail column starts
+     (no left offset, so it keeps its static position). It never leaves the rail column, so it cannot reach the text. */
   .spy--brain .spy-list {
-    position: relative;
+    position: fixed;
+    top: max(50dvh, calc(var(--anchor-offset) + var(--rail-width) * 0.375));
+    transform: translateY(-50%);
     width: var(--rail-width);
     aspect-ratio: 320 / 240;
+    z-index: 5;
   }
 
   .spy--brain ol {
@@ -936,7 +947,7 @@ samp {
 
   .spy--brain .text {
     padding: 0.125rem 0.375rem;
-    background: color-mix(in srgb, var(--color-background) 70%, transparent);
+    background: color-mix(in srgb, var(--color-background) 80%, transparent);
     white-space: nowrap;
   }
 
