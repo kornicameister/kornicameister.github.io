@@ -18,6 +18,6 @@ export const CV_HASH_LOAD = 'deterministic';
 export const SHOW_CONSULTING = false;
 
 // Section navigation on /me at 1100 px and wider: 'rail' (a plain list in the left gutter with a small node graph)
-// or 'brain-left' (a diagram of nodes inside a brain outline, sticky in a wider left column).
+// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport).
 // Below 1100 px both use the sticky section strip.
-export const NAV_LAYOUT = 'rail';
+export const NAV_LAYOUT = 'brain-left';
