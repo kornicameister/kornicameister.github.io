@@ -10,7 +10,7 @@ Five small increments in this repository, then later items. Each increment is on
 - `korni` is retired without redirects.
 - Design: direction A, tokens, `frontend-design` skill.
 - `/blog` starts empty; later many articles, a schedule and LinkedIn teasers.
-- Vendored skills stay as they are until the owner says otherwise.
+- After cloning, run `npm run skills:restore` to install the skills pinned in `skills-lock.json`.
 - Custom domain later (one `CNAME`); no costs now.
 
 ## Verified Pages facts

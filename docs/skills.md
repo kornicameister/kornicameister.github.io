@@ -2,7 +2,7 @@
 
 Checked 2026-12-31. Method: each repository was cloned with `git -c core.hooksPath=/dev/null clone --depth 1` into a fresh directory under `/tmp`, nothing from it was executed, and every file that was installed was read in full. Verify yourself: clone the same URL at the commit and compare with `diff -r` against `.agents/skills/<name>` after `npm run skills:restore`.
 
-Owner decision (2026-12-31): skills are not vendored. They are installed by the `skills` CLI from the exact commits below and recorded in the committed `skills-lock.json` (version 2: source, commit, `skillPath`, `computedHash` per skill). The installed folders (`.agents/skills/` and `.claude/skills/<name>`) are ignored by Git. After a clone run `npm run skills:restore`.
+Owner decision (2026-12-31): skills are not vendored. They are installed by the `skills` CLI from the exact commits below and recorded in the committed `skills-lock.json` (version 2: source, commit, `skillPath`, `computedHash` per skill). The installed folders (`.agents/skills/` and `.claude/skills/`) are ignored by Git. After a clone run `npm run skills:restore`.
 
 ## The installer
 
