@@ -21,3 +21,21 @@ export const SHOW_CONSULTING = false;
 // or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport).
 // Below 1100 px both use the sticky section strip.
 export const NAV_LAYOUT = 'brain-left';
+
+// Shown in the header on every page. The real CV data (src/data/cv.json) wins when it is present; these are used
+// for builds without it, where the CV data is the synthetic fixture and must not leak into the pages.
+export const PROFILE = {
+  quote: 'Every complex structure needs an architect',
+  links: [
+    {
+      key: 'github',
+      label: 'GitHub',
+      href: 'https://github.com/kornicameister',
+    },
+    {
+      key: 'linkedin',
+      label: 'LinkedIn',
+      href: 'https://www.linkedin.com/in/tomasz.trebski',
+    },
+  ],
+};

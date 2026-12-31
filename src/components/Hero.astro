@@ -1,54 +1,18 @@
 ---
-import GraphMotif from './GraphMotif.astro';
-
 interface Props {
   /** Anchor id, when the band is also a section of the page navigation. */
   id?: string;
-  /** More air above and below, for the landing page. */
-  large?: boolean;
   /** Fills the first screen and centres its content. */
   full?: boolean;
-  /** Corner marks and a faint node graph. Keep for one band per page. */
-  ornaments?: boolean;
   /** Background layers for this band only, e.g. "grain dots". Defaults to the site setting. */
   bg?: string;
 }
 
-const { id, large = false, full = false, ornaments = false, bg } = Astro.props;
-const corners = ['tl', 'tr', 'bl', 'br'];
+const { id, full = false, bg } = Astro.props;
 ---
 
-<section
-  class:list={['hero', { 'hero--large': large, 'hero--full': full }]}
-  id={id}
-  data-bg={bg}
->
-  {
-    ornaments && (
-      <span class="hero-field" aria-hidden="true">
-        <GraphMotif />
-      </span>
-    )
-  }
+<section class:list={['hero', { 'hero--full': full }]} id={id} data-bg={bg}>
   <div class="hero-inner">
-    {
-      ornaments &&
-        corners.map((corner) => (
-          <svg
-            class={`hero-mark hero-mark--${corner}`}
-            viewBox="0 0 13 13"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M6.5 0v13M0 6.5h13"
-              stroke="currentColor"
-              stroke-width="1"
-              fill="none"
-            />
-          </svg>
-        ))
-    }
     <slot />
   </div>
 </section>

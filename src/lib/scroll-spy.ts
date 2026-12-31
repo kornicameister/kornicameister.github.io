@@ -1,4 +1,4 @@
-const WIDE_VIEWPORT = '(min-width: 68.75rem)';
+const WIDE_VIEWPORT = '(min-width: 76rem)';
 /** Slack, in px, below a section's scroll-margin-top: a section is "in view" once its top is above that line. */
 const READING_SLACK = 32;
 
@@ -43,13 +43,23 @@ export function initScrollSpy(nav: HTMLElement): void {
   const nodes = Array.from(nav.querySelectorAll<SVGElement>('.node'));
   let frame = 0;
   let shown = -2;
+  // The link the reader asked for (click or fragment). At the very bottom of the page the last sections cannot
+  // all reach the reading line; the requested one stays current while it is on screen.
+  let requested = -1;
 
   function activeIndex(): number {
     const atEnd =
       window.scrollY > 0 &&
       window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
-    if (atEnd) return links.length - 1;
+    if (atEnd) {
+      const asked = targets[requested];
+      if (asked) {
+        const top = asked.getBoundingClientRect().top;
+        if (top >= 0 && top < window.innerHeight) return requested;
+      }
+      return links.length - 1;
+    }
     let active = -1;
     targets.forEach((target, index) => {
       if (!target) return;
@@ -80,6 +90,24 @@ export function initScrollSpy(nav: HTMLElement): void {
     if (!frame) frame = window.requestAnimationFrame(update);
   }
 
+  links.forEach((link, index) =>
+    link.addEventListener('click', () => {
+      requested = index;
+      schedule();
+    }),
+  );
+  // Any manual scrolling ends the request.
+  for (const type of ['wheel', 'touchmove', 'keydown'])
+    window.addEventListener(
+      type,
+      () => {
+        requested = -1;
+      },
+      { passive: true },
+    );
+  requested = links.findIndex(
+    (link) => decodeHash(link.hash) === decodeHash(location.hash),
+  );
   update();
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });

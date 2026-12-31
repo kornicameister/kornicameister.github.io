@@ -3,7 +3,9 @@ import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/background.css';
 import '../styles/global.css';
+import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
+import { loadProfile } from '../lib/profile';
 import type { SectionLink } from '../lib/sections';
 import { BACKGROUND, NAV_LAYOUT, SITE } from '../../site.config.mjs';
 
@@ -33,6 +35,10 @@ const {
   graph = false,
   brain = false,
 } = Astro.props;
+const profile = loadProfile();
+// One h1 per page: on /me the header quote is the h1 (the page has no other title); elsewhere the page title is the h1.
+const quoteIsH1 = path === '/me/';
+const Quote = quoteIsH1 ? 'h1' : 'p';
 const hasRail = sections.length > 1;
 const useBrain = hasRail && brain && NAV_LAYOUT === 'brain-left';
 const canonical = new URL(path, SITE).href;
@@ -82,7 +88,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
   <body id="top" class:list={{ 'has-rail': hasRail, 'has-brain': useBrain }}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <div class="frame">
+      <div class="bar-main">
         <a class="wordmark" href="/me/">Tomasz Trębski</a>
         <nav class="main-nav" aria-label="Main">
           <ul>
@@ -103,6 +109,10 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
             }
           </ul>
         </nav>
+      </div>
+      <div class="bar-sub">
+        <Quote class="quote">{profile.quote}</Quote>
+        <ProfileLinks links={profile.links} />
       </div>
     </header>
     <main id="main">

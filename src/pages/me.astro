@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
 import { SHOW_CONSULTING } from '../../site.config.mjs';
 import type { SectionLink } from '../lib/sections';
 
@@ -22,19 +21,12 @@ const sections: SectionLink[] = [
   graph
   brain
 >
-  <Hero slot="hero" id="intro" large ornaments>
-    {
-      /* TODO: read the quote from the CV data (cv.json, field `quote`) at build time once the /cv delivery work provides it. */
-    }
-    <h1>Every complex structure needs an architect</h1>
-    <p class="lead">
+  <section class="section" id="human" aria-labelledby="human-title">
+    <h2 id="human-title">Behind the keyboard</h2>
+    <p>
       I build backend systems and cloud infrastructure, most recently agentic AI
       systems on AWS Bedrock.
     </p>
-  </Hero>
-
-  <section class="section" id="human" aria-labelledby="human-title">
-    <h2 id="human-title">Behind the keyboard</h2>
     <p>
       I am a father, a developer and a World of Tanks player, usually all at
       once. I have been building software professionally since 2012. What keeps

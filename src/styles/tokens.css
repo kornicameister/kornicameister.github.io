@@ -51,7 +51,14 @@
   --ornament: color-mix(in srgb, var(--color-gold) 70%, transparent);
   --rail-width: 11rem;
   --rail-gap: 2.5rem;
-  --anchor-offset: 4.5rem;
+  /* Header: one sticky bar with a name row and a quote row. On phones only the name row sticks (see global.css). */
+  --header-row: 3.25rem;
+  --header-quote: 2rem;
+  --header-stick: calc(var(--header-row) + var(--header-quote));
+  --edge: clamp(1.25rem, 3vw, 4rem);
+  --strip-h: 2.75rem;
+  /* Where a scrolled-to section lands: under the header, and under the section strip where there is one. */
+  --anchor-offset: calc(var(--header-stick) + var(--strip-h) + var(--space-4));
 }
 
 @media (prefers-color-scheme: dark) {
