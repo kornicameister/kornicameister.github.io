@@ -15,6 +15,8 @@ interface Props {
   noindex?: boolean;
   /** Sections for the scroll-spy navigation. Leave out for pages without one. */
   sections?: SectionLink[];
+  /** A wider body column, for pages with card grids. */
+  wide?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   path,
   noindex = false,
   sections = [],
+  wide = false,
 } = Astro.props;
 const hasRail = sections.length > 1;
 const canonical = new URL(path, SITE).href;
@@ -89,7 +92,8 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
       </div>
     </header>
     <main id="main">
-      <div class:list={['page', { 'page--rail': hasRail }]}>
+      <div class:list={['page', { 'page--rail': hasRail, 'page--wide': wide }]}>
+        <slot name="nav" />
         {hasRail && <ScrollSpyNav items={sections} />}
         <slot name="hero" />
         <div class="body">

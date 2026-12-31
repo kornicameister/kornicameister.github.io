@@ -30,12 +30,12 @@ const date = new Intl.DateTimeFormat('en-GB', {
   sections={sections}
 >
   <Hero slot="hero">
-    <h1>{post.data.title}</h1>
-    <p class="meta">
+    <p class="kicker">
       <time datetime={post.data.pubDate.toISOString()}>
         {date.format(post.data.pubDate)}
       </time>
     </p>
+    <h1>{post.data.title}</h1>
   </Hero>
   <div class="prose">
     <Content />

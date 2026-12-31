@@ -1,51 +1,220 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import '../styles/cv.css';
+import CvNav from '../components/CvNav.astro';
+import { CV_MOBILE_STRIP } from '../../site.config.mjs';
+import { categoryLabel, dateRange, loadCv, socialLinks } from '../lib/cv';
 import type { SectionLink } from '../lib/sections';
 
-// Placeholder structure. The sections below mirror the planned CV build; the real content replaces them.
+const { cv, isSample } = loadCv();
+const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
+const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
+const social = socialLinks(cv.social);
+
 const sections: SectionLink[] = [
-  { id: 'status', label: 'Status' },
   { id: 'experience', label: 'Experience' },
-  { id: 'certifications', label: 'Certifications' },
+  { id: 'certs', label: 'Certifications' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
 ];
-const planned = sections.slice(1);
 ---
 
 <Layout
-  title="CV, Tomasz Trębski"
-  description="The CV of Tomasz Trębski."
+  title={`${name} - CV`}
+  description={`The CV of ${name}.`}
   path="/cv/"
-  sections={sections}
+  noindex={isSample}
+  wide
 >
-  <Hero slot="hero">
-    <h1>CV</h1>
+  <CvNav slot="nav" items={sections} strip={CV_MOBILE_STRIP} />
+
+  <Hero slot="hero" id="hero" full>
+    <div class="cv-hero">
+      {
+        cv.basic.photoUrl ? (
+          <img
+            class="portrait"
+            src={cv.basic.photoUrl}
+            alt={`${name}, portrait`}
+            width="200"
+            height="200"
+          />
+        ) : (
+          <span class="portrait portrait--empty" aria-hidden="true">
+            {initials}
+          </span>
+        )
+      }
+      <h1>{name}</h1>
+      <p class="role">{cv.basic.position}</p>
+      {(cv.quote || cv.basic.summary) && <hr class="hero-divider" />}
+      {cv.quote && <p class="quote">“{cv.quote}”</p>}
+      {cv.basic.summary && <p class="summary">{cv.basic.summary}</p>}
+      <ul class="social">
+        {
+          social.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={link.label}
+              >
+                {link.key === 'github' ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path
+                      fill="currentColor"
+                      d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path
+                      fill="currentColor"
+                      d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z"
+                    />
+                  </svg>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </Hero>
 
-  <section class="section" id="status" aria-labelledby="status-title">
-    <h2 id="status-title">Status</h2>
-    <div class="panel">
-      <p>The CV will be shown here, inside this site. It is not built yet.</p>
-      <p>
-        Until then, the current version is at <a href="/CV/"
-          >kornicameister.github.io/CV/</a
-        >.
+  {
+    isSample && (
+      <p class="sample-note" role="note">
+        <span class="tag">
+          <>
+            <span>Sample data</span>
+            <span>Not the real CV</span>
+          </>
+        </span>
+        The real CV is not connected to this build yet; this page shows a
+        synthetic fixture.
       </p>
-    </div>
+    )
+  }
+
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <ol class="jobs">
+      {
+        cv.experience.map((job, index) => (
+          <li>
+            <h3 class="job-head">
+              <button
+                type="button"
+                id={`job-button-${index}`}
+                aria-expanded={index === 0 ? 'true' : 'false'}
+                aria-controls={`job-panel-${index}`}
+              >
+                <span class="job-company">{job.company}</span>
+                <span class="job-position">{job.position}</span>
+                <span class="job-dates">{dateRange(job.start, job.end)}</span>
+              </button>
+            </h3>
+            <div
+              class="job-panel"
+              id={`job-panel-${index}`}
+              role="region"
+              aria-labelledby={`job-button-${index}`}
+            >
+              <div class="job-panel-inner">
+                <p class="job-city">{job.city}</p>
+                {job.tasks.map((task) => (
+                  <>
+                    <h4>{task.project}</h4>
+                    <ul>
+                      {task.entries.map((entry) => (
+                        <li>{entry}</li>
+                      ))}
+                    </ul>
+                  </>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
-  {
-    planned.map((section) => (
-      <section
-        class="section"
-        id={section.id}
-        aria-labelledby={`${section.id}-title`}
-      >
-        <h2 id={`${section.id}-title`}>{section.label}</h2>
-        <p class="placeholder">Not built yet.</p>
-      </section>
-    ))
-  }
+  <section class="section" id="certs" aria-labelledby="certs-title">
+    <h2 id="certs-title">Certifications</h2>
+    <ul class="cards cards--certs">
+      {
+        cv.cert.map((cert) => (
+          <li class="card">
+            <svg
+              class="badge"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                fill="currentColor"
+                d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8L12 2.5Z"
+              />
+            </svg>
+            <h3>{cert.title}</h3>
+            <p class="cert-code">{cert.code}</p>
+            <p class="muted">{cert.when}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <h2 id="skills-title">Skills</h2>
+    <ul class="cards cards--skills">
+      {
+        cv.skill.map((group) => (
+          <li class="card">
+            <h3>{categoryLabel(group.category)}</h3>
+            <ul class="pills">
+              {group.subskill.map((item) => (
+                <li>{item.toUpperCase()}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="education" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <ul class="cards cards--education">
+      {
+        cv.education.map((entry) => (
+          <li class="card">
+            <div class="edu-main">
+              <h3>{entry.school}</h3>
+              <p class="edu-faculty">{entry.faculty}</p>
+              <p class="muted">{entry.city}</p>
+              {entry.thesis && (
+                <p>
+                  <strong>Thesis:</strong> {entry.thesis}
+                </p>
+              )}
+            </div>
+            <p class="years-badge">{entry.years}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <script>
+    import { initAccordion } from '../lib/cv-accordion';
+
+    document
+      .querySelectorAll<HTMLElement>('.jobs')
+      .forEach((list) => initAccordion(list));
+  </script>
 </Layout>

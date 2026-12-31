@@ -9,16 +9,21 @@
   --color-accent-2: #67513f;
   --color-warning: #8f5746;
   --color-border: #7b838c;
+  /* Gold is decoration only on light (2.37:1 on paper); on dark it may carry labels (6.9:1). */
+  --color-gold: #c19a63;
 
   --font-text: 'Site Text', ui-serif, serif;
   --font-code: 'Site Mono', ui-monospace, monospace;
+  /* Fluid scale (Utopia-style): one clamp() per step, no breakpoints. */
   --text-small: 0.88em;
-  --text-body: 1rem;
-  --text-h3: 1.25rem;
-  --text-h2: 1.5rem;
-  --text-h1: 2rem;
-  --leading-body: 1.72;
-  --leading-heading: 1.25;
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-h3: clamp(1.15rem, 1.1rem + 0.3vw, 1.3rem);
+  --text-h2: clamp(1.35rem, 1.2rem + 0.8vw, 1.8rem);
+  --text-h1: clamp(1.9rem, 1.5rem + 2vw, 2.9rem);
+  --text-label: 0.75rem;
+  --label-tracking: 0.08em;
+  --leading-body: 1.6;
+  --leading-heading: 1.15;
   --leading-code: 1.5;
   --weight-regular: 400;
   --weight-strong: 700;
@@ -43,6 +48,7 @@
 
   /* Derived. Hairlines are the border colour at reduced strength; the full colour is for controls. */
   --rule: color-mix(in srgb, var(--color-border) 55%, transparent);
+  --ornament: color-mix(in srgb, var(--color-gold) 70%, transparent);
   --rail-width: 11rem;
   --rail-gap: 2.5rem;
   --anchor-offset: 4.5rem;
@@ -58,6 +64,7 @@
     --color-accent: #e5a5a9;
     --color-accent-2: #c19a63;
     --color-warning: #efa88b;
+    --ornament: var(--color-gold);
   }
 }
 

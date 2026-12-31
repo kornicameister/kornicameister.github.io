@@ -10,22 +10,16 @@ const { items } = Astro.props;
 ---
 
 <nav class="spy" aria-label="On this page" data-spy>
-  <details open>
-    <summary>
-      <span>On this page:</span>
-      <span class="spy-current" data-spy-current>{items[0]?.label}</span>
-    </summary>
-    <p class="spy-title">On this page</p>
-    <ol>
-      {
-        items.map((item) => (
-          <li>
-            <a href={`#${item.id}`}>{item.label}</a>
-          </li>
-        ))
-      }
-    </ol>
-  </details>
+  <p class="spy-title" aria-hidden="true">On this page</p>
+  <ol>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ol>
 </nav>
 
 <script>

@@ -30,6 +30,7 @@ const links = [
 }));
 
 const samples = [
+  { bg: 'grain vignette', name: 'Grain and vignette (default)' },
   { bg: 'grain dots vignette', name: 'Grain, dots and vignette' },
   { bg: 'grain frame vignette', name: 'Grain, gold double rule and vignette' },
   { bg: 'hatch dots frame', name: 'Hatch, dots and gold double rule' },
@@ -42,8 +43,12 @@ const samples = [
   path="/me/"
   sections={sections}
 >
-  <Hero slot="hero" id="intro" large>
-    <h1>Tomasz Trębski</h1>
+  <Hero slot="hero" id="intro" large ornaments>
+    <p class="kicker">Backend and cloud engineer</p>
+    {
+      /* TODO: read the quote from the CV data (cv.json, field `quote`) at build time once the /cv delivery work provides it. */
+    }
+    <h1>Every complex structure needs an architect</h1>
     <p class="lead">
       I build backend systems and cloud infrastructure, most recently agentic AI
       systems on AWS Bedrock. I work in Python and TypeScript and like to stay
@@ -53,6 +58,23 @@ const samples = [
       I led backend and cloud engineering teams at AppYourself and Fujitsu. I
       use infrastructure as code and automation to reduce operational work.
     </p>
+    <ul class="cells">
+      <li>
+        <span class="cell-label">Now</span>
+        <span class="cell-value">LCloud, Warsaw</span>
+      </li>
+      <li>
+        <span class="cell-label">Focus</span>
+        <span class="cell-value">Python, TypeScript, AWS</span>
+      </li>
+      <li>
+        <span class="cell-label">Find me</span>
+        <span class="cell-value">
+          <a href="https://github.com/kornicameister">GitHub</a>,{' '}
+          <a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a>
+        </span>
+      </li>
+    </ul>
   </Hero>
 
   <section class="section" id="work" aria-labelledby="work-title">

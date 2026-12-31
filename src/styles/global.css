@@ -104,7 +104,7 @@ a:hover {
   align-items: center;
   min-height: 3.5rem;
   color: var(--color-text);
-  font-size: var(--text-h3);
+  font-size: 1.05rem;
   font-weight: var(--weight-strong);
   line-height: var(--leading-heading);
   text-decoration: none;
@@ -123,6 +123,10 @@ a:hover {
   min-height: 2.75rem;
   padding-inline: var(--space-3);
   color: var(--color-muted);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
   text-decoration: none;
   box-shadow: inset 0 -2px 0 transparent;
   transition:
@@ -201,7 +205,7 @@ main {
   padding-bottom: 80dvh;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 68.75rem) {
   .page--rail {
     grid-template-columns:
       [full-start] minmax(var(--content-padding-inline), 1fr)
@@ -251,6 +255,7 @@ main {
 
 .hero h1 {
   margin: 0;
+  max-width: 24ch;
   font-size: var(--text-h1);
   line-height: var(--leading-heading);
   letter-spacing: -0.01em;
@@ -274,50 +279,20 @@ main {
   font-size: var(--text-small);
 }
 
-/* ---------- Section rail (scroll-spy navigation) ---------- */
+/* ---------- Section navigation (scroll-spy) ---------- */
 
+/* Narrow: a sticky strip, one row of links, never hidden. */
 .spy {
+  position: sticky;
+  top: 0;
   z-index: 5;
-  font-size: var(--text-small);
-}
-
-.spy details {
+  grid-column: full-start / full-end;
   background: var(--color-background);
   border-bottom: var(--border-width) solid var(--rule);
-}
-
-.spy summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-  padding-inline: var(--content-padding-inline);
-  cursor: pointer;
-  list-style: none;
-  color: var(--color-muted);
-}
-
-.spy summary::-webkit-details-marker {
-  display: none;
-}
-
-.spy summary::after {
-  content: '';
-  margin-left: auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: solid currentcolor;
-  border-width: 0 2px 2px 0;
-  transform: translateY(-25%) rotate(45deg);
-}
-
-.spy details[open] summary::after {
-  transform: translateY(25%) rotate(-135deg);
-}
-
-.spy-current {
-  color: var(--color-text);
-  font-weight: var(--weight-strong);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
 }
 
 .spy-title {
@@ -325,19 +300,34 @@ main {
 }
 
 .spy ol {
+  display: flex;
   margin: 0;
-  padding: 0 0 var(--space-2);
+  padding: 0 calc(var(--content-padding-inline) - var(--space-3));
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.spy ol::-webkit-scrollbar {
+  display: none;
+}
+
+.spy li {
+  flex: none;
 }
 
 .spy a {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: var(--content-padding-inline);
+  padding-inline: var(--space-3);
   color: var(--color-muted);
   text-decoration: none;
-  transition: color var(--motion-duration) var(--motion-easing);
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition:
+    color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing);
 }
 
 .spy a:hover {
@@ -345,67 +335,59 @@ main {
 }
 
 .spy a[aria-current='location'] {
-  color: var(--color-text);
-  font-weight: var(--weight-strong);
-  box-shadow: inset var(--callout-rule-width) 0 0 var(--color-accent);
+  color: var(--color-accent);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
-/* Enhanced and narrow: a sticky bar that opens into the list. */
-.spy[data-js] {
-  position: sticky;
-  top: 0;
-  grid-column: full-start / full-end;
-}
-
-.spy[data-js] ol {
-  max-height: 60dvh;
-  overflow-y: auto;
-}
-
-@media (min-width: 64rem) {
+/* Wide: a rail in the left gutter. Each item has a hairline dash that grows when active. */
+@media (min-width: 68.75rem) {
   .spy {
-    position: sticky;
     top: var(--space-8);
     align-self: start;
     grid-column: rail-start / rail-end;
     margin-top: var(--space-8);
-    z-index: 5;
-  }
-
-  .spy details {
     background: none;
     border: 0;
-  }
-
-  .spy summary {
-    display: none;
   }
 
   .spy-title {
     display: block;
     margin: 0 0 var(--space-2);
-    padding-left: var(--space-4);
     color: var(--color-muted);
   }
 
   .spy ol {
+    display: block;
     padding: 0;
-    border-left: var(--border-width) solid var(--rule);
+    overflow: visible;
   }
 
   .spy a {
-    padding-inline: var(--space-4);
-    margin-left: -1px;
+    gap: var(--space-3);
+    padding-inline: 0;
+    box-shadow: none;
   }
 
-  .spy[data-js] {
-    position: sticky;
-    top: var(--space-8);
-    grid-column: rail-start / rail-end;
+  .spy a::before {
+    content: '';
+    flex: none;
+    width: 1.25rem;
+    height: 1px;
+    background: currentcolor;
+    transition: width var(--motion-duration) var(--motion-easing);
   }
 
-  .spy[data-js] ol {
-    max-height: calc(100dvh - 8rem);
+  .spy a[aria-current='location'] {
+    box-shadow: none;
+  }
+
+  .spy a[aria-current='location']::before {
+    width: 2.5rem;
+    height: 2px;
+  }
+
+  .spy a {
+    margin-right: calc(-1 * var(--space-4));
   }
 }
 
@@ -413,26 +395,38 @@ main {
 
 .section {
   position: relative;
-  padding-block: var(--space-8) var(--space-4);
-  border-top: var(--border-width) solid var(--rule);
+  padding-block: var(--space-12) var(--space-4);
   scroll-margin-top: var(--anchor-offset);
 }
 
+/* Divider: a double rule (two 1px lines, 3px apart) with a small diamond on it. */
 .section::before {
   content: '';
   position: absolute;
-  top: -1px;
-  left: 0;
-  width: 2.5rem;
-  height: 2px;
-  background: var(--color-accent);
+  top: 0;
+  inset-inline: 0;
+  height: 4px;
+  border-block: var(--border-width) solid var(--rule);
+}
+
+.section::after {
+  content: '';
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-background);
+  border: var(--border-width) solid var(--ornament);
+  transform: translateX(-50%) rotate(45deg);
 }
 
 .body > .section:first-child {
-  border-top: 0;
+  padding-top: var(--space-8);
 }
 
-.body > .section:first-child::before {
+.body > .section:first-child::before,
+.body > .section:first-child::after {
   display: none;
 }
 
@@ -477,7 +471,7 @@ samp {
   line-height: var(--leading-code);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 68.75rem) {
   :root {
     --anchor-offset: 2rem;
   }
@@ -500,10 +494,16 @@ samp {
   margin: 0;
   padding: 0 0 var(--space-1) var(--space-6);
   font-family: var(--font-code);
-  font-size: var(--text-small);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
   line-height: var(--leading-code);
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.timeline li[data-current] .years {
+  color: var(--color-accent);
 }
 
 .timeline .entry {
@@ -514,23 +514,6 @@ samp {
 
 .timeline li:last-child .entry {
   padding-bottom: var(--space-2);
-}
-
-.timeline .entry::before {
-  content: '';
-  position: absolute;
-  top: 0.5rem;
-  left: -0.25rem;
-  width: 0.45rem;
-  height: 0.45rem;
-  background: var(--color-background);
-  border: 1px solid var(--color-muted);
-  border-radius: 50%;
-}
-
-.timeline li[data-current] .entry::before {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
 }
 
 .timeline .place {
@@ -805,4 +788,144 @@ samp {
 
 .bg-sample .muted code {
   color: inherit;
+}
+
+/* ---------- Labels and joined cells ---------- */
+
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  line-height: var(--leading-code);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Cells with a hairline border, joined edge to edge. */
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cells > li {
+  flex: 1 1 11rem;
+  margin: 0 -1px -1px 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--rule);
+  background: color-mix(in srgb, var(--color-background) 60%, transparent);
+}
+
+.cells .cell-label {
+  display: block;
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.cells .cell-value {
+  display: block;
+  line-height: 1.4;
+}
+
+/* A two-cell tag: label and state. */
+.tag {
+  display: inline-flex;
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.tag > span {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--rule);
+}
+
+.tag > span + span {
+  margin-left: -1px;
+  color: var(--color-muted);
+}
+
+/* ---------- Hero ornaments (decorative, aria-hidden) ---------- */
+
+.hero-inner {
+  position: relative;
+}
+
+.hero-mark {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--ornament);
+}
+
+.hero-mark--tl {
+  top: var(--space-4);
+  left: calc(-1 * var(--space-1));
+}
+
+.hero-mark--tr {
+  top: var(--space-4);
+  right: calc(-1 * var(--space-1));
+}
+
+.hero-mark--bl {
+  bottom: var(--space-4);
+  left: calc(-1 * var(--space-1));
+}
+
+.hero-mark--br {
+  bottom: var(--space-4);
+  right: calc(-1 * var(--space-1));
+}
+
+/* Halftone dots that fade out from the right edge. */
+.hero-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in srgb, var(--color-text) 16%, transparent) 1.1px,
+    transparent 1.5px
+  );
+  background-size: 10px 10px;
+  mask-image: linear-gradient(to left, #000 0%, transparent 55%);
+}
+
+/* A hatch strip in the left margin, wide screens only. */
+.hero-strip {
+  display: none;
+}
+
+@media (min-width: 68.75rem) {
+  .hero-strip {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 1.25rem;
+    border-right: var(--border-width) solid var(--rule);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--ornament) 0 1px,
+      transparent 1px 6px
+    );
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.cells a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
