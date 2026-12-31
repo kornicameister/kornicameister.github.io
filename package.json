@@ -1,0 +1,8 @@
+{
+  "name": "kornicameister.github.io",
+  "private": true,
+  "scripts": {
+    "skills:restore": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 install --frozen-lockfile -a claude-code --copy",
+    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 list"
+  }
+}

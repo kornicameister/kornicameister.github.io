@@ -27,7 +27,7 @@ Astro static site, plain CSS, no UI framework until a page needs one. Routes: `/
 
 ## Skills
 
-Agent skills live in `.agents/skills/<name>` and are exposed to Claude through symlinks in `.claude/skills/`. Installed skills are third-party and were read in full before installation; see [docs/skills.md](docs/skills.md) for source, licence and risk. Do not add a skill without reading every file in it, and do not run scripts from downloaded material.
+Agent skills are not committed. After a clone run `npm run skills:restore`; it installs the skills pinned in `skills-lock.json` into `.agents/skills/` and `.claude/skills/` (both ignored by Git). Skills are third-party and were read in full before they were locked; see [docs/skills.md](docs/skills.md) for source, licence, risk and the update rule. Do not add a skill without reading every file in it, never run an installer that is not pinned, and do not run scripts from downloaded material.
 
 - [frontend-design](.agents/skills/frontend-design/SKILL.md): design process and anti-default guidance. The design brief decides first; the skill never overrides an owner-approved direction.
 - [web-design-guidelines](.agents/skills/web-design-guidelines/SKILL.md): UI review checklist. Where its copy rules (Title Case) conflict with the approved design brief, the brief wins.
@@ -38,4 +38,4 @@ Documentation is in English, plain and short. Text published under the owner's n
 
 ## Checks
 
-Light gates only: Prettier for Markdown, YAML and Astro files once the project has a `package.json`. Until then there is nothing to run. Do not add heavy tooling to reach a number.
+Light gates only: Prettier for Markdown, YAML and Astro files once the project installs it. Until then there is nothing to run. Do not add heavy tooling to reach a number.

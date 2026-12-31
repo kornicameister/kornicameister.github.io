@@ -24,3 +24,11 @@ dist/
 !/.claude/
 !/.claude/skills/
 !/.claude/skills/**
+
+# Installed agent skills: restored from skills-lock.json (npm run skills:restore)
+/.agents/skills/
+
+# skills:start
+/.claude/skills/frontend-design
+/.claude/skills/web-design-guidelines
+# skills:end

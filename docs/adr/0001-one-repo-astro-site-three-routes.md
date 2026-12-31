@@ -74,7 +74,7 @@ We will build one Astro static site in this repository with three routes.
 4. `korni` is retired without redirects.
 5. Design: direction A, tokens, `frontend-design` skill; taste delegated to the skills.
 6. `/blog` starts empty (neutral empty state, RSS ready). Later: many articles, a publication schedule and LinkedIn teasers.
-7. Vendored skills stay as in this pull request until the owner says otherwise.
+7. Skills are not vendored: they are installed with the pinned `skills` CLI from exact commits and recorded in a committed `skills-lock.json` (restore with `npm run skills:restore`, see [skills](../skills.md)). Updates are a pinned CLI bump or `skills update`, then a reviewed lockfile diff.
 8. Custom domain later (single `CNAME`); no costs now.
 
 ## Open questions
@@ -86,7 +86,6 @@ Needs the owner's decision:
 3. How does the pipeline get write access to this repository: the owner's local `gh` login (no stored secret, recommended) or a fine-grained token kept as a secret?
 4. Fonts and `/me` details: system fonts only or self-hosted; dark mode follows the system only or gets a toggle (a toggle needs JavaScript); portrait on `/me` yes or no.
 5. Is the GitHub Actions budget available for the deploy workflow? If not, the fallback is a local build pushed to a publishing branch; unverified whether that path is affected.
-6. Should the vendored skills stay in the repository long term or move to a user-level install? (They stay as they are until the owner says.)
 
 Still unverified (not covered by the probe):
 
