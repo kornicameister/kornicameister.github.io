@@ -1,16 +1,31 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '../styles/cv.css';
 import CvNav from '../components/CvNav.astro';
 import { CV_MOBILE_STRIP } from '../../site.config.mjs';
-import { categoryLabel, dateRange, loadCv, socialLinks } from '../lib/cv';
+import {
+  categoryLabel,
+  dateRange,
+  loadCv,
+  portraitFile,
+  socialLinks,
+} from '../lib/cv';
 import type { SectionLink } from '../lib/sections';
 
 const { cv, isSample } = loadCv();
 const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
 const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
-const social = socialLinks(cv.social);
+// Never link to a third-party image. A portrait is used only if a file of that name is in public/media.
+const portrait = portraitFile(cv.basic.photoUrl);
+const portraitSrc =
+  portrait && existsSync(join(process.cwd(), 'public', 'media', portrait))
+    ? `/media/${portrait}`
+    : undefined;
+// A sample page never carries links to a profile.
+const social = isSample ? [] : socialLinks(cv.social);
 
 const sections: SectionLink[] = [
   { id: 'experience', label: 'Experience' },
@@ -21,8 +36,10 @@ const sections: SectionLink[] = [
 ---
 
 <Layout
-  title={`${name} - CV`}
-  description={`The CV of ${name}.`}
+  title={isSample ? `${name} - CV (sample)` : `${name} - CV`}
+  description={isSample
+    ? `A sample CV page built from a synthetic fixture.`
+    : `The CV of ${name}.`}
   path="/cv/"
   noindex={isSample}
   wide
@@ -32,10 +49,10 @@ const sections: SectionLink[] = [
   <Hero slot="hero" id="hero" full>
     <div class="cv-hero">
       {
-        cv.basic.photoUrl ? (
+        portraitSrc ? (
           <img
             class="portrait"
-            src={cv.basic.photoUrl}
+            src={portraitSrc}
             alt={`${name}, portrait`}
             width="200"
             height="200"
@@ -44,6 +61,18 @@ const sections: SectionLink[] = [
           <span class="portrait portrait--empty" aria-hidden="true">
             {initials}
           </span>
+        )
+      }
+      {
+        isSample && (
+          <p class="sample-note" role="note">
+            <span class="tag">
+              <>
+                <span>Sample data</span>
+                <span>Not the real CV</span>
+              </>
+            </span>
+          </p>
         )
       }
       <h1>{name}</h1>
@@ -84,46 +113,21 @@ const sections: SectionLink[] = [
     </div>
   </Hero>
 
-  {
-    isSample && (
-      <p class="sample-note" role="note">
-        <span class="tag">
-          <>
-            <span>Sample data</span>
-            <span>Not the real CV</span>
-          </>
-        </span>
-        The real CV is not connected to this build yet; this page shows a
-        synthetic fixture.
-      </p>
-    )
-  }
-
   <section class="section" id="experience" aria-labelledby="experience-title">
     <h2 id="experience-title">Experience</h2>
     <ol class="jobs">
       {
         cv.experience.map((job, index) => (
           <li>
-            <h3 class="job-head">
-              <button
-                type="button"
-                id={`job-button-${index}`}
-                aria-expanded={index === 0 ? 'true' : 'false'}
-                aria-controls={`job-panel-${index}`}
-              >
-                <span class="job-company">{job.company}</span>
-                <span class="job-position">{job.position}</span>
-                <span class="job-dates">{dateRange(job.start, job.end)}</span>
-              </button>
-            </h3>
-            <div
-              class="job-panel"
-              id={`job-panel-${index}`}
-              role="region"
-              aria-labelledby={`job-button-${index}`}
-            >
-              <div class="job-panel-inner">
+            <details name="jobs" open={index === 0}>
+              <summary>
+                <h3 class="job-head">
+                  <span class="job-company">{job.company}</span>
+                  <span class="job-position">{job.position}</span>
+                  <span class="job-dates">{dateRange(job.start, job.end)}</span>
+                </h3>
+              </summary>
+              <div class="job-panel">
                 <p class="job-city">{job.city}</p>
                 {job.tasks.map((task) => (
                   <>
@@ -136,7 +140,7 @@ const sections: SectionLink[] = [
                   </>
                 ))}
               </div>
-            </div>
+            </details>
           </li>
         ))
       }
@@ -178,7 +182,7 @@ const sections: SectionLink[] = [
             <h3>{categoryLabel(group.category)}</h3>
             <ul class="pills">
               {group.subskill.map((item) => (
-                <li>{item.toUpperCase()}</li>
+                <li>{item}</li>
               ))}
             </ul>
           </li>
@@ -209,12 +213,4 @@ const sections: SectionLink[] = [
       }
     </ul>
   </section>
-
-  <script>
-    import { initAccordion } from '../lib/cv-accordion';
-
-    document
-      .querySelectorAll<HTMLElement>('.jobs')
-      .forEach((list) => initAccordion(list));
-  </script>
 </Layout>

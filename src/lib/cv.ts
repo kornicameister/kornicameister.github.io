@@ -53,10 +53,30 @@ const real = import.meta.glob<CvData>('../data/cv.json', {
   import: 'default',
 });
 
+function cleaned(cv: CvData): CvData {
+  return {
+    ...cv,
+    quote: cv.quote?.trim(),
+    basic: { ...cv.basic, summary: cv.basic.summary?.trim() },
+  };
+}
+
 export function loadCv(): LoadedCv {
   const found = Object.values(real)[0];
-  if (found) return { cv: found, isSample: false };
-  return { cv: sampleData as CvData, isSample: true };
+  if (found) return { cv: cleaned(found), isSample: false };
+  // The deploy job sets REQUIRE_REAL_CV=1 so that the fixture can never be published.
+  if (import.meta.env.REQUIRE_REAL_CV === '1') {
+    throw new Error(
+      'REQUIRE_REAL_CV=1 but src/data/cv.json is missing: refusing to build /cv from the sample fixture.',
+    );
+  }
+  return { cv: cleaned(sampleData as CvData), isSample: true };
+}
+
+/** File name of the portrait named by the data, or undefined. The page checks that the file exists under public/media. */
+export function portraitFile(photoUrl: string | undefined): string | undefined {
+  const name = photoUrl?.split('/').pop()?.trim();
+  return name && /^[\w.-]+$/.test(name) ? name : undefined;
 }
 
 const SOCIAL: Record<

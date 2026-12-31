@@ -114,13 +114,9 @@
 }
 
 .sample-note {
-  margin: var(--space-6) 0 var(--space-8);
+  margin: 0 0 var(--space-4);
   font-size: var(--text-small);
   color: var(--color-muted);
-}
-
-.sample-note .tag {
-  margin-right: var(--space-3);
 }
 
 /* ---------- Navigation: dot rail, or a strip on phones ---------- */
@@ -271,29 +267,20 @@
   padding-left: var(--space-4);
 }
 
-.job-head {
-  margin: 0;
-  font-size: inherit;
-}
-
-.job-head button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-4);
-  width: 100%;
+.jobs summary {
+  position: relative;
+  display: block;
   min-height: 2.75rem;
   padding: var(--space-3) var(--space-8) var(--space-3) 0;
-  position: relative;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
+  list-style: none;
   cursor: pointer;
 }
 
-.job-head button::after {
+.jobs summary::-webkit-details-marker {
+  display: none;
+}
+
+.jobs summary::after {
   content: '';
   position: absolute;
   right: var(--space-2);
@@ -306,8 +293,18 @@
   transition: transform var(--motion-duration) var(--motion-easing);
 }
 
-.job-head button[aria-expanded='true']::after {
+.jobs details[open] > summary::after {
   transform: translateY(0.25rem) rotate(-135deg);
+}
+
+.job-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-4);
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .job-company {
@@ -335,26 +332,7 @@
 }
 
 .job-panel {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows var(--motion-duration) var(--motion-easing);
-}
-
-.jobs[data-js] .job-panel {
-  grid-template-rows: 0fr;
-}
-
-.jobs[data-js] li:has(> .job-head button[aria-expanded='true']) .job-panel {
-  grid-template-rows: 1fr;
-}
-
-.job-panel-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.jobs[data-js] .job-panel[inert] .job-panel-inner {
-  visibility: hidden;
+  padding-bottom: var(--space-2);
 }
 
 .job-city {
@@ -445,6 +423,7 @@
 }
 
 .pills li {
+  text-transform: uppercase;
   padding: 0 var(--space-3);
   border: var(--border-width) solid var(--rule);
   border-radius: var(--radius);
@@ -486,9 +465,24 @@
   }
 }
 
+/* Print: show every job, not only the open one. Needs ::details-content (Chrome 131+, Safari 18.4+, Firefox 143+; not verified here except in Chromium); elsewhere the open job prints. */
 @media print {
   .cv-nav {
     display: none;
+  }
+
+  .jobs details::details-content {
+    content-visibility: visible;
+    display: block;
+    height: auto;
+  }
+
+  .jobs summary::after {
+    display: none;
+  }
+
+  .jobs li {
+    break-inside: avoid;
   }
 }
 

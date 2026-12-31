@@ -30,7 +30,11 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
+      # The CV page must be built from the real CV data. Without src/data/cv.json the build fails
+      # instead of publishing the synthetic sample.
       - run: npm run build
+        env:
+          REQUIRE_REAL_CV: '1'
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist/
