@@ -5,7 +5,7 @@ import '../styles/background.css';
 import '../styles/global.css';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
 import type { SectionLink } from '../lib/sections';
-import { BACKGROUND, SITE } from '../../site.config.mjs';
+import { BACKGROUND, NAV_LAYOUT, SITE } from '../../site.config.mjs';
 
 interface Props {
   title: string;
@@ -19,6 +19,8 @@ interface Props {
   wide?: boolean;
   /** Show the node graph beside the section navigation. */
   graph?: boolean;
+  /** Offer the brain-shaped navigation when NAV_LAYOUT asks for it. */
+  brain?: boolean;
 }
 
 const {
@@ -29,8 +31,10 @@ const {
   sections = [],
   wide = false,
   graph = false,
+  brain = false,
 } = Astro.props;
 const hasRail = sections.length > 1;
+const useBrain = hasRail && brain && NAV_LAYOUT === 'brain-left';
 const canonical = new URL(path, SITE).href;
 const nav = [
   { href: '/me/', label: 'Me' },
@@ -68,7 +72,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
       crossorigin
     />
   </head>
-  <body id="top" class:list={{ 'has-rail': hasRail }}>
+  <body id="top" class:list={{ 'has-rail': hasRail, 'has-brain': useBrain }}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="frame">
@@ -97,7 +101,11 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
     <main id="main">
       <div class:list={['page', { 'page--rail': hasRail, 'page--wide': wide }]}>
         <slot name="nav" />
-        {hasRail && <ScrollSpyNav items={sections} graph={graph} />}
+        {
+          hasRail && (
+            <ScrollSpyNav items={sections} graph={graph} brain={useBrain} />
+          )
+        }
         <slot name="hero" />
         <div class="body">
           <slot />
