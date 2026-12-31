@@ -124,6 +124,10 @@ a:hover {
   grid-area: 1 / 2;
 }
 
+.profile-nav {
+  display: contents;
+}
+
 .profile-links {
   grid-area: 1 / 3;
 }
