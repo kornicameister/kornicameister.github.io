@@ -1,10 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import {
-  SHOW_BACKGROUND_PREVIEW,
-  SHOW_CONSULTING,
-} from '../../site.config.mjs';
+import { SHOW_CONSULTING } from '../../site.config.mjs';
 import type { SectionLink } from '../lib/sections';
 
 const sections: SectionLink[] = [
@@ -14,16 +11,6 @@ const sections: SectionLink[] = [
   ...(SHOW_CONSULTING ? [{ id: 'consulting', label: 'Consulting' }] : []),
   { id: 'blog', label: 'Blog' },
   { id: 'contact', label: 'Contact' },
-  ...(SHOW_BACKGROUND_PREVIEW
-    ? [{ id: 'backgrounds', label: 'Backgrounds' }]
-    : []),
-];
-
-const samples = [
-  { bg: 'grain vignette', name: 'Grain and vignette (default)' },
-  { bg: 'grain dots vignette', name: 'Grain, dots and vignette' },
-  { bg: 'grain frame vignette', name: 'Grain, gold double rule and vignette' },
-  { bg: 'hatch dots frame', name: 'Hatch, dots and gold double rule' },
 ];
 ---
 
@@ -118,27 +105,4 @@ const samples = [
       <a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a>.
     </p>
   </section>
-
-  {
-    SHOW_BACKGROUND_PREVIEW && (
-      <section class="section" id="backgrounds" aria-labelledby="bg-title">
-        <h2 id="bg-title">Background options</h2>
-        <p class="muted">
-          Temporary samples for choosing a look. The chosen combination goes
-          into <code>BACKGROUND</code> in <code>site.config.mjs</code> (see{' '}
-          <code>docs/assets.md</code>).
-        </p>
-        {samples.map((sample, index) => (
-          <div class="bg-sample hero" data-bg={sample.bg}>
-            <h3>
-              Option {index + 1}: {sample.name}
-            </h3>
-            <p class="muted">
-              <code>{sample.bg}</code>
-            </p>
-          </div>
-        ))}
-      </section>
-    )
-  }
 </Layout>

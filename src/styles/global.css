@@ -163,6 +163,12 @@ a:hover {
   margin: 0;
 }
 
+.site-footer p:nth-child(2) {
+  flex-basis: 100%;
+  order: 3;
+  padding-bottom: var(--space-3);
+}
+
 .site-footer a {
   display: inline-flex;
   align-items: center;
@@ -639,27 +645,6 @@ samp {
 .prose img {
   max-width: 100%;
   height: auto;
-}
-
-/* ---------- Background preview (temporary, see docs/assets.md) ---------- */
-
-.bg-sample {
-  margin: 0 0 var(--space-5);
-  padding: var(--space-6);
-  border: var(--border-width) solid var(--rule);
-  border-radius: var(--radius);
-}
-
-.bg-sample h3 {
-  margin-bottom: var(--space-2);
-}
-
-.bg-sample p {
-  margin-bottom: 0;
-}
-
-.bg-sample .muted code {
-  color: inherit;
 }
 
 /* ---------- Labels and joined cells ---------- */

@@ -7,6 +7,7 @@
  * --hero-image is the slot for an approved picture; it stays `none` until one is added.
  */
 :root {
+  --page-image: url('/img/bg-main.webp');
   --hero-image: none;
   --hero-scrim: 0; /* set to 1 together with --hero-image */
   --hero-image-size: cover;
@@ -141,4 +142,35 @@ body {
   border-radius: var(--radius);
   opacity: calc(var(--bg-frame) * 0.7);
   pointer-events: none;
+}
+
+/* Dark scheme: the image is the fixed page background; the hero base and page layers are translucent on top of it. */
+@media (prefers-color-scheme: dark) {
+  html::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    /* The scrim keeps text at 4.5:1 or better over the brightest part of the image. */
+    background:
+      linear-gradient(
+        color-mix(in srgb, var(--color-background) 55%, transparent),
+        color-mix(in srgb, var(--color-background) 55%, transparent)
+      ),
+      var(--page-image) center / cover no-repeat;
+    pointer-events: none;
+  }
+
+  body,
+  .hero {
+    background-color: transparent;
+  }
+
+  .hero {
+    --layer-base: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-surface) 60%, transparent) 0%,
+      color-mix(in srgb, var(--color-background) 35%, transparent) 100%
+    );
+  }
 }

@@ -1,6 +1,10 @@
 # Backgrounds and image assets
 
-The site has no raster artwork. Every background is CSS or one inline SVG filter, drawn with the palette in `src/styles/tokens.css`. The code is in `src/styles/background.css`.
+The only raster asset is `public/img/bg-main.webp`, a blurred, metadata-free background image (about 10 KB, no EXIF or other metadata; check with `exiftool`). Everything else is CSS or one inline SVG filter, drawn with the palette in `src/styles/tokens.css`. The code is in `src/styles/background.css`.
+
+## The page background image
+
+In the dark scheme the image is a fixed page background (`html::before`) under a 55% scrim in the page colour. Measured on the built page at 320, 768 and 1280 px, every text run keeps at least 4.5:1 against the pixels under it (lowest: 4.74). The vector layers sit on top as subtle ornament. In the light scheme the image is not used: it is too dark, and the paper background reads better. The footer carries the note "Background image: AI-assisted, blurred."; keep it with the image. The image is a CSS background, so it has no alt text. If you replace it, re-run the contrast check.
 
 ## Layers
 
@@ -19,8 +23,6 @@ The base of the hero band is a gradient from `--color-surface` to `--color-backg
 ## The switch
 
 `BACKGROUND` in `site.config.mjs` is a space-separated list of layer names, for example `'grain dots vignette'` (the default) or `''` for none. The layout writes it to `<html data-bg="...">`. A single band can override it: `<Hero bg="grain frame">`. There is no script and no query string.
-
-`SHOW_BACKGROUND_PREVIEW` in `site.config.mjs` shows four combinations as samples at the end of `/me` (and adds a rail entry). It is `false` by default; set it to `true` to compare them, and back to `false` once one is chosen.
 
 ## Readability
 

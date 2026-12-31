@@ -5,9 +5,6 @@ export const SITE = 'https://kornicameister.github.io';
 // (space-separated, empty string for none). See docs/assets.md.
 export const BACKGROUND = 'grain vignette';
 
-// Shows the background combinations as samples at the end of /me. Temporary: set to false once chosen.
-export const SHOW_BACKGROUND_PREVIEW = false;
-
 // /cv behaviour switches. Defaults differ from the original CV site in these three places
 // (see docs/cv-behaviour.md); flip a value to get the original behaviour back.
 // 1. Phones: a sticky section strip (true) instead of no navigation (false).
