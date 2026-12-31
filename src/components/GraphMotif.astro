@@ -1,0 +1,55 @@
+---
+// A small decorative graph: nodes joined by hairlines. Purely visual, hidden from assistive technology.
+const nodes: [number, number][] = [
+  [20, 30],
+  [70, 12],
+  [118, 44],
+  [64, 78],
+  [150, 96],
+  [196, 60],
+  [226, 112],
+  [108, 128],
+  [170, 150],
+  [226, 170],
+  [40, 140],
+  [80, 180],
+];
+const edges: [number, number][] = [
+  [0, 1],
+  [1, 2],
+  [0, 3],
+  [2, 3],
+  [2, 5],
+  [3, 7],
+  [4, 5],
+  [4, 6],
+  [5, 6],
+  [7, 4],
+  [7, 8],
+  [8, 9],
+  [6, 9],
+  [3, 10],
+  [10, 11],
+  [11, 7],
+  [8, 4],
+];
+---
+
+<svg
+  class="graph-motif"
+  viewBox="0 0 240 190"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    edges.map(([a, b]) => (
+      <line
+        x1={nodes[a][0]}
+        y1={nodes[a][1]}
+        x2={nodes[b][0]}
+        y2={nodes[b][1]}
+      />
+    ))
+  }
+  {nodes.map(([x, y]) => <circle cx={x} cy={y} r="3" />)}
+</svg>

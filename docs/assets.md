@@ -14,13 +14,13 @@ Five layers, each switched by one custom property. A property holds either `none
 | Vignette         | `vignette`        | `--bg-vignette` | Soft darkening towards the edges (a light tint in the light scheme).                                      |
 | Gold double rule | `frame`           | `--bg-frame`    | A thin double border in the warm gold accent (`--color-accent-2`). No letters.                            |
 
-The base of the hero band is a gradient from `--color-surface` to `--color-background`: teal-slate to near-black in dark, white to paper in light. The page itself gets grain and dots only; the hero band gets all five.
+The base of the hero band is a gradient from `--color-surface` to `--color-background`: teal-slate to near-black in dark, white to paper in light. The page itself gets grain and dots only; the hero band gets all five. The default is `grain vignette`.
 
 ## The switch
 
 `BACKGROUND` in `site.config.mjs` is a space-separated list of layer names, for example `'grain dots vignette'` (the default) or `''` for none. The layout writes it to `<html data-bg="...">`. A single band can override it: `<Hero bg="grain frame">`. There is no script and no query string.
 
-`SHOW_BACKGROUND_PREVIEW` in `site.config.mjs` shows three combinations as samples at the end of `/me`. Set it to `false` once one is chosen; the section and its rail entry disappear.
+`SHOW_BACKGROUND_PREVIEW` in `site.config.mjs` shows four combinations as samples at the end of `/me` (and adds a rail entry). It is `false` by default; set it to `true` to compare them, and back to `false` once one is chosen.
 
 ## Readability
 
@@ -37,3 +37,7 @@ Nothing is added until the owner approves a specific file.
    - optionally `--hero-image-size` and `--hero-image-position`.
 3. The image sits above the base gradient and below the layers, so grain, dots and the rest still apply on top.
 4. Decorative images need no alt text, because they are CSS backgrounds. Check contrast again with the screenshots procedure.
+
+## Other decorative elements
+
+All are inline SVG or CSS and hidden from assistive technology: the faint node graph behind the `/me` hero, four plus marks at its corners, a hatch strip in the left margin on wide screens, and the diamond on section dividers. The small node graph in the `/me` rail is also decorative: the real links carry `aria-current`. Gold (`--color-gold`) is decoration only in the light scheme (2.37:1 on paper).

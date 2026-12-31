@@ -1,4 +1,6 @@
 ---
+import GraphMotif from './GraphMotif.astro';
+
 interface Props {
   /** Anchor id, when the band is also a section of the page navigation. */
   id?: string;
@@ -24,7 +26,9 @@ const corners = ['tl', 'tr', 'bl', 'br'];
   {
     ornaments && (
       <>
-        <span class="hero-field" aria-hidden="true" />
+        <span class="hero-field" aria-hidden="true">
+          <GraphMotif />
+        </span>
         <span class="hero-strip" aria-hidden="true" />
       </>
     )

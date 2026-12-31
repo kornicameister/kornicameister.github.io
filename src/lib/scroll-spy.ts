@@ -19,6 +19,7 @@ export function initScrollSpy(nav: HTMLElement): void {
     document.getElementById(decodeURIComponent(link.hash.slice(1))),
   );
   const strip = nav.querySelector<HTMLElement>('ol');
+  const nodes = Array.from(nav.querySelectorAll<SVGElement>('.node'));
   const wide: MediaQueryList = window.matchMedia(WIDE_VIEWPORT);
   let frame = 0;
   let shown = -1;
@@ -49,6 +50,9 @@ export function initScrollSpy(nav: HTMLElement): void {
       if (index === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
+    nodes.forEach((node, index) =>
+      node.classList.toggle('is-active', index === active),
+    );
     const link = links[active];
     if (link) keepVisible(link);
   }

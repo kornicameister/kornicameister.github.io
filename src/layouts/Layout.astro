@@ -17,6 +17,8 @@ interface Props {
   sections?: SectionLink[];
   /** A wider body column, for pages with card grids. */
   wide?: boolean;
+  /** Show the node graph beside the section navigation. */
+  graph?: boolean;
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   noindex = false,
   sections = [],
   wide = false,
+  graph = false,
 } = Astro.props;
 const hasRail = sections.length > 1;
 const canonical = new URL(path, SITE).href;
@@ -94,7 +97,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
     <main id="main">
       <div class:list={['page', { 'page--rail': hasRail, 'page--wide': wide }]}>
         <slot name="nav" />
-        {hasRail && <ScrollSpyNav items={sections} />}
+        {hasRail && <ScrollSpyNav items={sections} graph={graph} />}
         <slot name="hero" />
         <div class="body">
           <slot />

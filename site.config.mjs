@@ -6,7 +6,7 @@ export const SITE = 'https://kornicameister.github.io';
 export const BACKGROUND = 'grain vignette';
 
 // Shows the background combinations as samples at the end of /me. Temporary: set to false once chosen.
-export const SHOW_BACKGROUND_PREVIEW = true;
+export const SHOW_BACKGROUND_PREVIEW = false;
 
 // /cv behaviour switches. Defaults differ from the original CV site in these three places
 // (see docs/cv-behaviour.md); flip a value to get the original behaviour back.
@@ -16,3 +16,6 @@ export const CV_MOBILE_STRIP = true;
 export const CV_HISTORY_MODE = 'replace';
 // 3. Hash on load: scroll once, deterministically ('deterministic') or after 100 ms, smoothly ('legacy').
 export const CV_HASH_LOAD = 'deterministic';
+
+// Optional section on /me. Off: it does not render and its navigation item and graph node disappear.
+export const SHOW_CONSULTING = false;

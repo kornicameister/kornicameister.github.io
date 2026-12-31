@@ -202,7 +202,7 @@ main {
 
 /* Runway after the last section, so that it can reach the reading line of the scroll-spy. */
 .page--rail > .body {
-  padding-bottom: 80dvh;
+  padding-bottom: max(var(--space-12), calc(100dvh - 15rem));
 }
 
 @media (min-width: 68.75rem) {
@@ -477,74 +477,7 @@ samp {
   }
 }
 
-/* ---------- Work timeline ---------- */
-
-.timeline {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.timeline li {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
-.timeline .years {
-  margin: 0;
-  padding: 0 0 var(--space-1) var(--space-6);
-  font-family: var(--font-code);
-  font-size: var(--text-label);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  line-height: var(--leading-code);
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.timeline li[data-current] .years {
-  color: var(--color-accent);
-}
-
-.timeline .entry {
-  position: relative;
-  padding: 0 0 var(--space-8) var(--space-6);
-  border-left: var(--border-width) solid var(--rule);
-}
-
-.timeline li:last-child .entry {
-  padding-bottom: var(--space-2);
-}
-
-.timeline .place {
-  margin: 0;
-  font-size: var(--text-h3);
-  font-weight: var(--weight-strong);
-  line-height: var(--leading-heading);
-}
-
-.timeline .role {
-  margin: var(--space-1) 0 var(--space-3);
-  color: var(--color-accent-2);
-  font-style: italic;
-}
-
-.timeline .entry p:last-child {
-  margin-bottom: 0;
-}
-
-@media (min-width: 40rem) {
-  .timeline li {
-    grid-template-columns: 8.5rem 1fr;
-  }
-
-  .timeline .years {
-    padding: 0.35rem var(--space-5) 0 0;
-    text-align: right;
-  }
-}
-
-/* ---------- Surfaces: open source, link list, empty state ---------- */
+/* ---------- Surfaces ---------- */
 
 .panel {
   background: var(--color-surface);
@@ -556,67 +489,6 @@ samp {
 
 .panel > :last-child {
   margin-bottom: 0;
-}
-
-.project-name {
-  font-family: var(--font-code);
-  font-size: var(--text-body);
-  font-weight: var(--weight-regular);
-}
-
-.link-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: var(--border-width) solid var(--rule);
-}
-
-.link-list li {
-  border-bottom: var(--border-width) solid var(--rule);
-}
-
-.link-list a {
-  display: grid;
-  gap: 0 var(--space-5);
-  align-items: baseline;
-  min-height: 2.75rem;
-  padding: var(--space-3) var(--space-2);
-  text-decoration: none;
-  color: var(--color-text);
-  transition: background-color var(--motion-duration) var(--motion-easing);
-}
-
-.link-list a:hover {
-  background: var(--color-surface);
-}
-
-.link-list .label {
-  font-weight: var(--weight-strong);
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.link-list .where {
-  font-family: var(--font-code);
-  font-size: var(--text-small);
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 40rem) {
-  .link-list a {
-    grid-template-columns: 9rem 1fr;
-  }
-}
-
-.placeholder {
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border: var(--border-width) dashed var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-muted);
 }
 
 /* ---------- Blog index ---------- */
@@ -802,37 +674,6 @@ samp {
   color: var(--color-muted);
 }
 
-/* Cells with a hairline border, joined edge to edge. */
-.cells {
-  display: flex;
-  flex-wrap: wrap;
-  margin: var(--space-8) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cells > li {
-  flex: 1 1 11rem;
-  margin: 0 -1px -1px 0;
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--rule);
-  background: color-mix(in srgb, var(--color-background) 60%, transparent);
-}
-
-.cells .cell-label {
-  display: block;
-  font-family: var(--font-code);
-  font-size: var(--text-label);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.cells .cell-value {
-  display: block;
-  line-height: 1.4;
-}
-
 /* A two-cell tag: label and state. */
 .tag {
   display: inline-flex;
@@ -924,8 +765,100 @@ samp {
   }
 }
 
-.cells a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
+/* ---------- Node graph (decorative) ---------- */
+
+/* Behind the hero: very faint on light, gold on dark. */
+.hero-field {
+  display: block;
+  inset: 0 0 0 auto;
+  width: min(34rem, 70%);
+  background: none;
+  mask-image: linear-gradient(to left, #000 0%, transparent 85%);
+}
+
+.graph-motif {
+  position: absolute;
+  right: var(--content-padding-inline);
+  top: 50%;
+  width: 100%;
+  max-width: 30rem;
+  transform: translateY(-50%);
+  color: var(--ornament);
+  opacity: 0.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .graph-motif {
+    opacity: 0.35;
+  }
+}
+
+.graph-motif line {
+  stroke: currentcolor;
+  stroke-width: 0.75;
+}
+
+.graph-motif circle {
+  fill: currentcolor;
+}
+
+/* In the rail, wide screens only: the active node follows the active link. */
+.spy .graph {
+  display: none;
+}
+
+@media (min-width: 68.75rem) {
+  .spy--graph .graph {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1.5rem;
+    height: calc(var(--graph-count, 5) * 2.75rem);
+    overflow: visible;
+  }
+
+  .spy-list {
+    position: relative;
+  }
+
+  .spy--graph a {
+    padding-left: 2.25rem;
+  }
+
+  .spy--graph a::before {
+    display: none;
+  }
+
+  .spy--graph a[aria-current='location'] {
+    color: var(--color-accent);
+  }
+
+  .spy .graph line {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    opacity: 0.6;
+  }
+
+  .spy .graph .skip {
+    stroke-dasharray: 2 3;
+    opacity: 0.4;
+  }
+
+  .spy .graph .node {
+    fill: var(--color-background);
+    stroke: var(--color-muted);
+    stroke-width: 1.25;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill var(--motion-duration) var(--motion-easing),
+      transform var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy .graph .node.is-active {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+    transform: scale(1.35);
+  }
 }

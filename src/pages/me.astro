@@ -1,33 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import { SHOW_BACKGROUND_PREVIEW } from '../../site.config.mjs';
+import {
+  SHOW_BACKGROUND_PREVIEW,
+  SHOW_CONSULTING,
+} from '../../site.config.mjs';
 import type { SectionLink } from '../lib/sections';
 
 const sections: SectionLink[] = [
-  { id: 'intro', label: 'Intro' },
+  { id: 'about', label: 'About' },
+  { id: 'code', label: 'Code' },
   { id: 'work', label: 'Work' },
-  { id: 'open-source', label: 'Open source' },
-  { id: 'elsewhere', label: 'Elsewhere' },
+  ...(SHOW_CONSULTING ? [{ id: 'consulting', label: 'Consulting' }] : []),
+  { id: 'blog', label: 'Blog' },
+  { id: 'contact', label: 'Contact' },
   ...(SHOW_BACKGROUND_PREVIEW
     ? [{ id: 'backgrounds', label: 'Backgrounds' }]
     : []),
 ];
-
-const links = [
-  { label: 'CV', href: '/cv/' },
-  { label: 'Blog', href: '/blog/' },
-  { label: 'GitHub', href: 'https://github.com/kornicameister' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tomasz.trebski' },
-  { label: 'GitLab', href: 'https://gitlab.com/kornicameister' },
-  {
-    label: 'Stack Overflow',
-    href: 'https://stackoverflow.com/users/1396508/kornicameister',
-  },
-].map((link) => ({
-  ...link,
-  where: link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
-}));
 
 const samples = [
   { bg: 'grain vignette', name: 'Grain and vignette (default)' },
@@ -42,6 +32,7 @@ const samples = [
   description="Backend and cloud engineer working with Python, TypeScript and AWS. Agentic AI systems, serverless architectures, infrastructure as code."
   path="/me/"
   sections={sections}
+  graph
 >
   <Hero slot="hero" id="intro" large ornaments>
     <p class="kicker">Backend and cloud engineer</p>
@@ -51,101 +42,82 @@ const samples = [
     <h1>Every complex structure needs an architect</h1>
     <p class="lead">
       I build backend systems and cloud infrastructure, most recently agentic AI
-      systems on AWS Bedrock. I work in Python and TypeScript and like to stay
-      close to the whole path, from the domain model to the IAM policy.
+      systems on AWS Bedrock.
     </p>
-    <p>
-      I led backend and cloud engineering teams at AppYourself and Fujitsu. I
-      use infrastructure as code and automation to reduce operational work.
-    </p>
-    <ul class="cells">
-      <li>
-        <span class="cell-label">Now</span>
-        <span class="cell-value">LCloud, Warsaw</span>
-      </li>
-      <li>
-        <span class="cell-label">Focus</span>
-        <span class="cell-value">Python, TypeScript, AWS</span>
-      </li>
-      <li>
-        <span class="cell-label">Find me</span>
-        <span class="cell-value">
-          <a href="https://github.com/kornicameister">GitHub</a>,{' '}
-          <a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a>
-        </span>
-      </li>
-    </ul>
   </Hero>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <p>
+      I am a father, a developer and a World of Tanks player, usually all at
+      once. I have been building software professionally since 2012. What keeps
+      me at it is simple: I like to make things, and I like to tinker with them
+      until they work properly. I am lucky to spend my days on work I would
+      choose anyway.
+    </p>
+  </section>
+
+  <section class="section" id="code" aria-labelledby="code-title">
+    <h2 id="code-title">Code</h2>
+    <p>
+      Code quality is a craft, and AI will not replicate it on its own. Good
+      code reads like a good book: a clear plot, no filler, and an ending that
+      does not surprise you. AI is a capable assistant here. The taste still has
+      to come from a person.
+    </p>
+  </section>
 
   <section class="section" id="work" aria-labelledby="work-title">
     <h2 id="work-title">Work</h2>
-    <ol class="timeline">
-      <li data-current>
-        <p class="years">2024 – now</p>
-        <div class="entry">
-          <h3 class="place">LCloud, Warsaw</h3>
-          <p class="role">Cloud Engineer</p>
-          <p>
-            Agentic AI systems on AWS Bedrock AgentCore, generative AI research
-            projects for clients, and scheduling problems solved with Timefold.
-          </p>
-        </div>
-      </li>
-      <li>
-        <p class="years">2021 – 2024</p>
-        <div class="entry">
-          <h3 class="place">AppYourself, Łódź</h3>
-          <p class="role">Lead Backend Developer</p>
-          <p>
-            A CDK-based deployment model and AWS organisation for a set of
-            microservices, with API-first development driven by OpenAPI.
-          </p>
-        </div>
-      </li>
-      <li>
-        <p class="years">2015 – 2021</p>
-        <div class="entry">
-          <h3 class="place">Fujitsu Technology Solutions, Łódź</h3>
-          <p class="role">Lead Software Engineer</p>
-          <p>Built and operated cloud infrastructure on AWS.</p>
-        </div>
-      </li>
-      <li>
-        <p class="years">2012 – 2014</p>
-        <div class="entry">
-          <h3 class="place">Transition Technologies Solutions, Łódź</h3>
-          <p class="role">Intern, then Java and JavaScript Developer</p>
-        </div>
-      </li>
-    </ol>
+    <p>
+      At a previous company I architected the deployment model for a set of
+      microservices on AWS. It consisted of reusable infrastructure constructs
+      published as libraries, and the pipelines around them, so that every
+      developer on the team could deploy independently.
+    </p>
+    <p>
+      Lately I have been exploring how far AI-assisted development can go on a
+      larger project of my own.
+    </p>
+    <p>
+      <a href="/cv/">The details are in my CV.</a>
+    </p>
   </section>
 
-  <section class="section" id="open-source" aria-labelledby="oss-title">
-    <h2 id="oss-title">Open source</h2>
-    <div class="panel">
-      <p>
-        <a
-          class="project-name"
-          href="https://github.com/kornicameister/loguru-mypy">loguru-mypy</a
-        >, a mypy plugin that checks the use of the loguru logging library.
-      </p>
-    </div>
+  {
+    SHOW_CONSULTING && (
+      <section
+        class="section"
+        id="consulting"
+        aria-labelledby="consulting-title"
+      >
+        <h2 id="consulting-title">Consulting</h2>
+        <p>
+          I take on consulting work, especially on AI projects. A recent example
+          is a prototype of an AI assistant for a small service business (my own
+          demo).
+        </p>
+      </section>
+    )
+  }
+
+  <section class="section" id="blog" aria-labelledby="blog-title">
+    <h2 id="blog-title">Blog</h2>
+    <p>
+      A blog is coming: technical notes from my working weeks, with the employer
+      details left out.
+    </p>
+    <p>
+      <a href="/blog/">Blog</a> and its <a href="/blog/rss.xml">feed</a>.
+    </p>
   </section>
 
-  <section class="section" id="elsewhere" aria-labelledby="elsewhere-title">
-    <h2 id="elsewhere-title">Elsewhere</h2>
-    <ul class="link-list">
-      {
-        links.map((link) => (
-          <li>
-            <a href={link.href}>
-              <span class="label">{link.label}</span>
-              <span class="where">{link.where}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <p>
+      The best way to reach me is{' '}
+      <a href="https://www.linkedin.com/in/tomasz.trebski">LinkedIn</a>.
+    </p>
   </section>
 
   {
@@ -154,8 +126,8 @@ const samples = [
         <h2 id="bg-title">Background options</h2>
         <p class="muted">
           Temporary samples for choosing a look. The chosen combination goes
-          into <code>BACKGROUND</code> in <code>site.config.mjs</code>
-          (see <code>docs/assets.md</code>).
+          into <code>BACKGROUND</code> in <code>site.config.mjs</code> (see{' '}
+          <code>docs/assets.md</code>).
         </p>
         {samples.map((sample, index) => (
           <div class="bg-sample hero" data-bg={sample.bg}>
