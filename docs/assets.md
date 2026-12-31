@@ -22,7 +22,7 @@ The base of the hero band is a gradient from `--color-surface` to `--color-backg
 
 ## The switch
 
-`BACKGROUND` in `site.config.mjs` is a space-separated list of layer names, for example `'grain dots vignette'` (the default) or `''` for none. The layout writes it to `<html data-bg="...">`. A single band can override it: `<Hero bg="grain frame">`. There is no script and no query string.
+`BACKGROUND` in `site.config.mjs` is a space-separated list of layer names, for example `'grain dots vignette'` or `''` for none. The default is `'grain vignette'`. The layout writes it to `<html data-bg="...">`. A single band can override it: `<Hero bg="grain frame">`. There is no script and no query string.
 
 ## Readability
 
