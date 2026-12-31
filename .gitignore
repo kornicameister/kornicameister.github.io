@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.cache/
+
+# CV checkout used by the deploy build (the CV repository is the source of truth)
+/.cv-source/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# The owner's global ignore hides these; the repository tracks them on purpose
+!AGENTS.md
+!CLAUDE.md
+
+# Installed agent skills: restored from skills-lock.json (npm run skills:restore)
+/.claude/skills/
+/.agents/skills/
