@@ -183,15 +183,41 @@ a:hover {
 }
 
 .profile-links svg {
-  display: none;
+  display: block;
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* The icon carries the link; the text stays as its accessible name. */
+.profile-links .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .main-nav a:hover,
 .profile-links a:hover {
   color: var(--color-text);
   box-shadow: inset 0 -2px 0 var(--color-border);
+}
+
+.profile-links a:hover {
+  color: var(--color-accent);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+/* The same icon row inside page content (/me contact): no header border, aligned with the text edge. */
+.profile-nav--inline {
+  display: block;
+}
+
+.profile-nav--inline .profile-links {
+  margin: 0 calc(-1 * var(--space-3));
+  padding-left: 0;
+  border-left: 0;
 }
 
 .main-nav a[aria-current='page'],
@@ -242,19 +268,6 @@ a:hover {
     margin-right: calc(-1 * var(--space-3));
     padding-left: 0;
     border-left: 0;
-  }
-
-  .profile-links svg {
-    display: block;
-  }
-
-  .profile-links .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 

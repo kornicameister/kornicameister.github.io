@@ -16,6 +16,7 @@
     "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 pnpm dlx skills@1.13.1 list",
     "validate:html": "html-validate \"dist/**/*.html\"",
     "test": "node --test src/lib/*.test.mjs",
+    "icons:build": "node scripts/build-icons.mjs",
     "cv:fetch": "node scripts/fetch-cv.mjs",
     "bootstrap": "pnpm install --frozen-lockfile && pnpm run skills:restore"
   },
