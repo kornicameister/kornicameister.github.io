@@ -1032,6 +1032,83 @@ samp {
   }
 }
 
+/* Below 76 rem the landing outline is the only part of the brain that shows. */
+.spy--brain .firing,
+.spy--brain .outline-glow {
+  display: none;
+}
+
+/* Brain effects (BRAIN_FX): a soft halo and, in 'full', firing neurons. Decorative SVG and pseudo-elements only; labels
+   are never animated. Halos change opacity only; a pulse is a dash moving along one edge. No blur, no layout change. */
+@media (min-width: 76rem) {
+  .spy--brain .firing,
+  .spy--brain .outline-glow {
+    display: inline;
+  }
+
+  .spy--brain[data-fx] .dot {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .spy--brain[data-fx] .dot::after {
+    content: '';
+    position: absolute;
+    inset: 0.6rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent) 40%, transparent) 0,
+      color-mix(in srgb, var(--color-gold) 26%, transparent) 45%,
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration) var(--motion-easing);
+  }
+
+  .spy--brain[data-fx]
+    a:is(:hover, :focus-visible, [aria-current])
+    .dot::after {
+    opacity: 1;
+  }
+
+  .spy--brain .outline-glow path {
+    fill: none;
+    stroke: var(--color-gold);
+    stroke-width: 4px;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.07;
+  }
+
+  .spy--brain .pulse {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 12 200;
+    stroke-dashoffset: 12;
+    opacity: 0;
+  }
+
+  /* A firing node: a gold halo like the hover one, lit briefly (see brainFxCss in src/lib/brain.ts). */
+  .spy--brain .flash {
+    position: absolute;
+    inset: 0.6rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-gold) 55%, transparent) 0,
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 /* Plain list below 1100 px: links to other pages are marked with an arrow, sections are not. */
 @media (max-width: 75.99rem) {
   .spy li[data-kind='page'] .text::after,

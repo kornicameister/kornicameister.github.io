@@ -203,3 +203,99 @@ export function brainHoverCss(brain: Brain): string {
 export function neighbours(brain: Brain, i: number): number[] {
   return brain.edges.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : []));
 }
+
+/** Brain effects: `off` draws nothing extra, `glow` adds halos, `full` adds firing neurons too. */
+export type BrainFx = 'off' | 'glow' | 'full';
+
+const BRAIN_FX_VALUES: readonly BrainFx[] = ['off', 'glow', 'full'];
+
+/** Checks the value of `BRAIN_FX` in site.config.mjs (plain JavaScript, so nothing else checks it). */
+export function parseBrainFx(value: string): BrainFx {
+  const fx = BRAIN_FX_VALUES.find((candidate) => candidate === value);
+  if (!fx)
+    throw new Error(`BRAIN_FX must be off, glow or full, got "${value}"`);
+  return fx;
+}
+
+/**
+ * One firing: a short pulse travels along `edge` from node `from` to node `to`, then `to` lights up briefly.
+ * Firings are spread over two lanes. A lane shows one firing per `slot` seconds and cycles through its edges,
+ * so at most two firings overlap and a node flashes at most twice per second (WCAG 2.3.1 allows three).
+ */
+export interface Firing {
+  edge: number;
+  from: number;
+  to: number;
+  lane: number;
+  /** Seconds before the first run, so the page is calm at the start. */
+  delay: number;
+}
+
+export interface Lane {
+  /** Seconds between two firings of this lane. */
+  slot: number;
+  /** Seconds of one full cycle (slot times the number of firings in the lane). */
+  cycle: number;
+}
+
+export interface FiringPlan {
+  lanes: Lane[];
+  firings: Firing[];
+}
+
+/** Seconds between firings per lane: inside the 4 to 9 s the owner asked for, and not multiples of each other. */
+const LANE_SLOTS = [4.5, 7];
+const MAX_EDGES_PER_LANE = 4;
+/** Travel of the pulse and the glow of the node it reaches, in seconds. */
+export const PULSE_TRAVEL = 0.9;
+export const FLASH_DURATION = 0.8;
+
+/** Which edges fire and when. Deterministic from the edges, so the build is reproducible. */
+export function planFiring(brain: Brain): FiringPlan {
+  const perLane = LANE_SLOTS.map((): number[] => []);
+  brain.edges.forEach((_, edge) => {
+    const lane = perLane[edge % perLane.length];
+    if (lane.length < MAX_EDGES_PER_LANE) lane.push(edge);
+  });
+  const lanes: Lane[] = [];
+  const firings: Firing[] = [];
+  perLane.forEach((edges, lane) => {
+    if (edges.length === 0) return;
+    const slot = LANE_SLOTS[lane];
+    lanes[lane] = { slot, cycle: slot * edges.length };
+    edges.forEach((edge, k) => {
+      const [a, b] = brain.edges[edge];
+      // Every second firing runs the other way, so the light does not always end on the same side.
+      const reverse = (k + lane) % 2 === 1;
+      firings.push({
+        edge,
+        from: reverse ? b : a,
+        to: reverse ? a : b,
+        lane,
+        delay: 2 + lane * 1.5 + k * slot,
+      });
+    });
+  });
+  return { lanes, firings };
+}
+
+const pct = (seconds: number, cycle: number): string =>
+  ((seconds / cycle) * 100).toFixed(3);
+
+/** Keyframes for the pulse and the node flash of every lane in use. Percentages depend on the lane cycle. */
+export function brainFxCss(plan: FiringPlan): string {
+  const parts = plan.lanes.flatMap((lane, i) => {
+    const travel = pct(PULSE_TRAVEL, lane.cycle);
+    const end = pct(PULSE_TRAVEL + FLASH_DURATION, lane.cycle);
+    const peak = pct(PULSE_TRAVEL + 0.15, lane.cycle);
+    return [
+      `@keyframes brain-pulse-${i}{0%{stroke-dashoffset:12;opacity:0}4%{opacity:1}${travel}%{stroke-dashoffset:-100;opacity:1}${pct(PULSE_TRAVEL + 0.05, lane.cycle)}%,100%{stroke-dashoffset:-100;opacity:0}}`,
+      `@keyframes brain-flash-${i}{0%,${pct(PULSE_TRAVEL - 0.1, lane.cycle)}%{opacity:0}${peak}%{opacity:1}${end}%,100%{opacity:0}}`,
+      `.spy--brain[data-fx='full'] .pulse[data-lane='${i}']{animation:brain-pulse-${i} ${lane.cycle}s linear var(--delay) infinite}`,
+      `.spy--brain[data-fx='full'] .flash[data-lane='${i}']{animation:brain-flash-${i} ${lane.cycle}s ease-out var(--delay) infinite}`,
+    ];
+  });
+  return parts.length === 0
+    ? ''
+    : `@media (min-width:76rem) and (prefers-reduced-motion:no-preference){\n${parts.join('\n')}\n}`;
+}

@@ -1,6 +1,6 @@
 ---
-import type { Brain, NavItem } from '../lib/brain';
-import { neighbours } from '../lib/brain';
+import type { Brain, BrainFx, NavItem } from '../lib/brain';
+import { neighbours, planFiring } from '../lib/brain';
 
 interface Props {
   /** Every link of the page navigation, in reading order. The home neuron comes first. */
@@ -9,6 +9,8 @@ interface Props {
   graph?: boolean;
   /** Draw the navigation as nodes inside a brain outline on wide screens. */
   brain?: Brain;
+  /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
+  fx?: BrainFx;
   /** The landing page: a large brain in the page, not a floating one. */
   landing?: boolean;
   /** Show the navigation on wide screens only (the page has its own strip below). */
@@ -21,12 +23,19 @@ const {
   items,
   graph = false,
   brain,
+  fx = 'off',
   landing = false,
   wideOnly = false,
   path,
 } = Astro.props;
 const drawBrain = brain !== undefined;
 const nodeIndex = new Map(brain?.nodes.map((node, i) => [node.id, i]));
+const plan = brain && fx === 'full' ? planFiring(brain) : undefined;
+const OUTLINE = [
+  'M58 140C28 126 22 88 48 66C66 44 100 30 138 30C182 24 226 34 252 62C280 74 296 104 288 134C284 154 262 166 240 164C226 172 206 170 196 160C184 180 152 186 132 172C112 164 92 168 78 160C68 156 62 150 58 140Z',
+  'M70 158C74 186 112 200 142 184M82 172C98 184 118 186 132 180',
+  'M146 178C150 196 152 212 156 226M170 172C172 190 176 208 180 224',
+];
 const PITCH = 44;
 const points = items.map((_, i): [number, number] => [
   i % 2 === 0 ? 7 : 17,
@@ -47,6 +56,7 @@ const points = items.map((_, i): [number, number] => [
   ]}
   aria-label={landing ? 'Site map' : 'On this page'}
   data-spy
+  data-fx={drawBrain && fx !== 'off' ? fx : undefined}
   style={`--graph-count: ${items.length}`}
 >
   <p class="spy-title" aria-hidden="true">
@@ -87,10 +97,17 @@ const points = items.map((_, i): [number, number] => [
           aria-hidden="true"
           focusable="false"
         >
+          {fx !== 'off' && (
+            <g class="outline-glow">
+              {OUTLINE.map((d) => (
+                <path d={d} />
+              ))}
+            </g>
+          )}
           <g class="outline">
-            <path d="M58 140C28 126 22 88 48 66C66 44 100 30 138 30C182 24 226 34 252 62C280 74 296 104 288 134C284 154 262 166 240 164C226 172 206 170 196 160C184 180 152 186 132 172C112 164 92 168 78 160C68 156 62 150 58 140Z" />
-            <path d="M70 158C74 186 112 200 142 184M82 172C98 184 118 186 132 180" />
-            <path d="M146 178C150 196 152 212 156 226M170 172C172 190 176 208 180 224" />
+            {OUTLINE.map((d) => (
+              <path d={d} />
+            ))}
           </g>
           <g class="folds">
             <path d="M152 32C160 60 146 84 152 108M118 130C160 112 202 118 232 146M98 44C90 70 98 92 88 116M214 40C206 62 222 80 212 100" />
@@ -107,6 +124,22 @@ const points = items.map((_, i): [number, number] => [
               />
             ))}
           </g>
+          {plan && (
+            <g class="firing">
+              {plan.firings.map((f) => (
+                <line
+                  class="pulse"
+                  data-lane={f.lane}
+                  pathLength="100"
+                  x1={brain.nodes[f.from].x}
+                  y1={brain.nodes[f.from].y}
+                  x2={brain.nodes[f.to].x}
+                  y2={brain.nodes[f.to].y}
+                  style={`--delay: ${f.delay}s`}
+                />
+              ))}
+            </g>
+          )}
         </svg>
       )
     }
@@ -135,7 +168,19 @@ const points = items.map((_, i): [number, number] => [
                 data-i={i}
                 aria-current={item.href === path ? 'page' : undefined}
               >
-                {drawBrain && <span class="dot" aria-hidden="true" />}
+                {drawBrain && (
+                  <span class="dot" aria-hidden="true">
+                    {plan?.firings
+                      .filter((f) => f.to === i)
+                      .map((f) => (
+                        <span
+                          class="flash"
+                          data-lane={f.lane}
+                          style={`--delay: ${f.delay}s`}
+                        />
+                      ))}
+                  </span>
+                )}
                 <span class="text">{item.label}</span>
               </a>
             </li>

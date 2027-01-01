@@ -22,6 +22,14 @@ export const SHOW_CONSULTING = false;
 // Below 1100 px both use the sticky section strip.
 export const NAV_LAYOUT = 'brain-left';
 
+// Brain effects (brain navigation only, 76 rem and wider; nothing on phones):
+// 'off'  - none.
+// 'glow' - a soft halo around the current and hovered node and a very faint one on the outline.
+// 'full' - the halo plus a short pulse that travels along an edge every few seconds and lights the node it reaches.
+// CSS only. Under prefers-reduced-motion the pulses are not drawn at all; the static halo stays.
+/** @type {'off' | 'glow' | 'full'} */
+export const BRAIN_FX = 'full';
+
 // Shown in the header on every page. The links are always these exact addresses (no tracking parameters). The quote
 // comes from the real CV data (src/data/cv.json) when it is present; builds without it use the text below, because
 // the CV data is then the synthetic fixture and must not leak into the pages.
