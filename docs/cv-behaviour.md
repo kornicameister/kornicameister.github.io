@@ -1,6 +1,6 @@
 # /cv behaviour
 
-`/cv` follows the structure and behaviour of the earlier CV site: a full-height hero first (portrait slot, name, role, divider, summary; the quote and the GitHub and LinkedIn links are in the shared header), then Experience (a job list where one job is open at a time), Certifications, Skills and Education. A fixed dot rail on the right marks the section in view. The look comes from the shared design tokens, header and footer.
+`/cv` follows the structure and behaviour of the earlier CV site: a full-height hero first (portrait slot, name, role, divider, summary; the quote and the GitHub and LinkedIn links are in the shared header), then Experience (a job list where one job is open at a time), Certifications, Skills and Education. The site map (see [navigation.md](navigation.md)) marks the section in view and moves between sections. The look comes from the shared design tokens, header and footer.
 
 ## Data
 
@@ -10,24 +10,23 @@ The hero has a "Download PDF" button. It links to the content-hashed copy under 
 
 ## Deliberate differences
 
-Three switches in `site.config.mjs` (defaults differ from the earlier site, owner confirmation pending):
+Two switches in `site.config.mjs` (defaults differ from the earlier site, owner confirmation pending):
 
 | Constant          | Default                                                                                | Earlier site                           |
 | ----------------- | -------------------------------------------------------------------------------------- | -------------------------------------- |
-| `CV_MOBILE_STRIP` | `true`: sticky section strip on phones (640 px and below)                              | navigation hidden                      |
 | `CV_HISTORY_MODE` | `'replace'`: scrolling rewrites the current history entry                              | `'push'`: one entry per section        |
 | `CV_HASH_LOAD`    | `'deterministic'`: scroll once on load; `#hero` and unknown hashes stay where they are | `'legacy'`: smooth scroll after 100 ms |
 
 Other differences, not switchable:
 
-- The navigation comes before the content in the DOM, so it is first in the Tab order (the earlier site had it last). The skip link and shared header come first.
-- Dot hit areas are 44 px. The label shows on hover and on keyboard focus from 1025 px up. From 641 to 1024 px the dots have an accessible name but no visible label (a known gap, the same as the earlier site); at 640 px and below the strip shows its labels.
+- The navigation is the site map: the Map button and the chips (below 64 rem) or the docked overlay (64 rem and up) come before the content in the DOM, so they are first in the Tab order (the earlier site had the rail last). The skip link and shared header come first. Chips and nodes are at least 44 px; labels are always text (no dots without a name).
+- A section chosen in the map scrolls to it (smoothly, instantly under reduced motion) and moves focus to its heading.
 - Links get `aria-current="location"`. The job list is native `<details name="jobs">` with the company, role and dates in a `<summary>` heading: the browser keeps one job open, the first is open by default, and no script is involved. The earlier site's custom accordion is not reproduced: opening a job does not scroll it to the top and the open and close animation is gone.
 - Reduced motion is honoured (instant scroll, no smooth behaviour); all transitions are 150 ms.
 - Without JavaScript the job list still works (the earlier site showed only the first job).
 - Each section has a minimum height of 55% of the viewport, so the observer line at the viewport middle can always fall inside it. The earlier site could not select a short section such as a single certification.
 - No Font Awesome icons (skills headings have no icons), no third-party requests.
-- Print: the rail is hidden and every job is shown (`::details-content`, verified in Chromium only; elsewhere only the open job prints). The PDF button is hidden.
+- Print: the map is hidden and every job is shown (`::details-content`, verified in Chromium only; elsewhere only the open job prints). The PDF button is hidden.
 - The hero clears the current section: at the top of the page nothing is current and the fragment is removed. `#hero` scrolls to the top. A malformed fragment is ignored.
 
 ## Portrait

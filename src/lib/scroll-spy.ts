@@ -78,14 +78,18 @@ export function initScrollSpy(nav: HTMLElement): void {
     const active = activeIndex();
     if (active === shown) return;
     shown = active;
+    // Several links can point at one section (the chips and the nodes of the map): all of them are marked.
+    const activeTarget = targets[active];
     links.forEach((link, index) => {
-      if (index === active) link.setAttribute('aria-current', 'location');
+      if (activeTarget && targets[index] === activeTarget)
+        link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     nodes.forEach((node, index) =>
       node.classList.toggle('is-active', index === active),
     );
-    const link = links[active];
+    // The strip that scrolls is the first list (the chips, or the plain list of a page without a map).
+    const link = links.find((_, index) => targets[index] === activeTarget);
     if (link && !wide.matches) keepVisible(strip, link);
   }
 

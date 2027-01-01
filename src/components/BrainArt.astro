@@ -6,7 +6,7 @@ interface Props {
   brain: Brain;
   /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
   fx?: BrainFx;
-  /** Draw an edge that reaches a page node as the tether of the map (dashed), not as an ordinary edge. */
+  /** Draw an edge between a page node and a section as the tether of the map (dashed), not as an ordinary edge. */
   tethers?: boolean;
 }
 
@@ -101,9 +101,7 @@ const edgeClass = (i: number): string | undefined =>
             data-from={from}
             data-to={to}
             class={
-              tethers &&
-              (brain.nodes[from].kind === 'page' ||
-                brain.nodes[to].kind === 'page')
+              tethers && brain.nodes[from].kind !== brain.nodes[to].kind
                 ? 'tether'
                 : edgeClass(i)
             }

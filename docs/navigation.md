@@ -1,43 +1,59 @@
-# Section navigation
+# Navigation
 
-One component (`src/components/ScrollSpyNav.astro`) and one script (`src/lib/scroll-spy.ts`) serve every long page. The links are always a plain list of anchors; the script only marks the section in view with `aria-current="location"`.
+Two systems live side by side for now.
 
-- Below 76 rem (1216 px): a sticky strip of links, one row, never hidden. It sticks under the header.
-- 76 rem (1216 px) and wider: set by `NAV_LAYOUT` in `site.config.mjs`.
-  - `'rail'`: a list in the left gutter with a small node graph.
-  - `'brain-left'` (default): a drawing of a brain seen from the side (`src/components/ScrollSpyNav.astro`: cerebrum with a temporal lobe, cerebellum, brainstem; stacked offset contours, ruled lines, a depth scale) with one node per section inside it, floating on the left: `position: fixed`, vertically centred in the viewport and below the header, 23 rem wide, its left edge `--edge` (1.25 to 4 rem, 3vw) from the left edge of the viewport. The body column is at most `--content-max-wide` (58 rem, in `tokens.css`; try 52 or 64) and shrinks to the space that is left, while running prose keeps the 46 rem `--content-max`. The column is centred in the page; when the viewport is too narrow for that, the left grid track keeps its minimum (edge + brain + 1.5 rem gap) and the column moves right instead (up to about 5 rem at 1216 px), so the brain never reaches the text. At 1216 px the column is about 48 rem (2.3 + 23 + 1.5 + column + 1.25 = 76 rem). It reaches the full `--content-max-wide` from about 1440 px and is centred from about 1600 px. Each node is a real link; hovering or focusing one highlights it, its neighbours and the edges between them (CSS only, `:has`). Node positions are in `src/lib/brain.ts`; a page whose sections are not listed there keeps the rail.
+- **The site map** on `/`, `/me` and `/cv` (this page, first part). Two levels: the four pages, and the sections of the current page.
+- **The side brain and the section strip** on `/blog` and post pages (second part). Not changed by the map work; its page node in the map (Blog) is a plain link to `/blog/`.
 
-The section that was requested by a click or a fragment stays current at the very bottom of the page while it is on screen; otherwise the last section is current there. Above the first section nothing is current.
+## The site map (`/`, `/me`, `/cv`)
 
-With `NAV_LAYOUT = 'rail'` the brain is off everywhere and the pages use the rail. `/cv` keeps its own dot rail below 76 rem (see `docs/cv-behaviour.md`).
+One modus operandi on every page: the map shows the **pages** (Home, Me, CV, Blog; the current one is filled) and the **sections of the current page**, tethered to the current page node by a dashed edge. A page node is a real link to a real path (a normal page load, no router). A section node is a link to `#id` on the current page.
 
-To switch: change `NAV_LAYOUT` in `site.config.mjs` (`'rail'` or `'brain-left'`), then run `pnpm run build` and `pnpm run preview`.
+### One data source
 
-## Brain navigation on every page
+`src/lib/site-map.ts` is the only list of pages and sections (`PAGES`, the sections of `/me` and `/cv`, and the optional Consulting section behind `SHOW_CONSULTING`). `buildSiteMap(page, options)` turns it into the nodes. The map (`src/components/SiteMap.astro`), the chips on phones and the links that work without JavaScript are all rendered from that one model, so they cannot disagree. Page nodes have the id `page-<id>`, so the Blog page and the Blog section of `/me` do not collide. A test (`src/lib/site-map.test.mjs`) checks that every section id of the list exists in `me.astro` and `cv.astro`. To add a section: add it to the list, give the element the same `id` in the page, and add its spot and edges in `SECTION_LAYOUT` in `src/lib/brain.ts` (a missing spot fails the build).
 
-Every page has a brain built from one typed config (`src/lib/brain.ts`); each page renders its own node set as plain static HTML (no router, no single-page app). `NAV_LAYOUT = 'brain-left'` turns it on.
+Positions are in `src/lib/brain.ts` (`layoutMap`): the four page nodes sit at the corners of the compact map and keep their place on `/me` and `/cv`; the hub on `/` uses its own four spots in the middle of the brain.
 
-| Page      | Nodes                                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------ |
-| `/`       | Landing: the quote as headline, a large brain, Home (current, `aria-current="page"`), Me, CV, Blog.          |
-| `/me`     | Home, then the sections: Human, Code, Proud, Focus, (Consulting), Blog, Contact.                             |
-| `/cv`     | Home, then Experience, Certifications, Skills, Education.                                                    |
-| `/blog`   | Home, then the newest posts (at most 7) from the blog collection. Empty blog: Home only, plus the page text. |
-| Post page | Home, Blog, then the `h2` headings of the post (at most 7 nodes in all).                                     |
+### Layouts
 
-- The home neuron is at the top of every brain and links to `/`. The shape tells the kinds apart, not only the colour: open hexagon = section of this page, triangle = another page, larger open hexagon = home.
-- Edges are stepped paths (one vertical drop and one horizontal run, `edgePath` in `src/lib/brain.ts`); a firing pulse follows the same path. Labels are lowercase monospace with a depth prefix such as `3.03`.
-- Look tokens: all `--brain-*` custom properties are in one block at the start of the brain section of `src/styles/global.css` (lines, edges, ticks and ruling, node shape, glow, labels). Each motif has its own token, so one can be tuned or removed alone.
-- Below 76 rem the same links are a plain list: the sticky strip on `/me`, posts, `/blog` and below the outline on `/`. On `/cv` the existing strip and dot rail stay below 76 rem and the brain replaces the dot rail at 76 rem and wider; the header wordmark links to `/` there. Links to other pages get an arrow in the strip.
-- Node positions: named spots for `/`, `/me`, `/cv`; numbered slots for `/blog` and posts. A missing spot fails the build.
-- Hover and focus highlight is generated from the page's edges as plain CSS (`brainHoverCss`). The only script is the existing scroll-spy.
-- Page change: `@view-transition { navigation: auto }` with `view-transition-name` on the header, the outline and the nodes. Browsers without support ignore it; it is off under `prefers-reduced-motion`.
-- On `/cv` below 76 rem the strip (640 px and below) and the dot rail (641 to 1215 px) start with a Home link to `/`, because the brain's home neuron is not drawn there.
+| Where                      | What                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` (hub)                  | Large, centred, in the flow. The page nodes are links with visible labels. No sections, no tether, not an overlay.                                                                                                                                                                                                                      |
+| `/me`, `/cv`, 64 rem up    | An overlay docked at the left, fixed under the header. Closed it is a small picture (40 % scale, `transform` only, no labels). It opens to full size on hover, keyboard focus and tap, showing both levels with labels.                                                                                                                 |
+| `/me`, `/cv`, below 64 rem | A sticky strip: a **Map** button and a row of 44 px text chips (the sections, real links, scrolls sideways; the section in view is marked). The button opens the map as a panel under the strip. In the panel the page nodes are links; the section nodes are marks only (20 px targets are too small to touch), the chips do that job. |
+
+The column of `/me` and `/cv` is centred on the page (no side rail, no grid track for the map). Prose keeps its measure: text lines stay left-aligned inside the centred column.
+
+The dock is fixed at the left edge; between 64 and about 72 rem on a wide page (`/cv`) the closed dock can touch the edge of the column. It opens over the text on purpose.
+
+### Overlay behaviour (`src/lib/map-init.ts`)
+
+- Open: hover (mouse), keyboard focus on a node, tap on the closed picture, the **Map** button.
+- Close: Escape (focus goes to the Map button), a tap or click outside, a choice (a section or a page link), scrolling while the pointer and focus are outside, the pointer leaving (after 350 ms, unless focus is inside). Opening and closing is `data-open` on the map root and `aria-expanded` on the button.
+- Keys: Tab goes Map button, then pages, then sections. Arrow keys, Home and End move focus between the nodes in that order (no wrap-around, `src/lib/map.ts`). The arrow keys do not reach the journey keys on `/me` while focus is in the map.
+- A section node or chip on `/me` goes through the journey engine (`src/lib/journey.ts`: hash, heading focus, live region); on `/cv` through the CV navigation (`src/lib/cv-nav.ts`: smooth scroll, the heading gets focus). The section in view is `aria-current="location"` on every link to it (chip and node). The current page is `aria-current="page"`.
+- Without JavaScript: the dock opens with `:hover` and `:focus-within`, every link is a link and every section is in the DOM; below 64 rem the chips and the header links are the navigation (the Map button and panel need the script). A touch tablet without JavaScript at 64 rem or wider has no tap to open; the header links still reach every page.
+- Reduced motion: opening is instant. The only transitions are `opacity` and `transform` (150 ms, none under the preference); the dock is scaled, never resized. `BRAIN_FX` works as before (see below): halo, firing neurons (not under reduced motion).
+- Hover and focus highlight (the node, its neighbours, the edges) and the firing are generated for the map from the same edges (`brainHoverCss`, `brainFxCss` with `scope: '.map'`).
+
+Not in this increment: view transitions between the nodes, a third level on `/cv` (jobs, skill groups), tags as nodes on `/blog`.
+
+## Section navigation and side brain on the blog
+
+`/blog` and post pages keep the earlier navigation. One component (`src/components/ScrollSpyNav.astro`) and one script (`src/lib/scroll-spy.ts`) render it; the links are always a plain list of anchors. The script also serves the map: it marks the section in view with `aria-current="location"`.
+
+- Below 76 rem (1216 px): a sticky strip of links, one row, never hidden.
+- 76 rem and wider: `NAV_LAYOUT` in `site.config.mjs` (`'brain-left'`, the default, or `'rail'`) sets a brain floating at the left (23 rem wide, cerebrum, cerebellum, brainstem, one node per item) or a plain rail. `NAV_LAYOUT` applies to the blog pages only; the map ignores it.
+- Nodes: `/blog` draws Home and the newest posts (at most 7); a post page draws Home, Blog and the `h2` headings of the post (at most 7 nodes in all). Positions are numbered slots (`layoutBrain` in `src/lib/brain.ts`).
+- The shape tells the kinds apart, not only the colour: open hexagon = section of this page, triangle = another page, larger open hexagon = home. Edges are stepped paths (`edgePath`); labels are lowercase monospace with a depth prefix such as `3.03`.
+- Look tokens: all `--brain-*` custom properties are in one block at the start of the brain section of `src/styles/global.css` (lines, edges, ticks and ruling, node shape, glow, labels). The map uses the same tokens and the same drawing (`src/components/BrainArt.astro`), so one change restyles both.
+- Page change: `@view-transition { navigation: auto }` with `view-transition-name` on the header and, on the blog, the outline and nodes. Browsers without support ignore it; it is off under `prefers-reduced-motion`.
 - Not done yet: tags or series as nodes on `/blog` (the content schema has tags, but no tag pages exist).
 
 ## Brain effects (`BRAIN_FX`)
 
-`BRAIN_FX` in `site.config.mjs` takes `'off'`, `'glow'` or `'full'` (default `'full'` for the preview; the owner decides the final value). It relaxes the "no glow, no moving nodes" rule for the brain component only. Nothing is drawn below 76 rem, so phones are not affected. The effects are CSS only: no script, no canvas, no particles outside the graph.
+`BRAIN_FX` in `site.config.mjs` takes `'off'`, `'glow'` or `'full'` (default `'full'` for the preview; the owner decides the final value). It relaxes the "no glow, no moving nodes" rule for the brain component only. On the blog nothing is drawn below 76 rem; the map draws it at every width where it is open or on the hub. The effects are CSS only: no script, no canvas, no particles outside the graph.
 
 - `glow`: a soft halo (a radial gradient in a pseudo-element, opacity only) around the current and the hovered or focused node, and a very faint wide stroke behind the outline. The halo stays inside the node's 44 px hit area and never reaches a label, so label contrast is the same as without it. No blur filter.
 - `full`: adds firing neurons. A short pulse (a dash moving along one edge, `stroke-dashoffset`) runs from one node to a neighbour, then the halo of the target node lights for under a second. Firings are planned in `src/lib/brain.ts` (`planFiring`, `brainFxCss`) from the page's edges: two lanes with a firing every 4.5 s and every 7 s, each lane cycling over at most four edges, so at most two firings overlap and a node flashes at most twice per second (WCAG 2.3.1 allows three). The first firing comes after about 2 s.

@@ -15,12 +15,12 @@ export const CV_HASH_LOAD = 'deterministic';
 // Optional section on /me. Off: it does not render and its navigation item and graph node disappear.
 export const SHOW_CONSULTING = false;
 
-// Navigation on every page at 1100 px and wider: 'rail' (a plain list in the left gutter with a small node graph)
-// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport; the landing page has a large one). Node data: src/lib/brain.ts.
-// Below 1100 px both use the sticky section strip.
+// Side navigation of the blog pages at 76 rem and wider: 'rail' (a plain list in the left gutter with a small node graph)
+// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left). Node data: src/lib/brain.ts.
+// Below 76 rem the blog uses the sticky section strip. /, /me and /cv use the site map instead (docs/navigation.md), whatever this says.
 export const NAV_LAYOUT = 'brain-left';
 
-// Brain effects (brain navigation only, 76 rem and wider; nothing on phones):
+// Brain effects (the site map, and the blog brain at 76 rem and wider):
 // 'off'  - none.
 // 'glow' - a soft halo around the current and hovered node and a very faint one on the outline.
 // 'full' - the halo plus a short pulse that travels along an edge every few seconds and lights the node it reaches.

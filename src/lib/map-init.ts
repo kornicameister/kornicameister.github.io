@@ -64,6 +64,15 @@ export function initMap(root: HTMLElement): void {
 
   root.dataset.enhanced = '';
   toggle.hidden = false;
+  // Below the dock width the section nodes are marks only (the chips are the links), so the list is not read out.
+  const sections = nav.querySelector<HTMLElement>('.map-sections');
+  const narrow = window.matchMedia('(max-width: 63.99rem)');
+  const markSections = (): void => {
+    if (narrow.matches) sections?.setAttribute('aria-hidden', 'true');
+    else sections?.removeAttribute('aria-hidden');
+  };
+  markSections();
+  narrow.addEventListener('change', markSections);
 
   toggle.addEventListener('click', () =>
     setOpen(root.dataset.open === undefined),

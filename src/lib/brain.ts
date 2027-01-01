@@ -58,16 +58,16 @@ export type MapPageKey = 'home' | 'me' | 'cv';
 const PAGE_SPOTS: Record<string, Spot> = {
   'page-home': { x: 44, y: 40, side: 'right' },
   'page-me': { x: 276, y: 40, side: 'left' },
-  'page-cv': { x: 276, y: 200, side: 'left' },
-  'page-blog': { x: 44, y: 200, side: 'right' },
+  'page-cv': { x: 276, y: 214, side: 'left' },
+  'page-blog': { x: 44, y: 214, side: 'right' },
 };
 
 /** The hub on Home: the same four pages, large and in the middle of the brain, all linked to each other. */
 const HUB: FixedLayout = {
   spots: {
     'page-home': { x: 160, y: 40, side: 'right' },
-    'page-me': { x: 84, y: 112, side: 'right' },
-    'page-cv': { x: 236, y: 112, side: 'left' },
+    'page-me': { x: 84, y: 112, side: 'left' },
+    'page-cv': { x: 236, y: 112, side: 'right' },
     'page-blog': { x: 160, y: 186, side: 'right' },
   },
   edges: [
@@ -89,7 +89,7 @@ const SECTION_LAYOUT: Record<'me' | 'cv', FixedLayout> = {
       focus: { x: 204, y: 156, side: 'right' },
       consulting: { x: 238, y: 124, side: 'left' },
       blog: { x: 66, y: 104, side: 'right' },
-      contact: { x: 164, y: 216, side: 'right' },
+      contact: { x: 120, y: 190, side: 'right' },
     },
     edges: [
       ['human', 'code'],
@@ -109,7 +109,7 @@ const SECTION_LAYOUT: Record<'me' | 'cv', FixedLayout> = {
       experience: { x: 224, y: 92, side: 'left' },
       certs: { x: 92, y: 118, side: 'right' },
       skills: { x: 196, y: 164, side: 'right' },
-      education: { x: 142, y: 214, side: 'right' },
+      education: { x: 132, y: 190, side: 'right' },
     },
     edges: [
       ['experience', 'certs'],
