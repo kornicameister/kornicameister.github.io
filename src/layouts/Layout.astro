@@ -7,6 +7,7 @@ import '../styles/code.css';
 import '../styles/prose.css';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
+import DevBrainSwitch from '../components/DevBrainSwitch.astro'; // temporary, remove before release
 import { loadProfile } from '../lib/profile';
 import icons from '../lib/icons.generated.json';
 import {
@@ -192,6 +193,8 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
         }
       </div>
     </main>
+    <DevBrainSwitch />
+    <!-- temporary, remove before release -->
     <footer class="site-footer">
       <div class="frame">
         <p>© Tomasz Trębski</p>

@@ -203,20 +203,21 @@ export function brainHoverCss(brain: Brain): string {
 }
 
 /** Look of the brain drawing (BRAIN_STYLE in site.config.mjs). Geometry of the edges depends on it; colours and shapes are CSS tokens. */
-export type BrainStyle = 'ledger' | 'blueprint' | 'weathered';
+export type BrainStyle = 'strata' | 'registry' | 'rings' | 'ledger';
 
-const BRAIN_STYLE_VALUES: readonly BrainStyle[] = [
+export const BRAIN_STYLES: readonly BrainStyle[] = [
+  'strata',
+  'registry',
+  'rings',
   'ledger',
-  'blueprint',
-  'weathered',
 ];
 
-/** Checks a style name (the config value, or the dev-only ?brain= query). */
+/** Checks a style name (the config value). */
 export function parseBrainStyle(value: string): BrainStyle {
-  const style = BRAIN_STYLE_VALUES.find((candidate) => candidate === value);
+  const style = BRAIN_STYLES.find((candidate) => candidate === value);
   if (!style)
     throw new Error(
-      `BRAIN_STYLE must be ledger, blueprint or weathered, got "${value}"`,
+      `BRAIN_STYLE must be one of ${BRAIN_STYLES.join(', ')}, got "${value}"`,
     );
   return style;
 }
@@ -226,11 +227,60 @@ interface Point {
   y: number;
 }
 
+const GRID = 8;
+
+/** Corner treatment of a route: sharp, cut at 45 degrees, or rounded. */
+type Corner = 'sharp' | 'chamfer' | 'round';
+
+/** Points of a horizontal-vertical-horizontal route (vertical-horizontal-vertical when the edge is taller than wide). */
+function elbowPoints(from: Point, to: Point, snap: boolean): Point[] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (dx === 0 || dy === 0) return [from, to];
+  const half = (a: number, d: number): number => {
+    const mid = a + d / 2;
+    if (!snap) return mid;
+    const snapped = Math.round(mid / GRID) * GRID;
+    return Math.min(Math.max(snapped, Math.min(a, a + d)), Math.max(a, a + d));
+  };
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    const x = half(from.x, dx);
+    return [from, { x, y: from.y }, { x, y: to.y }, to];
+  }
+  const y = half(from.y, dy);
+  return [from, { x: from.x, y }, { x: to.x, y }, to];
+}
+
+/** Path data through the points, with the inner corners treated as asked (`size` is the cut or radius, in box units). */
+function through(points: Point[], corner: Corner, size: number): string {
+  const move = (pt: Point): string => `${pt.x} ${pt.y}`;
+  if (corner === 'sharp' || points.length < 3)
+    return points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${move(pt)}`).join('');
+  let d = `M${move(points[0])}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [prev, at, next] = [points[i - 1], points[i], points[i + 1]];
+    const before = Math.min(size, Math.hypot(at.x - prev.x, at.y - prev.y) / 2);
+    const after = Math.min(size, Math.hypot(next.x - at.x, next.y - at.y) / 2);
+    const enter = {
+      x: at.x - Math.sign(at.x - prev.x) * before,
+      y: at.y - Math.sign(at.y - prev.y) * before,
+    };
+    const leave = {
+      x: at.x + Math.sign(next.x - at.x) * after,
+      y: at.y + Math.sign(next.y - at.y) * after,
+    };
+    d += `L${move(enter)}`;
+    d += corner === 'round' ? `Q${move(at)} ${move(leave)}` : `L${move(leave)}`;
+  }
+  return `${d}L${move(points[points.length - 1])}`;
+}
+
 /**
  * The path of one edge, as SVG path data.
- * ledger: horizontal and vertical runs with 90 degree elbows (the long axis is split in the middle).
- * blueprint: one 45 degree run and one straight run. `flip` chooses which comes first.
- * weathered: a straight line.
+ * ledger: horizontal and vertical runs with sharp 90 degree elbows.
+ * registry: the same on an 8 unit grid, corners cut at 45 degrees.
+ * rings: the same with rounded corners.
+ * strata: one vertical drop and one horizontal run; `flip` chooses which comes first.
  */
 export function edgePath(
   style: BrainStyle,
@@ -238,35 +288,20 @@ export function edgePath(
   to: Point,
   flip = false,
 ): string {
-  const line = (...points: Point[]): string =>
-    points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join('');
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  if (style === 'weathered' || dx === 0 || dy === 0) return line(from, to);
-  if (style === 'ledger') {
-    return Math.abs(dx) >= Math.abs(dy)
-      ? line(
-          from,
-          { x: from.x + dx / 2, y: from.y },
-          { x: from.x + dx / 2, y: to.y },
-          to,
-        )
-      : line(
-          from,
-          { x: from.x, y: from.y + dy / 2 },
-          { x: to.x, y: from.y + dy / 2 },
-          to,
-        );
+  if (style === 'strata') {
+    const corner = flip ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+    const aligned = from.x === to.x || from.y === to.y;
+    return through(aligned ? [from, to] : [from, corner, to], 'sharp', 0);
   }
-  const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
-  if (diagonal === Math.max(Math.abs(dx), Math.abs(dy))) return line(from, to);
-  const bend = flip
-    ? { x: to.x - Math.sign(dx) * diagonal, y: to.y - Math.sign(dy) * diagonal }
-    : {
-        x: from.x + Math.sign(dx) * diagonal,
-        y: from.y + Math.sign(dy) * diagonal,
-      };
-  return line(from, bend, to);
+  const points = elbowPoints(from, to, style === 'registry');
+  if (style === 'registry') return through(points, 'chamfer', 4);
+  if (style === 'rings') return through(points, 'round', 6);
+  return through(points, 'sharp', 0);
+}
+
+/** The middle of an edge, where the rings preset puts its waypoint. */
+export function edgeMid(from: Point, to: Point): Point {
+  return { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
 }
 
 /** Indices of the nodes joined to node `i` by an edge. */

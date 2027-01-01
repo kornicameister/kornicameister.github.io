@@ -765,26 +765,69 @@ samp {
   --brain-label-rule: 0px;
   --brain-edge-dash: none;
   --brain-edge-cap: round;
-  --brain-double-rule: 0;
   --brain-tick-opacity: 0;
-  --brain-ornament-opacity: 0;
   --brain-scan-opacity: 0;
-  --brain-node-mark: radial-gradient(
-    circle,
-    var(--node-mark) 0 22%,
-    var(--node-fill) 24%
-  );
   --brain-bloom: none;
+  --brain-halo-opacity: 1;
+  --brain-ruling-opacity: 0;
+  --brain-depth-opacity: 0;
+  --brain-hub-glow: none;
 }
 
-/* The dev server draws all presets; only the chosen one shows. */
-.spy[data-brain-style='ledger'] [data-style]:not([data-style='ledger']),
-.spy[data-brain-style='blueprint'] [data-style]:not([data-style='blueprint']),
-.spy[data-brain-style='weathered'] [data-style]:not([data-style='weathered']) {
+/* The dev server draws every preset; only the chosen one shows. */
+.spy[data-brain-style='strata'] [data-style]:not([data-style='strata']),
+.spy[data-brain-style='registry'] [data-style]:not([data-style='registry']),
+.spy[data-brain-style='rings'] [data-style]:not([data-style='rings']),
+.spy[data-brain-style='ledger'] [data-style]:not([data-style='ledger']) {
   display: none !important;
 }
 
-/* Preset: ledger. Squares, hairlines with a second rule, ruler ticks, index labels and margin numbers. */
+/* Preset: strata. Stacked contours, ruled lines, open hexagons and triangles, lowercase labels with a depth prefix. */
+.spy[data-brain-style='strata'] {
+  --brain-line-width: 0.9;
+  --brain-edge-width: 1;
+  --brain-edge-cap: butt;
+  --brain-tick-opacity: 0.5;
+  --brain-ash: color-mix(in srgb, var(--color-muted) 60%, transparent);
+  --brain-rust: color-mix(in srgb, #8c4a2b 70%, transparent);
+  --brain-depth-opacity: 0;
+  --brain-ruling-opacity: 0.12;
+  --brain-label-case: lowercase;
+  --brain-label-tracking: 0.02em;
+  --brain-label-size: 0.8em;
+  --brain-label-prefix: counter(brain-node) '.'
+    counter(brain-node, decimal-leading-zero) ' ';
+  --brain-bloom: 0 0 4px color-mix(in srgb, var(--color-gold) 40%, transparent);
+}
+
+/* Preset: registry. Segments with chamfered corners, double rules, hollow squares and circles, indexed labels. */
+.spy[data-brain-style='registry'] {
+  --brain-line-width: 1.25;
+  --brain-edge-width: 1.25;
+  --brain-edge-cap: butt;
+  --brain-tick-opacity: 0.45;
+  --brain-halo-opacity: 0;
+  --brain-verdigris: color-mix(in srgb, #3e7c6f 85%, transparent);
+  --brain-oxblood: color-mix(in srgb, #7a2e2b 85%, transparent);
+  --brain-label-case: uppercase;
+  --brain-label-tracking: 0.1em;
+  --brain-label-size: 0.75em;
+  --brain-label-prefix: '0' counter(brain-node, decimal-leading-zero) ' / ';
+}
+
+/* Preset: rings. Arcs around a hub, ring nodes, rounded edge corners with diamond waypoints, faint scanlines. */
+.spy[data-brain-style='rings'] {
+  --brain-line-width: 1;
+  --brain-scan-opacity: 0.04;
+  --brain-signal: #c2453a;
+  --brain-label-case: lowercase;
+  --brain-label-tracking: 0.02em;
+  --brain-label-size: 0.8em;
+  --brain-hub-glow: 0 0 6px
+    color-mix(in srgb, var(--color-gold) 25%, transparent);
+}
+
+/* Preset: ledger (the first version). Squares, a second rule, ruler ticks, index labels and margin numbers. */
 .spy[data-brain-style='ledger'] {
   --brain-line-width: 0.75;
   --brain-edge-dash: 9 2.5;
@@ -792,32 +835,9 @@ samp {
   --brain-node-radius: 0;
   --brain-label-tracking: 0.1em;
   --brain-label-size: 0.85em;
-  --brain-label-prefix: counter;
+  --brain-label-prefix: counter(brain-node, decimal-leading-zero) ' / ';
   --brain-label-rule: 1px;
-  --brain-double-rule: 1;
   --brain-tick-opacity: 0.55;
-  --brain-ornament-opacity: 0.7;
-}
-
-/* Preset: blueprint. Rings with a centre dot, a faint grid, registration marks, lowercase labels. */
-.spy[data-brain-style='blueprint'] {
-  --brain-edge-opacity: 0.7;
-  --brain-label-case: lowercase;
-  --brain-label-tracking: 0.04em;
-  --brain-ornament-opacity: 0.7;
-  --brain-tick-opacity: 0;
-  --brain-bloom: 0 0 4px var(--color-gold);
-}
-
-/* Preset: weathered. Three-dot clusters, worn straight edges, scanlines, bloom and a block cursor. */
-.spy[data-brain-style='weathered'] {
-  --brain-line-width: 1.25;
-  --brain-edge-width: 1.25;
-  --brain-edge-dash: 6 3 1 3 0.1 3;
-  --brain-label-case: none;
-  --brain-label-tracking: 0.02em;
-  --brain-scan-opacity: 0.15;
-  --brain-bloom: 0 0 6px color-mix(in srgb, var(--color-gold) 40%, transparent);
 }
 
 .spy--brain .brain-art {
@@ -957,6 +977,18 @@ samp {
       transform var(--motion-duration) var(--motion-easing);
   }
 
+  /* Node shapes are tokens too: clip-path, border width and the mark in the middle. */
+  .spy--brain .dot::before {
+    --brain-node-mark: radial-gradient(
+      circle,
+      var(--node-mark) 0 22%,
+      var(--node-fill) 24%
+    );
+    clip-path: var(--brain-node-clip, none);
+    border-width: var(--brain-node-border, 1.5px);
+    background: var(--brain-node-mark);
+  }
+
   .spy--brain[data-brain-style='ledger'] .dot::before {
     --brain-node-mark: radial-gradient(
       circle,
@@ -965,23 +997,91 @@ samp {
     );
   }
 
-  .spy--brain[data-brain-style='blueprint'] .dot::before {
+  /* strata: an open hexagon for a section, a triangle for another page. */
+  .spy--brain[data-brain-style='strata'] .dot::before {
+    --brain-node-clip: polygon(
+      25% 5%,
+      75% 5%,
+      100% 50%,
+      75% 95%,
+      25% 95%,
+      0 50%
+    );
+    --brain-node-border: 0px;
+    --brain-node-radius: 0;
     --brain-node-mark: radial-gradient(
       circle,
-      var(--node-mark) 0 16%,
-      var(--node-fill) 18%
+      var(--node-fill) 0 34%,
+      var(--node) 37%
+    );
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  /* registry: squares and circles by role (odd and even), a notch in the edge of each square. */
+  .spy--brain[data-brain-style='registry'] .dot::before {
+    --brain-node-mark: none;
+    --brain-node-radius: 0;
+    --brain-node-clip: polygon(
+      0 0,
+      38% 0,
+      50% 22%,
+      62% 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+    background: var(--node-fill);
+  }
+
+  .spy--brain[data-brain-style='registry'] li:nth-child(even) .dot::before,
+  .spy--brain[data-brain-style='registry'] li[data-kind='home'] .dot::before {
+    --brain-node-radius: 50%;
+    --brain-node-clip: none;
+  }
+
+  /* rings: one to three concentric rings. */
+  .spy--brain[data-brain-style='rings'] .dot::before {
+    --brain-node-radius: 50%;
+    --brain-node-mark: none;
+    width: 0.9rem;
+    height: 0.9rem;
+    background: var(--node-fill);
+  }
+
+  .spy--brain[data-brain-style='rings'] li:nth-child(3n + 2) .dot::before {
+    background: radial-gradient(
+      circle,
+      var(--node-fill) 0 34%,
+      var(--node) 38% 48%,
+      var(--node-fill) 52%
     );
   }
 
-  /* Weathered: a cluster of three dots, no border. */
-  .spy--brain[data-brain-style='weathered'] .dot::before {
-    width: 0.9rem;
-    height: 0.9rem;
-    border-color: transparent;
-    background:
-      radial-gradient(circle at 24% 72%, var(--node) 0 17%, transparent 19%),
-      radial-gradient(circle at 76% 72%, var(--node) 0 17%, transparent 19%),
-      radial-gradient(circle at 50% 24%, var(--node) 0 17%, transparent 19%);
+  .spy--brain[data-brain-style='rings'] li:nth-child(3n) .dot::before {
+    background: radial-gradient(
+      circle,
+      var(--node) 0 14%,
+      var(--node-fill) 18% 32%,
+      var(--node) 36% 44%,
+      var(--node-fill) 48%
+    );
+  }
+
+  .spy--brain[data-brain-style='rings'] li[data-kind='home'] .dot::before {
+    box-shadow: var(--brain-hub-glow);
+  }
+
+  /* Signal red on two nodes, unless the node is the current one. */
+  .spy--brain[data-brain-style='rings']
+    li:nth-child(4)
+    a:not([aria-current])
+    .dot::before,
+  .spy--brain[data-brain-style='rings']
+    li:nth-child(7)
+    a:not([aria-current])
+    .dot::before {
+    --node: var(--brain-signal);
   }
 
   .spy--brain .text {
@@ -1051,18 +1151,39 @@ samp {
     --node-mark: var(--brain-active);
   }
 
-  .spy--brain[data-brain-style='weathered'] li[data-kind='page'] .dot::before,
-  .spy--brain[data-brain-style='weathered'] li[data-kind='post'] .dot::before,
-  .spy--brain[data-brain-style='weathered'] li[data-kind='home'] .dot::before {
+  .spy--brain[data-brain-style='strata'] li[data-kind='page'] .dot::before,
+  .spy--brain[data-brain-style='strata'] li[data-kind='post'] .dot::before {
+    --brain-node-clip: polygon(50% 6%, 100% 94%, 0 94%);
     rotate: none;
+    background: var(--node);
   }
 
-  .spy--brain[data-brain-style='weathered'] li[data-kind='page'] .dot::before,
-  .spy--brain[data-brain-style='weathered'] li[data-kind='post'] .dot::before {
-    background:
-      radial-gradient(circle at 24% 72%, var(--node) 0 17%, transparent 19%),
-      radial-gradient(circle at 76% 72%, var(--node) 0 17%, transparent 19%),
-      radial-gradient(circle at 50% 24%, var(--node) 0 17%, transparent 19%);
+  .spy--brain[data-brain-style='strata'] li[data-kind='home'] .dot::before {
+    --brain-node-mark: radial-gradient(
+      circle,
+      var(--node-fill) 0 40%,
+      var(--node) 43%
+    );
+  }
+
+  .spy--brain[data-brain-style='registry'] li[data-kind='page'] .dot::before,
+  .spy--brain[data-brain-style='registry'] li[data-kind='post'] .dot::before,
+  .spy--brain[data-brain-style='rings'] li[data-kind='page'] .dot::before,
+  .spy--brain[data-brain-style='rings'] li[data-kind='post'] .dot::before {
+    rotate: none;
+    border-radius: 50%;
+    clip-path: none;
+  }
+
+  .spy--brain[data-brain-style='registry']
+    a[aria-current='location']
+    .dot::before {
+    --node-fill: color-mix(
+      in srgb,
+      var(--color-gold) 12%,
+      var(--color-background)
+    );
+    --node-mark: none;
   }
 
   /* Labels: case, tracking and a rule under the text are tokens; ledger adds an index in front ("01 / "). */
@@ -1080,18 +1201,9 @@ samp {
     border-bottom: var(--brain-label-rule) solid var(--brain-line);
   }
 
-  .spy--brain[data-brain-style='ledger'] .text::before {
-    content: counter(brain-node, decimal-leading-zero) ' / ';
+  .spy--brain .text::before {
+    content: var(--brain-label-prefix, none);
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Weathered: a block cursor after the label of the current section (decoration, not read out). */
-  .spy--brain[data-brain-style='weathered']
-    a[aria-current='location']
-    .text::after {
-    content: '\2588' / '';
-    margin-inline-start: 0.2em;
-    color: var(--brain-active);
   }
 
   /* Drawing layers of the presets. */
@@ -1125,7 +1237,7 @@ samp {
   }
 
   .spy--brain .margin text,
-  .spy--brain .axis text {
+  .spy--brain .edges .index {
     fill: var(--color-muted);
     font: 6px var(--font-code);
     letter-spacing: 0.08em;
@@ -1138,15 +1250,117 @@ samp {
     stroke-width: 0.75;
   }
 
-  #brain-grid path,
-  .spy--brain .marks {
+  /* strata: offset contours with tapered ends, rougher and fainter with depth, one of them broken. */
+  .spy--brain .layers path {
     fill: none;
+    stroke: var(--brain-line);
+    stroke-width: 1;
+    stroke-linecap: butt;
+  }
+
+  .spy--brain .layers .layer-1 {
+    transform: translate(0, 5px);
+    opacity: 0.6;
+    stroke-dasharray: 100 3 60 5 1 2;
+  }
+
+  .spy--brain .layers .layer-2 {
+    transform: translate(0, 10px);
+    opacity: 0.4;
+    stroke-dasharray: 30 2 1 2 20 2 1 4 40 6 10 3;
+  }
+
+  .spy--brain .layers .layer-3 {
+    transform: translate(0, 15px);
+    opacity: 0.25;
+    stroke-dasharray: 1 2 1 2 6 2 1 5 1 2 1 2 12 2;
+  }
+
+  .spy--brain .ruling {
+    opacity: var(--brain-ruling-opacity);
+  }
+
+  #brain-ruling path {
     stroke: var(--brain-line);
     stroke-width: 0.5;
   }
 
-  .spy--brain .grid {
+  .spy--brain .depth {
+    color: #060607;
+    opacity: var(--brain-depth-opacity);
+  }
+
+  .spy--brain .lost {
+    fill: none;
+    stroke: var(--brain-ash, var(--color-muted));
+    stroke-width: 0.75;
+    opacity: 0.6;
+  }
+
+  .spy--brain .edges .e-ash {
+    stroke: var(--brain-ash);
+  }
+
+  .spy--brain .edges .e-rust {
+    stroke: var(--brain-rust);
+    stroke-dasharray: 4 2 1 3;
+  }
+
+  /* registry: verified, revoked and stale links, doubled rules, coordinate ticks on the canvas edges. */
+  .spy--brain .edges .e-ok {
+    stroke: var(--brain-verdigris);
+  }
+
+  .spy--brain .edges .e-revoked {
+    stroke: var(--brain-oxblood);
+  }
+
+  .spy--brain .edges .e-stale {
+    stroke-dasharray: 6 3;
+  }
+
+  .spy--brain .edges .twin {
+    fill: none;
+    stroke: var(--brain-edge);
+    stroke-width: 4;
+    opacity: 0.35;
+  }
+
+  .spy--brain .frame path {
+    stroke: var(--brain-line);
+    stroke-width: 4;
+    stroke-dasharray: 0.6 15.4;
+    opacity: 0.5;
+  }
+
+  /* rings: contours around the hub, degree ticks, waypoints, ghost edges, scanlines. */
+  .spy--brain .hub circle,
+  .spy--brain .degrees {
+    fill: none;
+    stroke: var(--brain-line);
+    stroke-width: 0.75;
+    opacity: 0.35;
+  }
+
+  .spy--brain .hub circle:nth-child(n + 4) {
     opacity: 0.2;
+  }
+
+  .spy--brain .degrees {
+    stroke-width: 3;
+    stroke-dasharray: 0.5 0.46;
+    opacity: 0.6;
+  }
+
+  .spy--brain .edges .waypoint {
+    fill: var(--color-background);
+    stroke: var(--brain-edge);
+    stroke-width: 1;
+  }
+
+  .spy--brain .edges .ghost {
+    stroke-width: 2;
+    opacity: 0.35;
   }
 
   #brain-scan path {
@@ -1205,7 +1419,7 @@ samp {
   .spy--brain[data-fx]
     a:is(:hover, :focus-visible, [aria-current])
     .dot::after {
-    opacity: 1;
+    opacity: var(--brain-halo-opacity);
   }
 
   .spy--brain .outline-glow path {

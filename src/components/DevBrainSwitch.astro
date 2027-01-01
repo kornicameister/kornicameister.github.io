@@ -1,0 +1,49 @@
+---
+// TEMPORARY, remove before release: a dev-only button that cycles the brain style presets live.
+// To remove it: delete this file and the two lines in src/layouts/Layout.astro that mention DevBrainSwitch.
+// It renders only in the dev server (import.meta.env.DEV). Everything is inline on purpose, so a build never
+// bundles any of it. The choice is kept in sessionStorage; the page itself uses BRAIN_STYLE from site.config.mjs.
+import { BRAIN_STYLES } from '../lib/brain';
+const css = `
+        #dev-brain-switch{position:fixed;right:1rem;bottom:1rem;z-index:50;min-height:2.75rem;padding:0 1rem;
+          font:0.8125rem ui-monospace,monospace;color:#111;background:#ffd84d;border:2px solid #111;border-radius:0.25rem;cursor:pointer}
+        #dev-brain-switch:focus-visible{outline:3px solid #111;outline-offset:2px}
+      `;
+const js = `
+        (() => {
+          const button = document.getElementById('dev-brain-switch');
+          const styles = button.dataset.styles.split(' ');
+          const navs = () => document.querySelectorAll('[data-brain-style]');
+          const query = new URLSearchParams(location.search).get('brain');
+          if (query && styles.includes(query)) sessionStorage.setItem('brain', query);
+          let current = sessionStorage.getItem('brain') || navs()[0]?.dataset.brainStyle || styles[0];
+          const apply = () => {
+            navs().forEach((nav) => (nav.dataset.brainStyle = current));
+            button.querySelector('span').textContent = current;
+          };
+          button.addEventListener('click', () => {
+            current = styles[(styles.indexOf(current) + 1) % styles.length];
+            sessionStorage.setItem('brain', current);
+            apply();
+          });
+          apply();
+        })();
+      `;
+---
+
+{
+  import.meta.env.DEV && (
+    <>
+      <button
+        type="button"
+        id="dev-brain-switch"
+        data-styles={BRAIN_STYLES.join(' ')}
+        aria-label="Cycle the brain style (temporary, dev only)"
+      >
+        brain style: <span>{BRAIN_STYLES[0]}</span>
+      </button>
+      <style is:inline set:html={css} />
+      <script is:inline set:html={js} />
+    </>
+  )
+}
