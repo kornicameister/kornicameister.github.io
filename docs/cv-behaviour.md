@@ -19,7 +19,7 @@ Two switches in `site.config.mjs` (defaults differ from the earlier site, owner 
 
 Other differences, not switchable:
 
-- The navigation is the site map: the Map button and the chips (below 64 rem) or the docked overlay (64 rem and up) come before the content in the DOM, so they are first in the Tab order (the earlier site had the rail last). The skip link and shared header come first. Chips and nodes are at least 44 px; labels are always text (no dots without a name).
+- The navigation is the site map: the Map button and the chips (below 80 rem) or the map in the left lane (80 rem and up) come before the content in the DOM, so they are first in the Tab order (the earlier site had the rail last). The skip link and shared header come first. Chips and nodes are at least 44 px; labels are always text (no dots without a name).
 - A section chosen in the map scrolls to it (smoothly, instantly under reduced motion) and moves focus to its heading.
 - Links get `aria-current="location"`. The job list is native `<details name="jobs">` with the company, role and dates in a `<summary>` heading: the browser keeps one job open, the first is open by default, and no script is involved. The earlier site's custom accordion is not reproduced: opening a job does not scroll it to the top and the open and close animation is gone.
 - Reduced motion is honoured (instant scroll, no smooth behaviour); all transitions are 150 ms.

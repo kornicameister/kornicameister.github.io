@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { isMapKey, nodeAfterKey } from './map.ts';
 
 // Rows: [key, current index, count, expected index]. There is no wrap-around, like the journey.
@@ -34,4 +35,17 @@ test('only arrows, Home and End move between nodes; Escape and Tab do not', () =
     assert.ok(isMapKey(key), key);
   for (const key of ['Escape', 'Tab', 'Enter', ' ', 'a'])
     assert.ok(!isMapKey(key), key);
+});
+
+test('the script and the stylesheet switch between chips and dock at the same width', () => {
+  const css = readFileSync(new URL('../styles/map.css', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('./map-init.ts', import.meta.url), 'utf8');
+  const dockFrom = [...css.matchAll(/min-width: (\d+(?:\.\d+)?)rem\) \{\n  \.map--dock \{/g)].map((m) => m[1]);
+  assert.deepEqual(dockFrom, ['80'], 'one dock breakpoint in map.css');
+  assert.match(script, /max-width: 79\.99rem/);
+  assert.equal(
+    [...css.matchAll(/max-width: (\d+\.\d+)rem/g)].every((m) => m[1] === '79.99'),
+    true,
+    'every narrow rule in map.css ends at 79.99rem',
+  );
 });

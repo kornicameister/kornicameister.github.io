@@ -16,13 +16,6 @@
   }
 }
 
-/* The dot rail and no strip from 641 px: a scrolled-to section only has to clear the header. */
-@media (min-width: 40.0625rem) {
-  .page--wide {
-    --anchor-offset: calc(var(--header-stick) + var(--space-6));
-  }
-}
-
 /* ---------- Hero ---------- */
 
 .hero--full {

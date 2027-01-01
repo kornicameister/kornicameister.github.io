@@ -3,6 +3,8 @@ import { isMapKey, nodeAfterKey } from './map';
 import { decodeHash, initScrollSpy } from './scroll-spy';
 
 const CLOSE_DELAY_MS = 350;
+/** A click this soon after the map opened was aimed at the closed drawing, not at a node that slid under the pointer. */
+const SETTLE_MS = 250;
 
 /**
  * Behaviour of the site map (src/components/SiteMap.astro). Without this script the map is plain links and CSS:
@@ -21,6 +23,7 @@ export function initMap(root: HTMLElement): void {
   const toggle = root.querySelector<HTMLButtonElement>('.map-toggle');
   const behaviour = root.dataset.behaviour;
   let closeTimer = 0;
+  let openedAt = 0;
 
   if (behaviour === 'cv') initCvNav(root);
   else if (behaviour === 'spy') initScrollSpy(root);
@@ -45,13 +48,33 @@ export function initMap(root: HTMLElement): void {
     list[index].focus();
   });
 
+  // The caption under the closed drawing (from 80 rem): the page, then the section in view.
+  const caption = root.querySelector<HTMLElement>('.map-caption-section');
+  if (caption) {
+    const writeCaption = (): void => {
+      const current = nav.querySelector<HTMLAnchorElement>(
+        '.map-sections a[aria-current="location"]',
+      );
+      const label = current?.textContent?.trim() ?? '';
+      caption.textContent = label ? ` \u203A ${label}` : '';
+    };
+    new MutationObserver(writeCaption).observe(nav, {
+      attributes: true,
+      attributeFilter: ['aria-current'],
+      subtree: true,
+    });
+    writeCaption();
+  }
+
   if (hub || !toggle) return;
 
   const setOpen = (open: boolean): void => {
     window.clearTimeout(closeTimer);
     if (open === (root.dataset.open !== undefined)) return;
-    if (open) root.dataset.open = '';
-    else delete root.dataset.open;
+    if (open) {
+      openedAt = performance.now();
+      root.dataset.open = '';
+    } else delete root.dataset.open;
     toggle.setAttribute('aria-expanded', String(open));
   };
   const cancelClose = (): void => window.clearTimeout(closeTimer);
@@ -66,7 +89,7 @@ export function initMap(root: HTMLElement): void {
   toggle.hidden = false;
   // Below the dock width the section nodes are marks only (the chips are the links), so the list is not read out.
   const sections = nav.querySelector<HTMLElement>('.map-sections');
-  const narrow = window.matchMedia('(max-width: 63.99rem)');
+  const narrow = window.matchMedia('(max-width: 79.99rem)');
   const markSections = (): void => {
     if (narrow.matches) sections?.setAttribute('aria-hidden', 'true');
     else sections?.removeAttribute('aria-hidden');
@@ -85,8 +108,14 @@ export function initMap(root: HTMLElement): void {
       return;
     }
     const link = (event.target as Element).closest<HTMLAnchorElement>('a');
+    if (!link) return;
+    if (performance.now() - openedAt < SETTLE_MS) {
+      event.preventDefault();
+      event.stopPropagation(); // the CV navigation listens higher up and would scroll
+      return;
+    }
     // A choice: the overlay gets out of the way of the reading.
-    if (link) setOpen(false);
+    setOpen(false);
   });
   nav.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'mouse') setOpen(true);

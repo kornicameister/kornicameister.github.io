@@ -5,19 +5,18 @@
 
    Layouts:
    - Hub (Home): large, centred, in the flow. Labels always visible.
-   - Dock (/me, /cv), 64 rem and wider: an overlay fixed at the left. Closed it is a small drawing (transform: scale
-     only); it opens on hover, focus and tap to full size. Labels show when open.
-   - Below 64 rem: a sticky strip with a Map button and text chips (real links, 44 px) for the sections. The button
+   - Dock (/me, /cv), 80 rem and wider: the closed map is a drawing in the middle of the left lane (between the page
+     edge and the text column), with no box (transform: scale only). It opens on hover, focus and tap to a panel of full
+     size. Labels show when open; a small caption under the closed drawing names the page and the section.
+   - Below 80 rem: a sticky strip with a Map button and text chips (real links, 44 px) for the sections. The button
      opens the same map as a panel under the strip, with the page nodes as links; section nodes are decoration there
      because 20 px targets are too small to touch, the chips do that job.
-   Without JavaScript the dock opens with :hover and :focus-within, and below 64 rem the chips and the header links
+   Without JavaScript the dock opens with :hover and :focus-within, and below 80 rem the chips and the header links
    are the navigation. All transitions are opacity and transform, and none under prefers-reduced-motion. */
 
 .map {
   display: contents;
   --map-width: 23rem;
-  /* Size of the closed dock: 0.4 of the open one. */
-  --map-scale: 0.4;
 }
 
 .map-canvas {
@@ -239,7 +238,7 @@
   }
 }
 
-/* ---------- Strip with the Map button and the chips (below 64 rem) ---------- */
+/* ---------- Strip with the Map button and the chips (below 80 rem) ---------- */
 
 .map-bar {
   position: sticky;
@@ -319,6 +318,17 @@
   box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
+/* Only shown from 80 rem (below, the chips show the section in view). */
+.map-caption {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .map-caption {
+    display: block;
+  }
+}
+
 /* ---------- Panel and dock: the map as an overlay on a content page ---------- */
 
 .map--dock .map-nav {
@@ -326,6 +336,15 @@
   z-index: 24;
   box-sizing: content-box;
   padding: 0.75rem;
+  isolation: isolate;
+}
+
+/* The panel behind the drawing. It is a layer of its own so that it can be hidden (opacity) while the map is closed. */
+.map--dock .map-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--color-background);
   border-radius: var(--radius);
   box-shadow: 0 0.5rem 2rem color-mix(in srgb, #000 22%, transparent);
@@ -335,7 +354,14 @@
   width: var(--map-width);
 }
 
-@media (max-width: 63.99rem) {
+@media (max-width: 79.99rem) {
+  /* A scrolled-to section clears the header and the strip. */
+  .has-map {
+    --anchor-offset: calc(
+      var(--header-stick) + var(--strip-h) + var(--space-4)
+    );
+  }
+
   /* A panel under the strip. Closed: out of sight and out of the tab order (visibility), no JavaScript: not at all. */
   .map--dock .map-nav {
     top: calc(var(--header-stick) + var(--strip-h) + var(--space-2));
@@ -379,7 +405,7 @@
   }
 }
 
-@media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 79.99rem) and (prefers-reduced-motion: no-preference) {
   .map--dock .map-nav {
     transition:
       opacity var(--motion-duration) var(--motion-easing),
@@ -392,7 +418,45 @@
   }
 }
 
-@media (min-width: 64rem) {
+/* 80 rem and up: the closed map is a drawing in the middle of the left lane (the empty band between the edge of the
+   page and the text column), centred across the lane and down the viewport, with no box and no background. Its size
+   follows the lane width between two tokens. A hover, focus or tap opens a panel of full size, shifted right only as
+   far as needed to stay on screen, so it may cover the edge of the text. Below 80 rem the lane of /cv (a 64 rem
+   column) is narrower than the smallest drawing, so the Map button and chips are used instead.
+   Everything moves with transform and opacity only: the box is always full size and is scaled and moved. */
+@media (min-width: 80rem) {
+  .map--dock {
+    /* Tokens: the column the lane is measured from (64 rem on /cv, the width of its column in cv.css), and the smallest and largest closed drawing. */
+    --map-column: var(--content-max);
+    --map-min: 7rem;
+    --map-max: 20rem;
+    --map-lane: calc((100vw - var(--map-column)) / 2);
+    --map-full-w: calc(var(--map-width) + 1.5rem);
+    --map-box-h: calc(var(--map-width) * 0.75 + 1.5rem);
+    --map-closed-w: clamp(
+      var(--map-min),
+      calc(var(--map-lane) - 2rem),
+      var(--map-max)
+    );
+    /* A length over a length as a number: tan(atan2(a, b)) is a / b. Browsers without it keep a fixed scale. */
+    --map-scale: 0.4;
+    --map-cx: calc(var(--map-lane) / 2);
+    --map-top: max(50dvh, calc(var(--header-stick) + 10.5rem));
+    --map-shift: max(0px, calc(var(--map-full-w) / 2 + 1rem - var(--map-cx)));
+    --map-at-rest: translate(-50%, -50%) scale(var(--map-scale));
+    --map-at-open: translate(calc(-50% + var(--map-shift)), -50%) scale(1);
+  }
+
+  .map--wide {
+    --map-column: 64rem;
+  }
+
+  @supports (width: calc(tan(atan2(2px, 1px)) * 1px)) {
+    .map--dock {
+      --map-scale: tan(atan2(var(--map-closed-w), var(--map-full-w)));
+    }
+  }
+
   .map-bar {
     display: contents;
   }
@@ -402,10 +466,14 @@
   }
 
   .map--dock .map-nav {
-    top: calc(var(--header-stick) + var(--space-4));
-    left: 1rem;
-    transform-origin: 0 0;
-    transform: scale(var(--map-scale));
+    z-index: 24;
+    top: var(--map-top);
+    left: var(--map-cx);
+    transform: var(--map-at-rest);
+  }
+
+  .map--dock .map-nav::before {
+    opacity: 0;
   }
 
   /* Closed, the drawing is only a picture: a tap or a hover anywhere on it opens the map, its links wait. */
@@ -415,15 +483,17 @@
 
   .map--dock .text {
     opacity: 0;
-  }
-
-  .map--dock .text {
     transition: opacity var(--motion-duration) var(--motion-easing);
   }
 
   .map--dock:is([data-open], :not([data-enhanced]):is(:hover, :focus-within))
     .map-nav {
-    transform: none;
+    transform: var(--map-at-open);
+  }
+
+  .map--dock:is([data-open], :not([data-enhanced]):is(:hover, :focus-within))
+    .map-nav::before {
+    opacity: 1;
   }
 
   .map--dock:is([data-open], :not([data-enhanced]):is(:hover, :focus-within))
@@ -432,39 +502,77 @@
     opacity: 1;
   }
 
-  /* The keyboard path to the closed dock: a button over the drawing, invisible, with a focus ring. */
+  /* Small text under the closed drawing: the page and the section in view. Decoration only (the nodes carry
+     aria-current), hidden while the map is open. */
+  .map-caption {
+    position: fixed;
+    z-index: 23;
+    top: calc(
+      var(--map-top) + var(--map-box-h) * var(--map-scale) / 2 + 0.25rem
+    );
+    left: var(--map-cx);
+    width: calc(var(--map-lane) - 1rem);
+    transform: translateX(-50%);
+    margin: 0;
+    color: var(--color-muted);
+    font-family: var(--font-code);
+    font-size: var(--text-label);
+    letter-spacing: var(--label-tracking);
+    text-align: center;
+    text-transform: lowercase;
+    pointer-events: none;
+  }
+
+  .map-caption-page {
+    color: var(--color-text);
+  }
+
+  .map--dock:is([data-open], :not([data-enhanced]):is(:hover, :focus-within))
+    .map-caption {
+    opacity: 0;
+  }
+
+  /* The keyboard path to the closed map: a button over the drawing, invisible, with a focus ring. */
   .map--dock .map-toggle {
     position: fixed;
     z-index: 25;
-    top: calc(var(--header-stick) + var(--space-4));
-    left: 1rem;
-    width: calc(
-      var(--map-width) * var(--map-scale) + 1.5rem * var(--map-scale)
-    );
-    height: calc(
-      var(--map-width) * 0.75 * var(--map-scale) + 1.5rem * var(--map-scale)
-    );
+    top: var(--map-top);
+    left: var(--map-cx);
+    width: var(--map-full-w);
+    height: var(--map-box-h);
+    transform: var(--map-at-rest);
     padding: 0;
     border: 0;
+    background: none;
     color: transparent;
     box-shadow: none;
     pointer-events: none;
   }
 
   .map--dock .map-toggle:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: calc(2px / var(--map-scale)) solid var(--color-accent);
+    outline-offset: calc(2px / var(--map-scale));
   }
 
   .map--dock[data-open] .map-toggle {
-    width: calc(var(--map-width) + 1.5rem);
-    height: calc(var(--map-width) * 0.75 + 1.5rem);
+    transform: var(--map-at-open);
+  }
+
+  /* From 80 rem the section a link leads to only has to clear the header (there is no strip). */
+  .has-map {
+    --anchor-offset: calc(var(--header-stick) + var(--space-6));
   }
 }
 
-@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-  .map--dock .map-nav {
+@media (min-width: 80rem) and (prefers-reduced-motion: no-preference) {
+  .map--dock .map-nav,
+  .map--dock .map-toggle {
     transition: transform var(--motion-duration) var(--motion-easing);
+  }
+
+  .map--dock .map-nav::before,
+  .map-caption {
+    transition: opacity var(--motion-duration) var(--motion-easing);
   }
 }
 

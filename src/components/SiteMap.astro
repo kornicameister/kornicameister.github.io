@@ -14,9 +14,12 @@ interface Props {
   fx?: BrainFx;
   /** How the section in view is found: the journey or the scroll spy on /me ('spy'), the CV navigation on /cv ('cv'). */
   behaviour?: 'spy' | 'cv';
+  /** The page has the wide column (/cv): the lane left of it is narrower. */
+  wide?: boolean;
 }
 
-const { model, brain, fx = 'off', behaviour } = Astro.props;
+const { model, brain, fx = 'off', behaviour, wide = false } = Astro.props;
+const pageLabel = model.pages.find((p) => p.current)?.label ?? '';
 const page = model.current;
 const plan = fx === 'full' ? planFiring(brain) : undefined;
 const hub = page === 'home';
@@ -28,7 +31,10 @@ const nodeStyle = (id: string): string => {
 ---
 
 <div
-  class:list={['map', { 'map--hub': hub, 'map--dock': !hub }]}
+  class:list={[
+    'map',
+    { 'map--hub': hub, 'map--dock': !hub, 'map--wide': wide },
+  ]}
   data-map
   data-hub={hub ? '' : undefined}
   data-page={page}
@@ -61,6 +67,14 @@ const nodeStyle = (id: string): string => {
           </ol>
         </nav>
       </div>
+    )
+  }
+  {
+    !hub && (
+      <p class="map-caption" aria-hidden="true">
+        <span class="map-caption-page">{pageLabel}</span>
+        <span class="map-caption-section" />
+      </p>
     )
   }
   <nav class="map-nav" id="site-map" aria-label="Site map">
