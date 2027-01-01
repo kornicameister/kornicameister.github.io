@@ -12,7 +12,8 @@ const section = (id: string, label: string): NavItem => ({
 const items: NavItem[] = [
   section('human', 'Human'),
   section('code', 'Code'),
-  section('work', 'Work'),
+  section('proud', 'Proud'),
+  section('focus', 'Focus'),
   ...(SHOW_CONSULTING ? [section('consulting', 'Consulting')] : []),
   section('blog', 'Blog'),
   section('contact', 'Contact'),
@@ -40,6 +41,12 @@ const items: NavItem[] = [
       until they work properly. I am lucky to spend my days on work I would
       choose anyway.
     </p>
+    <p>
+      I like disaster films, alien films and documentaries, and I am a
+      metalhead. I like tanks: tons of steel made by people. I am no expert; the
+      game is a break and nothing more. I would like you to see me as a person,
+      a buddy and a coder.
+    </p>
   </section>
 
   <section class="section" id="code" aria-labelledby="code-title">
@@ -50,19 +57,35 @@ const items: NavItem[] = [
       does not surprise you. AI is a capable assistant here. The taste still has
       to come from a person.
     </p>
+    <p>
+      Code was never the goal, only the way to get there. AI makes the typing
+      faster; the concept and the architecture are still mine to design and to
+      guard, and the AI writes the code by my rules. I keep balancing fast
+      delivery against ideal code, and the answer changes with the project.
+    </p>
   </section>
 
-  <section class="section" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Work</h2>
+  <section class="section" id="proud" aria-labelledby="proud-title">
+    <h2 id="proud-title">The thing I am most proud of</h2>
     <p>
-      At a previous company I architected the deployment model for a set of
-      microservices on AWS. It consisted of reusable infrastructure constructs
-      published as libraries, and the pipelines around them, so that every
-      developer on the team could deploy independently.
+      I once built something from A to Z: from the business need, across the
+      drawing board (domain-driven design, event storming) and the code, all the
+      way to a real deployment. I keep that whole road in my head whenever I
+      design anything new.
+    </p>
+  </section>
+
+  <section class="section" id="focus" aria-labelledby="focus-title">
+    <h2 id="focus-title">Current focus</h2>
+    <p>
+      Personally, I am building a larger project of my own with an agentic AI
+      setup, and I keep my tools tuned so the same working style follows me from
+      one computer to another. Professionally, I am aiming at the AWS Certified
+      Solutions Architect - Professional certification in 2027.
     </p>
     <p>
-      Lately I have been exploring how far AI-assisted development can go on a
-      larger project of my own.
+      Who inherited the keys, and did anyone check? That question follows me
+      from work into everything I write.
     </p>
   </section>
 

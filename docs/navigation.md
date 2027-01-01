@@ -20,7 +20,7 @@ Every page has a brain built from one typed config (`src/lib/brain.ts`); each pa
 | Page      | Nodes                                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------ |
 | `/`       | Landing: the quote as headline, a large brain, Home (current, `aria-current="page"`), Me, CV, Blog.          |
-| `/me`     | Home, then the sections: Human, Code, Work, (Consulting), Blog, Contact.                                     |
+| `/me`     | Home, then the sections: Human, Code, Proud, Focus, (Consulting), Blog, Contact.                             |
 | `/cv`     | Home, then Experience, Certifications, Skills, Education.                                                    |
 | `/blog`   | Home, then the newest posts (at most 7) from the blog collection. Empty blog: Home only, plus the page text. |
 | Post page | Home, Blog, then the `h2` headings of the post (at most 7 nodes in all).                                     |
