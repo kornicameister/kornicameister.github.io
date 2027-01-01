@@ -74,7 +74,7 @@ We will build one Astro static site in this repository with three routes.
 4. `korni` is retired without redirects.
 5. Design: direction A, tokens, `frontend-design` skill; taste delegated to the skills.
 6. `/blog` starts empty (neutral empty state, RSS ready). Later: many articles, a publication schedule and LinkedIn teasers.
-7. Skills are not vendored: they are installed with the pinned `skills` CLI from exact commits and recorded in a committed `skills-lock.json` (restore with `npm run skills:restore`, see [skills](../skills.md)). Updates are a pinned CLI bump or `skills update`, then a reviewed lockfile diff.
+7. Skills are not vendored: they are installed with the pinned `skills` CLI from exact commits and recorded in a committed `skills-lock.json` (restore with `pnpm run skills:restore`, see [skills](../skills.md)). Updates are a pinned CLI bump or `skills update`, then a reviewed lockfile diff.
 8. Custom domain later (single `CNAME`); no costs now.
 
 ## Open questions

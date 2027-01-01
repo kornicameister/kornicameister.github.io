@@ -23,7 +23,7 @@ dist/
 !CLAUDE.md
 !/.mcp.json
 
-# Installed agent skills: restored from skills-lock.json (npm run skills:restore)
+# Installed agent skills: restored from skills-lock.json (pnpm run skills:restore)
 /.claude/skills/
 /.agents/skills/
 

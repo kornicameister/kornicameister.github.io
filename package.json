@@ -2,6 +2,7 @@
   "name": "kornicameister.github.io",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -11,9 +12,10 @@
     "preview": "astro preview",
     "format": "prettier --write \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
-    "skills:restore": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 install --frozen-lockfile -a claude-code --copy",
-    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 npx --yes skills@1.13.1 list",
-    "validate:html": "html-validate \"dist/**/*.html\""
+    "skills:restore": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 pnpm dlx skills@1.13.1 install --frozen-lockfile -a claude-code --copy",
+    "skills:check": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 pnpm dlx skills@1.13.1 list",
+    "validate:html": "html-validate \"dist/**/*.html\"",
+    "bootstrap": "pnpm install --frozen-lockfile && pnpm run skills:restore"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",

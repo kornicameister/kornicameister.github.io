@@ -58,7 +58,7 @@ Looked at in a browser on 2026-12-31. Nothing was copied: no code, assets or tex
 
 ## Baselines (apply to every direction)
 
-Targets are proposals; thresholds can be tuned by the owner. Measure with Lighthouse (Chrome DevTools or `npx lighthouse`) on a built preview of each route, mobile profile.
+Targets are proposals; thresholds can be tuned by the owner. Measure with Lighthouse (Chrome DevTools or `pnpm dlx lighthouse`) on a built preview of each route, mobile profile.
 
 | Area                                                                       | Baseline                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
