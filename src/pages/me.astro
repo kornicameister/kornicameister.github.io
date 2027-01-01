@@ -1,7 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { SHOW_CONSULTING } from '../../site.config.mjs';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import { loadProfile } from '../lib/profile';
 import type { NavItem } from '../lib/brain';
+
+const profile = loadProfile();
 
 const section = (id: string, label: string): NavItem => ({
   id,
@@ -137,5 +141,6 @@ const items: NavItem[] = [
         rel="me noopener">LinkedIn</a
       >. Say hello; I promise to answer like a human.
     </p>
+    <ProfileLinks links={profile.links} variant="inline" />
   </section>
 </Layout>
