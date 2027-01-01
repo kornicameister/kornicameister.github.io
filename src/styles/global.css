@@ -114,7 +114,8 @@ a:hover {
   min-height: 2.75rem;
   justify-self: start;
   color: var(--color-text);
-  font-size: 1.05rem;
+  /* 1.05 rem from 391 px; a little smaller on the narrowest phones so that the name stays on one line. */
+  font-size: clamp(0.95rem, 0.5rem + 2.25vw, 1.05rem);
   font-weight: var(--weight-strong);
   line-height: var(--leading-heading);
   text-decoration: none;
@@ -259,15 +260,29 @@ a:hover {
     height: var(--header-quote);
   }
 
+  /* Two lines fit in the row, so the whole quote is readable. */
   .quote {
     flex: 1;
+    max-height: 2.6em;
+    line-height: 1.3;
+    text-wrap: balance;
+    white-space: normal;
   }
 
+  /* The auto margin keeps the icons under the navigation on the landing page, which has no quote here. */
   .profile-links {
     flex: none;
+    margin-left: auto;
     margin-right: calc(-1 * var(--space-3));
     padding-left: 0;
     border-left: 0;
+  }
+}
+
+/* Landing: the quote is the page headline, so below the brain layout the header drops its empty second row. */
+@media (min-width: 40.0625rem) and (max-width: 75.99rem) {
+  .site-header--no-quote {
+    grid-template-rows: var(--header-row);
   }
 }
 
@@ -1024,72 +1039,11 @@ samp {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Drawing layers. */
   .spy--brain .edges path {
     fill: none;
     stroke-dasharray: var(--brain-edge-dash);
     stroke-linecap: var(--brain-edge-cap);
     stroke-linejoin: miter;
-  }
-
-  .spy--brain .ticks path {
-    stroke: var(--brain-line);
-    stroke-width: 5;
-    stroke-dasharray: 0.6 6.4;
-    opacity: var(--brain-tick-opacity);
-    fill: none;
-  }
-
-  .spy--brain .ticks .long {
-    stroke-width: 9;
-    stroke-dasharray: 0.6 34.4;
-  }
-
-  /* Offset contours with tapered ends, rougher and fainter with depth, one of them broken. */
-  .spy--brain .layers path {
-    fill: none;
-    stroke: var(--brain-line);
-    stroke-width: 1;
-    stroke-linecap: butt;
-  }
-
-  .spy--brain .layers .layer-1 {
-    transform: translate(0, 5px);
-    opacity: 0.6;
-    stroke-dasharray: 100 3 60 5 1 2;
-  }
-
-  .spy--brain .layers .layer-2 {
-    transform: translate(0, 10px);
-    opacity: 0.4;
-    stroke-dasharray: 30 2 1 2 20 2 1 4 40 6 10 3;
-  }
-
-  .spy--brain .layers .layer-3 {
-    transform: translate(0, 15px);
-    opacity: 0.25;
-    stroke-dasharray: 1 2 1 2 6 2 1 5 1 2 1 2 12 2;
-  }
-
-  .spy--brain .ruling {
-    opacity: var(--brain-ruling-opacity);
-  }
-
-  #brain-ruling path {
-    stroke: var(--brain-line);
-    stroke-width: 0.5;
-  }
-
-  .spy--brain .depth {
-    color: #060607;
-    opacity: var(--brain-depth-opacity);
-  }
-
-  .spy--brain .lost {
-    fill: none;
-    stroke: var(--brain-ash, var(--color-muted));
-    stroke-width: 0.75;
-    opacity: 0.6;
   }
 
   .spy--brain .edges .e-ash {
@@ -1109,7 +1063,69 @@ samp {
   }
 }
 
-/* Below 76 rem the landing outline is the only part of the brain that shows. */
+/* Drawing layers, at every width: the landing page draws the brain on phones too, and an SVG shape without a rule here
+   would fall back to its own opaque fill. */
+.spy--brain .ticks path {
+  stroke: var(--brain-line);
+  stroke-width: 5;
+  stroke-dasharray: 0.6 6.4;
+  opacity: var(--brain-tick-opacity);
+  fill: none;
+}
+
+.spy--brain .ticks .long {
+  stroke-width: 9;
+  stroke-dasharray: 0.6 34.4;
+}
+
+/* Offset contours with tapered ends, rougher and fainter with depth, one of them broken. */
+.spy--brain .layers path {
+  fill: none;
+  stroke: var(--brain-line);
+  stroke-width: 1;
+  stroke-linecap: butt;
+}
+
+.spy--brain .layers .layer-1 {
+  transform: translate(0, 5px);
+  opacity: 0.6;
+  stroke-dasharray: 100 3 60 5 1 2;
+}
+
+.spy--brain .layers .layer-2 {
+  transform: translate(0, 10px);
+  opacity: 0.4;
+  stroke-dasharray: 30 2 1 2 20 2 1 4 40 6 10 3;
+}
+
+.spy--brain .layers .layer-3 {
+  transform: translate(0, 15px);
+  opacity: 0.25;
+  stroke-dasharray: 1 2 1 2 6 2 1 5 1 2 1 2 12 2;
+}
+
+.spy--brain .ruling {
+  opacity: var(--brain-ruling-opacity);
+}
+
+#brain-ruling path {
+  stroke: var(--brain-line);
+  stroke-width: 0.5;
+}
+
+.spy--brain .depth {
+  color: #060607;
+  opacity: var(--brain-depth-opacity);
+}
+
+.spy--brain .lost {
+  fill: none;
+  stroke: var(--brain-ash, var(--color-muted));
+  stroke-width: 0.75;
+  opacity: 0.6;
+}
+
+/* Below 76 rem the landing drawing (outline, folds and layers, no edges) is the only part of the brain that shows. */
 .spy--brain .firing,
 .spy--brain .outline-glow {
   display: none;
@@ -1232,7 +1248,7 @@ samp {
   text-wrap: balance;
 }
 
-/* Below 1100 px the landing is the quote, a faint brain outline and a plain list of three large links. */
+/* Below 76 rem the landing is the quote, a faint brain drawing and a plain list of three large links. */
 .spy--landing {
   grid-column: auto;
   position: static;
@@ -1253,6 +1269,7 @@ samp {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible; /* the lowest contour ends a little below the box */
   fill: none;
   margin-bottom: var(--space-4);
 }
