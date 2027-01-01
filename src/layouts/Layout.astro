@@ -6,7 +6,13 @@ import '../styles/global.css';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
 import { loadProfile } from '../lib/profile';
-import type { SectionLink } from '../lib/sections';
+import {
+  HOME,
+  brainHoverCss,
+  layoutBrain,
+  type NavItem,
+  type PageKey,
+} from '../lib/brain';
 import { BACKGROUND, NAV_LAYOUT, SITE } from '../../site.config.mjs';
 
 interface Props {
@@ -15,14 +21,16 @@ interface Props {
   /** Path of the page, with leading and trailing slash, e.g. "/me/". */
   path: string;
   noindex?: boolean;
-  /** Sections for the scroll-spy navigation. Leave out for pages without one. */
-  sections?: SectionLink[];
+  /** Which brain this page draws (see src/lib/brain.ts). Leave out for pages without one. */
+  brain?: PageKey;
+  /** The links of the page navigation after the home neuron: sections of this page or other pages. */
+  items?: NavItem[];
   /** A wider body column, for pages with card grids. */
   wide?: boolean;
-  /** Show the node graph beside the section navigation. */
+  /** Show the node graph beside the section navigation (NAV_LAYOUT = 'rail'). */
   graph?: boolean;
-  /** Offer the brain-shaped navigation when NAV_LAYOUT asks for it. */
-  brain?: boolean;
+  /** The page has its own strip below 1100 px; show this navigation on wide screens only. */
+  wideOnly?: boolean;
 }
 
 const {
@@ -30,17 +38,22 @@ const {
   description,
   path,
   noindex = false,
-  sections = [],
+  brain: brainPage,
+  items = [],
   wide = false,
   graph = false,
-  brain = false,
+  wideOnly = false,
 } = Astro.props;
 const profile = loadProfile();
 // One h1 per page: on /me the header quote is the h1 (the page has no other title); elsewhere the page title is the h1.
 const quoteIsH1 = path === '/me/';
 const Quote = quoteIsH1 ? 'h1' : 'p';
-const hasRail = sections.length > 1;
-const useBrain = hasRail && brain && NAV_LAYOUT === 'brain-left';
+const landing = brainPage === 'landing';
+const navItems: NavItem[] = brainPage ? [HOME, ...items] : [];
+// The landing page draws its own large brain in the page; every other page gets the rail grid.
+const hasRail = brainPage !== undefined && !landing;
+const useBrain = brainPage !== undefined && NAV_LAYOUT === 'brain-left';
+const brain = useBrain ? layoutBrain(brainPage, navItems) : undefined;
 const canonical = new URL(path, SITE).href;
 const nav = [
   { href: '/me/', label: 'Me' },
@@ -75,6 +88,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316171b'/%3E%3Ctext x='16' y='23.5' font-family='serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23e2ddd4'%3ET%3C/text%3E%3C/svg%3E"
     />
+    {brain && <style set:html={brainHoverCss(brain)} />}
     <link
       rel="preload"
       href="/fonts/site-text-regular.woff2"
@@ -90,11 +104,14 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
       crossorigin
     />
   </head>
-  <body id="top" class:list={{ 'has-rail': hasRail, 'has-brain': useBrain }}>
+  <body
+    id="top"
+    class:list={{ 'has-rail': hasRail, 'has-brain': hasRail && useBrain }}
+  >
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="bar-main">
-        <a class="wordmark" href="/me/">Tomasz Trębski</a>
+        <a class="wordmark" href="/">Tomasz Trębski</a>
         <nav class="main-nav" aria-label="Main">
           <ul>
             {
@@ -116,7 +133,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
         </nav>
       </div>
       <div class="bar-sub">
-        <Quote class="quote">{profile.quote}</Quote>
+        {!landing && <Quote class="quote">{profile.quote}</Quote>}
         <ProfileLinks links={profile.links} />
       </div>
     </header>
@@ -125,13 +142,33 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
         <slot name="nav" />
         {
           hasRail && (
-            <ScrollSpyNav items={sections} graph={graph} brain={useBrain} />
+            <ScrollSpyNav
+              items={navItems}
+              graph={graph}
+              brain={brain}
+              wideOnly={wideOnly}
+              path={path}
+            />
           )
         }
         <slot name="hero" />
-        <div class="body">
-          <slot />
-        </div>
+        {
+          landing ? (
+            <div class="landing">
+              <h1 class="landing-quote">{profile.quote}</h1>
+              <ScrollSpyNav
+                items={navItems}
+                brain={brain}
+                landing
+                path={path}
+              />
+            </div>
+          ) : (
+            <div class="body">
+              <slot />
+            </div>
+          )
+        }
       </div>
     </main>
     <footer class="site-footer">

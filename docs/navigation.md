@@ -9,6 +9,25 @@ One component (`src/components/ScrollSpyNav.astro`) and one script (`src/lib/scr
 
 The section that was requested by a click or a fragment stays current at the very bottom of the page while it is on screen; otherwise the last section is current there. Above the first section nothing is current.
 
-Only `/me` offers `brain-left` for now. `/cv` has its own dot rail (see `docs/cv-behaviour.md`) and posts use the rail.
+With `NAV_LAYOUT = 'rail'` the brain is off everywhere and the pages use the rail. `/cv` keeps its own dot rail below 76 rem (see `docs/cv-behaviour.md`).
 
 To switch: change `NAV_LAYOUT` in `site.config.mjs` (`'rail'` or `'brain-left'`), then run `npm run build` and `npm run preview`.
+
+## Brain navigation on every page
+
+Every page has a brain built from one typed config (`src/lib/brain.ts`); each page renders its own node set as plain static HTML (no router, no single-page app). `NAV_LAYOUT = 'brain-left'` turns it on.
+
+| Page      | Nodes                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------ |
+| `/`       | Landing: the quote as headline, a large brain, Home (current, `aria-current="page"`), Me, CV, Blog.          |
+| `/me`     | Home, then the sections: Human, Code, Work, (Consulting), Blog, Contact.                                     |
+| `/cv`     | Home, then Experience, Certifications, Skills, Education.                                                    |
+| `/blog`   | Home, then the newest posts (at most 7) from the blog collection. Empty blog: Home only, plus the page text. |
+| Post page | Home, Blog, then the `h2` headings of the post (at most 7 nodes in all).                                     |
+
+- The home neuron is at the top of every brain and links to `/`. The shape tells the kinds apart, not only the colour: ring = section of this page, diamond = another page, ring with a centre = home.
+- Below 76 rem the same links are a plain list: the sticky strip on `/me`, posts, `/blog` and below the outline on `/`. On `/cv` the existing strip and dot rail stay below 76 rem and the brain replaces the dot rail at 76 rem and wider; the header wordmark links to `/` there. Links to other pages get an arrow in the strip.
+- Node positions: named spots for `/`, `/me`, `/cv`; numbered slots for `/blog` and posts. A missing spot fails the build.
+- Hover and focus highlight is generated from the page's edges as plain CSS (`brainHoverCss`). The only script is the existing scroll-spy.
+- Page change: `@view-transition { navigation: auto }` with `view-transition-name` on the header, the outline and the nodes. Browsers without support ignore it; it is off under `prefers-reduced-motion`.
+- Not done yet: tags or series as nodes on `/blog` (the content schema has tags, but no tag pages exist), and any animation beyond the cross-fade (issue 21).

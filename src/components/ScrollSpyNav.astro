@@ -1,28 +1,32 @@
 ---
-import type { SectionLink } from '../lib/sections';
-import { BRAIN_EDGES, BRAIN_NODES, canDrawBrain } from '../lib/brain';
+import type { Brain, NavItem } from '../lib/brain';
+import { neighbours } from '../lib/brain';
 
 interface Props {
-  /** Anchors of the sections on the page, in reading order. */
-  items: SectionLink[];
+  /** Every link of the page navigation, in reading order. The home neuron comes first. */
+  items: NavItem[];
   /** Draw a small node graph beside the links on wide screens; the active node follows the active link. */
   graph?: boolean;
   /** Draw the navigation as nodes inside a brain outline on wide screens. */
-  brain?: boolean;
+  brain?: Brain;
+  /** The landing page: a large brain in the page, not a floating one. */
+  landing?: boolean;
+  /** Show the navigation on wide screens only (the page has its own strip below). */
+  wideOnly?: boolean;
+  /** The path of the page, to mark a link to it with aria-current="page". */
+  path: string;
 }
 
-const { items, graph = false, brain = false } = Astro.props;
-const drawBrain = brain && canDrawBrain(items.map((item) => item.id));
-const indexOf = new Map(items.map((item, i) => [item.id, i]));
-const brainEdges = BRAIN_EDGES.flatMap(([a, b]) => {
-  const from = indexOf.get(a);
-  const to = indexOf.get(b);
-  return from === undefined || to === undefined ? [] : [{ from, to, a, b }];
-});
-const neighbours = (i: number): string =>
-  brainEdges
-    .flatMap((e) => (e.from === i ? [e.to] : e.to === i ? [e.from] : []))
-    .join(' ');
+const {
+  items,
+  graph = false,
+  brain,
+  landing = false,
+  wideOnly = false,
+  path,
+} = Astro.props;
+const drawBrain = brain !== undefined;
+const nodeIndex = new Map(brain?.nodes.map((node, i) => [node.id, i]));
 const PITCH = 44;
 const points = items.map((_, i): [number, number] => [
   i % 2 === 0 ? 7 : 17,
@@ -33,13 +37,21 @@ const points = items.map((_, i): [number, number] => [
 <nav
   class:list={[
     'spy',
-    { 'spy--graph': graph && !drawBrain, 'spy--brain': drawBrain },
+    {
+      'spy--graph': graph && !drawBrain,
+      'spy--brain': drawBrain,
+      'spy--landing': landing,
+      'spy--wide-only': wideOnly,
+      'spy--solo': items.length < 2,
+    },
   ]}
-  aria-label="On this page"
+  aria-label={landing ? 'Site map' : 'On this page'}
   data-spy
   style={`--graph-count: ${items.length}`}
 >
-  <p class="spy-title" aria-hidden="true">On this page</p>
+  <p class="spy-title" aria-hidden="true">
+    {landing ? 'Site map' : 'On this page'}
+  </p>
   <div class="spy-list">
     {
       graph && !drawBrain && (
@@ -84,14 +96,14 @@ const points = items.map((_, i): [number, number] => [
             <path d="M152 32C160 60 146 84 152 108M118 130C160 112 202 118 232 146M98 44C90 70 98 92 88 116M214 40C206 62 222 80 212 100" />
           </g>
           <g class="edges">
-            {brainEdges.map((e) => (
+            {brain.edges.map(([from, to]) => (
               <line
-                data-from={e.from}
-                data-to={e.to}
-                x1={BRAIN_NODES[e.a].x}
-                y1={BRAIN_NODES[e.a].y}
-                x2={BRAIN_NODES[e.b].x}
-                y2={BRAIN_NODES[e.b].y}
+                data-from={from}
+                data-to={to}
+                x1={brain.nodes[from].x}
+                y1={brain.nodes[from].y}
+                x2={brain.nodes[to].x}
+                y2={brain.nodes[to].y}
               />
             ))}
           </g>
@@ -100,11 +112,17 @@ const points = items.map((_, i): [number, number] => [
     }
     <ol>
       {
-        items.map((item, i) => {
-          const node = drawBrain ? BRAIN_NODES[item.id] : undefined;
+        items.map((item) => {
+          const i = nodeIndex.get(item.id);
+          const node = i === undefined ? undefined : brain?.nodes[i];
           return (
             <li
-              data-n={drawBrain ? neighbours(i) : undefined}
+              data-kind={item.kind}
+              data-n={
+                brain && i !== undefined
+                  ? neighbours(brain, i).join(' ')
+                  : undefined
+              }
               data-side={node?.side}
               style={
                 node
@@ -112,7 +130,11 @@ const points = items.map((_, i): [number, number] => [
                   : undefined
               }
             >
-              <a href={`#${item.id}`} data-i={i}>
+              <a
+                href={item.href}
+                data-i={i}
+                aria-current={item.href === path ? 'page' : undefined}
+              >
                 {drawBrain && <span class="dot" aria-hidden="true" />}
                 <span class="text">{item.label}</span>
               </a>

@@ -995,123 +995,212 @@ samp {
       opacity var(--motion-duration) var(--motion-easing);
   }
 
-  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
-    li[data-n~='0']
-    .dot::before {
+  /* Node shapes: a section of this page is a ring, another page is a diamond, the home neuron a ring with a
+     centre. The shape (not only the colour) tells them apart. */
+  .spy--brain li[data-kind='page'] .dot::before,
+  .spy--brain li[data-kind='post'] .dot::before {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 1px;
+    rotate: 45deg;
+  }
+
+  .spy--brain li[data-kind='home'] .dot::before {
+    width: 1rem;
+    height: 1rem;
+    background: radial-gradient(
+      circle,
+      var(--color-muted) 0 22%,
+      var(--color-background) 24%
+    );
+  }
+
+  .spy--brain a[aria-current='page'] .dot::before {
     border-color: var(--color-accent);
+    background: radial-gradient(
+      circle,
+      var(--color-accent) 0 22%,
+      var(--color-background) 24%
+    );
   }
 
-  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
-    a[data-i='0']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
+  /* A long post title shortens inside the brain; the full title is in the plain list below and in the page. */
+  .spy--brain .text {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Plain list below 1100 px: links to other pages are marked with an arrow, sections are not. */
+@media (max-width: 75.99rem) {
+  .spy li[data-kind='page'] .text::after,
+  .spy li[data-kind='post'] .text::after {
+    content: ' \2192';
+  }
+}
+
+.spy--solo,
+.spy--wide-only {
+  display: none;
+}
+
+@media (min-width: 76rem) {
+  .spy--solo,
+  .spy--wide-only {
+    display: block;
   }
 
-  .spy--brain:has(a[data-i='0']:is(:hover, :focus-visible))
-    :is(line[data-from='0'], line[data-to='0']) {
-    stroke: var(--color-accent);
-    opacity: 1;
+  /* /cv: the brain replaces the dot rail on wide screens; the strip and the rail stay below. */
+  .has-brain .cv-nav {
+    display: none;
+  }
+}
+
+/* ---------- Landing ---------- */
+
+.landing {
+  grid-column: full-start / full-end;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-12) var(--content-padding-inline) var(--space-8);
+}
+
+.landing-quote {
+  margin: 0;
+  max-width: 24ch;
+  text-align: center;
+  font-size: var(--text-h1);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Below 1100 px the landing is the quote, a faint brain outline and a plain list of three large links. */
+.spy--landing {
+  grid-column: auto;
+  position: static;
+  width: 100%;
+  max-width: 24rem;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.spy--landing .spy-title {
+  display: none;
+}
+
+.spy--landing .brain-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  margin-bottom: var(--space-4);
+}
+
+.spy--landing .outline path,
+.spy--landing .folds path {
+  stroke: var(--ornament);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.spy--landing .folds path {
+  opacity: 0.5;
+}
+
+.spy--landing .edges {
+  display: none;
+}
+
+.spy--landing ol {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  overflow: visible;
+}
+
+.spy--landing li[data-kind='home'] {
+  display: none;
+}
+
+.spy--landing a {
+  justify-content: center;
+  min-height: 3rem;
+  border: var(--border-width) solid var(--rule);
+  box-shadow: none;
+  color: var(--color-text);
+}
+
+.spy--landing a:hover,
+.spy--landing a:focus-visible {
+  border-color: var(--color-accent);
+}
+
+@media (min-width: 76rem) {
+  .spy--landing {
+    max-width: none;
+    width: min(
+      52rem,
+      92vw,
+      calc((100dvh - var(--header-stick) - 17rem) * 4 / 3)
+    );
+    margin-inline: auto;
   }
 
-  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
-    li[data-n~='1']
-    .dot::before {
-    border-color: var(--color-accent);
+  .spy--landing .brain-art {
+    position: absolute;
+    margin: 0;
   }
 
-  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
-    a[data-i='1']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
+  .spy--landing .edges {
+    display: block;
   }
 
-  .spy--brain:has(a[data-i='1']:is(:hover, :focus-visible))
-    :is(line[data-from='1'], line[data-to='1']) {
-    stroke: var(--color-accent);
-    opacity: 1;
+  .spy--landing li[data-kind='home'] {
+    display: block;
   }
 
-  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
-    li[data-n~='2']
-    .dot::before {
-    border-color: var(--color-accent);
+  .spy--landing .spy-list {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    min-height: 0;
   }
 
-  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
-    a[data-i='2']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
+  .spy--landing a {
+    border: 0;
+    font-size: 1.125rem;
   }
 
-  .spy--brain:has(a[data-i='2']:is(:hover, :focus-visible))
-    :is(line[data-from='2'], line[data-to='2']) {
-    stroke: var(--color-accent);
-    opacity: 1;
+  .spy--landing .text {
+    color: var(--color-text);
+  }
+}
+
+/* ---------- Page change: a soft cross-fade between pages (browsers without support ignore the rule) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 
-  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
-    li[data-n~='3']
-    .dot::before {
-    border-color: var(--color-accent);
+  .site-header {
+    view-transition-name: site-header;
   }
 
-  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
-    a[data-i='3']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
+  .spy--brain .brain-art {
+    view-transition-name: brain-outline;
   }
 
-  .spy--brain:has(a[data-i='3']:is(:hover, :focus-visible))
-    :is(line[data-from='3'], line[data-to='3']) {
-    stroke: var(--color-accent);
-    opacity: 1;
-  }
-
-  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
-    li[data-n~='4']
-    .dot::before {
-    border-color: var(--color-accent);
-  }
-
-  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
-    a[data-i='4']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
-  }
-
-  .spy--brain:has(a[data-i='4']:is(:hover, :focus-visible))
-    :is(line[data-from='4'], line[data-to='4']) {
-    stroke: var(--color-accent);
-    opacity: 1;
-  }
-
-  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
-    li[data-n~='5']
-    .dot::before {
-    border-color: var(--color-accent);
-  }
-
-  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
-    a[data-i='5']
-    .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    transform: scale(1.35);
-  }
-
-  .spy--brain:has(a[data-i='5']:is(:hover, :focus-visible))
-    :is(line[data-from='5'], line[data-to='5']) {
-    stroke: var(--color-accent);
-    opacity: 1;
+  .spy--brain ol {
+    view-transition-name: brain-nodes;
   }
 }

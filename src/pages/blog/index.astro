@@ -3,8 +3,16 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
 import { visiblePosts } from '../../lib/posts';
+import { MAX_DYNAMIC_NODES, type NavItem } from '../../lib/brain';
 
 const posts = visiblePosts(await getCollection('blog'));
+// The most recent posts are the nodes of the blog brain; the full list stays below.
+const items: NavItem[] = posts.slice(0, MAX_DYNAMIC_NODES).map((post) => ({
+  id: post.id,
+  label: post.data.title,
+  href: `/blog/${post.id}/`,
+  kind: 'post',
+}));
 const date = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long',
   timeZone: 'UTC',
@@ -15,6 +23,8 @@ const date = new Intl.DateTimeFormat('en-GB', {
   title="Blog, Tomasz Trębski"
   description="Articles by Tomasz Trębski."
   path="/blog/"
+  brain="blog"
+  items={items}
 >
   <Hero slot="hero">
     <p class="kicker">Tomasz Trębski</p>
