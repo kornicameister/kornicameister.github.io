@@ -4,7 +4,7 @@
 
 ## Data
 
-`src/lib/cv.ts` reads `src/data/cv.json`, committed as delivered by the CV repository and read at build time only (it is not served as a file). `src/data/cv.meta.json` records the CV commit SHA, the run id and the PDF name. Both are written by `scripts/fetch-cv.mjs` (see [cv-sync.md](cv-sync.md)). The build fails when `cv.json` is missing or has an unexpected shape (`src/lib/cv-shape.mjs`: required keys, array types, non-empty text). Only the fields the page renders are picked (name, position, summary, quote, experience, certifications, skills, education); contact and consent fields in the file are dropped and never reach a page. `quote` and `summary` are trimmed. Job dates arrive as YAML numbers (`10.2024`) and are printed with four decimals so that `10.2020` keeps its zero; quoted strings would be safer. A portrait is used only if a file with the name from `photoUrl` exists in `public/media/` (the image is never fetched from another site); otherwise a monogram is shown.
+`src/lib/cv.ts` reads `src/data/cv.json`, committed as delivered by the CV repository and read at build time only (it is not served as a file). `src/data/cv.meta.json` records the CV commit SHA, the run id and the PDF name. Both are written by `scripts/fetch-cv.mjs` (see [cv-sync.md](cv-sync.md)). The build fails when `cv.json` is missing or has an unexpected shape (`src/lib/cv-shape.mjs`: required keys, array types, non-empty text). Only the fields the page renders are picked (name, position, summary, quote, experience, certifications, skills, education); contact and consent fields in the file are dropped and never reach a page. `quote` and `summary` are trimmed. Job dates arrive as YAML numbers (`10.2024`) and are printed with four decimals so that `10.2020` keeps its zero; quoted strings would be safer. `photoUrl` is dropped: the site never uses it and never fetches an image from another site. The portrait comes from `src/assets` (see Portrait).
 
 The hero has a "Download PDF" button. It links to the content-hashed copy under `/cv/cv.<hash>.pdf` and uses the `download` attribute with a readable name. The PDF is the CV as built by the CV repository, including the owner's contact details (approved by the owner). `/cv` keeps `noindex` until the cut-over.
 
@@ -26,9 +26,15 @@ Other differences, not switchable:
 - Reduced motion is honoured (instant scroll, no smooth behaviour); all transitions are 150 ms.
 - Without JavaScript the job list still works (the earlier site showed only the first job).
 - Each section has a minimum height of 55% of the viewport, so the observer line at the viewport middle can always fall inside it. The earlier site could not select a short section such as a single certification.
-- No portrait hover alias swap, no Font Awesome icons (skills headings have no icons), no third-party requests. The portrait is a monogram circle until a photo file is placed in `public/media/`.
+- No Font Awesome icons (skills headings have no icons), no third-party requests.
 - Print: the rail is hidden and every job is shown (`::details-content`, verified in Chromium only; elsewhere only the open job prints). The PDF button is hidden.
 - The hero clears the current section: at the top of the page nothing is current and the fragment is removed. `#hero` scrolls to the top. A malformed fragment is ignored.
+
+## Portrait
+
+`src/assets/cv-profile.png` (210 x 210) and `src/assets/cv-avatar-dev.png` (400 x 400) are copies of `media/profile.png` and `media/avatar-dev.png` from the public CV repository (`kornicameister/CV`), fetched read-only on 2027-01-01 and stripped of metadata with `exiftool -all=` (the originals carried only edit dates and colour chunks; no GPS or camera data). The owner approved a portrait like the earlier site. Astro's `<Picture>` makes hashed AVIF and WebP files with a PNG fallback at 150 and 200 px (the avatar also 400 px). The first image has explicit `width` and `height` and `priority` (eager, sync decode, high fetch priority). Its alt text is the name plus "portrait".
+
+The second image (the avatar) shows on hover or keyboard focus only when the device has `(hover: hover) and (pointer: fine)` and no reduced-motion preference; otherwise it is `display: none`, so it is not even downloaded. Both images sit in one grid cell, so nothing moves. The wrapper is a focusable group (one extra Tab stop) so keyboard users can trigger the swap. If the asset files are missing the monogram is shown. The profile image is only 210 px wide, so it is soft on 2x screens.
 
 ## Checks
 

@@ -26,7 +26,6 @@ export interface CvData {
     firstName: string;
     lastName: string;
     position: string;
-    photoUrl?: string;
     summary?: string;
   };
   quote?: string;
@@ -61,7 +60,6 @@ function pick(raw: CvData): CvData {
       firstName: raw.basic.firstName,
       lastName: raw.basic.lastName,
       position: raw.basic.position,
-      photoUrl: raw.basic.photoUrl,
       summary: raw.basic.summary?.trim(),
     },
     quote: raw.quote?.trim(),
@@ -87,12 +85,6 @@ export function loadCvMeta(): CvMeta {
     throw new Error('cv.meta.json: unexpected sha or pdf name');
   }
   return meta;
-}
-
-/** File name of the portrait named by the data, or undefined. The page checks that the file exists under public/media. */
-export function portraitFile(photoUrl: string | undefined): string | undefined {
-  const name = photoUrl?.split('/').pop()?.trim();
-  return name && /^[\w.-]+$/.test(name) ? name : undefined;
 }
 
 export function dateRange(

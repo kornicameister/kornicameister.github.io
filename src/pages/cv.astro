@@ -1,18 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { Picture } from 'astro:assets';
 import '../styles/cv.css';
 import CvNav from '../components/CvNav.astro';
 import { CV_MOBILE_STRIP, NAV_LAYOUT } from '../../site.config.mjs';
-import {
-  categoryLabel,
-  dateRange,
-  loadCv,
-  loadCvMeta,
-  portraitFile,
-} from '../lib/cv';
+import { categoryLabel, dateRange, loadCv, loadCvMeta } from '../lib/cv';
 import type { NavItem } from '../lib/brain';
 import type { SectionLink } from '../lib/sections';
 
@@ -27,12 +20,15 @@ const downloadName = `${name}-CV.pdf`
   .replace(/[^\w.-]+/g, '-')
   .toLowerCase();
 const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
-// Never link to a third-party image. A portrait is used only if a file of that name is in public/media.
-const portrait = portraitFile(cv.basic.photoUrl);
-const portraitSrc =
-  portrait && existsSync(join(process.cwd(), 'public', 'media', portrait))
-    ? `/media/${portrait}`
-    : undefined;
+// The portraits live in src/assets and go through the Astro image pipeline (hashed names, AVIF/WebP with a PNG fallback).
+// They are optional: without the files the monogram stays. photoUrl from cv.json is never used.
+const portraits = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/cv-{profile,avatar-dev}.png',
+  { eager: true },
+);
+const portrait = portraits['../assets/cv-profile.png']?.default;
+const portraitAlt = portraits['../assets/cv-avatar-dev.png']?.default;
+const portraitSizes = '(min-width: 40.0625rem) 200px, 150px';
 
 const sections: SectionLink[] = [
   { id: 'experience', label: 'Experience' },
@@ -63,14 +59,42 @@ const items: NavItem[] = sections.map(({ id, label }) => ({
   <Hero slot="hero" id="hero" full>
     <div class="cv-hero">
       {
-        portraitSrc ? (
-          <img
-            class="portrait"
-            src={portraitSrc}
-            alt={`${name}, portrait`}
-            width="200"
-            height="200"
-          />
+        portrait ? (
+          <div
+            class="portrait-swap"
+            role="group"
+            aria-label="Portrait"
+            tabindex="0"
+          >
+            <Picture
+              class="portrait"
+              src={portrait}
+              alt={`${name}, portrait`}
+              widths={[150, 200]}
+              sizes={portraitSizes}
+              formats={['avif', 'webp']}
+              fallbackFormat="png"
+              width={200}
+              height={200}
+              priority
+            />
+            {portraitAlt && (
+              <Picture
+                class="portrait portrait--alt"
+                pictureAttributes={{ class: 'portrait-alt' }}
+                src={portraitAlt}
+                alt=""
+                widths={[150, 200, 400]}
+                sizes={portraitSizes}
+                formats={['avif', 'webp']}
+                fallbackFormat="png"
+                width={200}
+                height={200}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
         ) : (
           <span class="portrait portrait--empty" aria-hidden="true">
             {initials}
