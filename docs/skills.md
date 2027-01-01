@@ -1,8 +1,8 @@
 # Agent skills: research and vetting
 
-Checked 2026-12-31. Method: each repository was cloned with `git -c core.hooksPath=/dev/null clone --depth 1` into a fresh directory under `/tmp`, nothing from it was executed, and every file that was installed was read in full. Verify yourself: clone the same URL at the commit and compare with `diff -r` against `.agents/skills/<name>` after `npm run skills:restore`.
+Checked 2026-12-31. Method: each repository was cloned with `git -c core.hooksPath=/dev/null clone --depth 1` into a fresh directory under `/tmp`, nothing from it was executed, and every file that was installed was read in full. Verify yourself: clone the same URL at the commit and compare with `diff -r` against `.agents/skills/<name>` after `pnpm run skills:restore`.
 
-Owner decision (2026-12-31): skills are not vendored. They are installed by the `skills` CLI from the exact commits below and recorded in the committed `skills-lock.json` (version 2: source, commit, `skillPath`, `computedHash` per skill). The installed folders (`.agents/skills/` and `.claude/skills/`) are ignored by Git. After a clone run `npm run skills:restore`.
+Owner decision (2026-12-31): skills are not vendored. They are installed by the `skills` CLI from the exact commits below and recorded in the committed `skills-lock.json` (version 2: source, commit, `skillPath`, `computedHash` per skill). The installed folders (`.agents/skills/` and `.claude/skills/`) are ignored by Git. After a clone run `pnpm run skills:restore`.
 
 ## The installer
 
@@ -15,8 +15,8 @@ Owner decision (2026-12-31): skills are not vendored. They are installed by the 
 
 Commands (all through `package.json`, pinned CLI, telemetry off):
 
-- `npm run skills:restore`: `skills install --frozen-lockfile -a claude-code --copy`. Fetches the locked commits, writes `.agents/skills/` and `.claude/skills/`, fails instead of changing the lock when a hash differs.
-- `npm run skills:check`: `skills list`; each skill must be `tracked` (disk equals the locked hash).
+- `pnpm run skills:restore`: `skills install --frozen-lockfile -a claude-code --copy`. Fetches the locked commits, writes `.agents/skills/` and `.claude/skills/`, fails instead of changing the lock when a hash differs.
+- `pnpm run skills:check`: `skills list`; each skill must be `tracked` (disk equals the locked hash).
 
 Restore verified from a fresh clone in a new `/tmp` directory on 2026-12-31: both skills restored, `skills list --json` reported `tracked` for both, the lock file was unchanged, and `diff -r` showed the restored folders identical to the files vetted below.
 
@@ -40,4 +40,4 @@ Only the skill folders are installed. The `.zip` bundles and other skills in tho
 
 ## Update rule
 
-Updates are a pinned CLI bump (change the version in `package.json` after the `npm view` inspection above) or `npx skills@<pinned> update`, then a reviewed diff of `skills-lock.json` and of the upstream commit range (`skills check` prints a compare link). Read every changed file of a skill before accepting it, update the commit and date in this file, and commit the lock in a pull request. Never run an installer that is not pinned, and never use `--bypass-audit`.
+Updates are a pinned CLI bump (change the version in `package.json` after the `npm view` inspection above) or `pnpm dlx skills@<pinned> update`, then a reviewed diff of `skills-lock.json` and of the upstream commit range (`skills check` prints a compare link). Read every changed file of a skill before accepting it, update the commit and date in this file, and commit the lock in a pull request. Never run an installer that is not pinned, and never use `--bypass-audit`.

@@ -13,6 +13,6 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 
 ## Visual review
 
-Run `npm ci`, `npm run build` and `npm run preview` to serve the built site locally. Open the preview URL with the Playwright server from [`.mcp.json`](.mcp.json) in an MCP client that supports project configuration. The client launches the pinned server through `npx`.
+Run `pnpm run bootstrap` (installs the locked dependencies and restores the agent skills), then `pnpm run build` and `pnpm run preview` to serve the built site locally. Open the preview URL with the Playwright server from [`.mcp.json`](.mcp.json) in an MCP client that supports project configuration. The client launches the pinned server through `npx`.
 
 Licence: see [LICENSE](LICENSE).

@@ -11,7 +11,7 @@ The section that was requested by a click or a fragment stays current at the ver
 
 With `NAV_LAYOUT = 'rail'` the brain is off everywhere and the pages use the rail. `/cv` keeps its own dot rail below 76 rem (see `docs/cv-behaviour.md`).
 
-To switch: change `NAV_LAYOUT` in `site.config.mjs` (`'rail'` or `'brain-left'`), then run `npm run build` and `npm run preview`.
+To switch: change `NAV_LAYOUT` in `site.config.mjs` (`'rail'` or `'brain-left'`), then run `pnpm run build` and `pnpm run preview`.
 
 ## Brain navigation on every page
 

@@ -10,20 +10,20 @@ Five small increments in this repository, then later items. Each increment is on
 - `korni` is retired without redirects.
 - Design: direction A, tokens, `frontend-design` skill.
 - `/blog` starts empty; later many articles, a schedule and LinkedIn teasers.
-- After cloning, run `npm run skills:restore` to install the skills pinned in `skills-lock.json`.
+- After cloning, run `pnpm run skills:restore` to install the skills pinned in `skills-lock.json`.
 - Custom domain later (one `CNAME`); no costs now.
 
 ## Verified Pages facts
 
 One tree serves `/me`, `/blog`, `/cv`; a missing path is a plain `404`; directory names are case-sensitive (`/cv/`, `/Cv/`, `/CV/` are independent); after a repository rename the old project URL is `404` and the new one deploys in about 30 s; custom-domain inheritance is documented but untested. Details in the ADR.
 
-Gates for all increments: `npm run build` succeeds, Prettier check passes on changed files, the Lighthouse baselines of the [design brief](design-brief.md) are met on the built output of each new route (by hand).
+Gates for all increments: `pnpm run build` succeeds, Prettier check passes on changed files, the Lighthouse baselines of the [design brief](design-brief.md) are met on the built output of each new route (by hand).
 
 ## 1. Skeleton and `/me`
 
 - Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout with navigation across `/me`, `/cv`, `/blog`, design tokens in CSS (direction A), a 404 page, `/` (first a redirect to `/me`, later a landing page), `/me` from verified public facts, a `/cv` placeholder inside the layout, an empty `/blog` with an RSS feed, a build workflow (artifact only) and an inert deploy workflow.
 - Needs from the owner: review of the `/me` text (items marked `needs owner input`).
-- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (the landing page; it was a meta refresh to `/me/` before the brain navigation); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the two small scroll-spy scripts (the navigation works without them); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
+- Accepts when: `pnpm run build` produces `dist/me/index.html` and `dist/index.html` (the landing page; it was a meta refresh to `/me/` before the brain navigation); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the two small scroll-spy scripts (the navigation works without them); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
 
 ## 2. `/blog` empty, feed ready
 
@@ -34,7 +34,7 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 ## 3. `/cv` built at deploy
 
 - Change in the CV repository first (own pull request there): `base` read from an environment variable, default `/CV`. Then a script here that checks out the CV repository at a pinned ref into `.cv-source/`, builds its web version for `/cv`, and copies the output into `dist/cv`.
-- Accepts when: after `npm run build:all`, `dist/cv/index.html` exists and its assets resolve under `/cv/`; `astro preview` shows `/me`, `/blog` and `/cv` working; the CV repository's own `/CV/` build is unchanged by default; the pinned ref is one value in one file.
+- Accepts when: after `pnpm run build:all`, `dist/cv/index.html` exists and its assets resolve under `/cv/`; `astro preview` shows `/me`, `/blog` and `/cv` working; the CV repository's own `/CV/` build is unchanged by default; the pinned ref is one value in one file.
 - Risk: needs Docker for the CV JSON step. If it is missing locally, the script fails with a clear message.
 
 ## 4. Deploy workflow and preview

@@ -27,7 +27,7 @@ Astro static site, plain CSS, no UI framework until a page needs one. Routes: `/
 
 ## Skills
 
-Agent skills are not committed. After a clone run `npm run skills:restore`; it installs the skills pinned in `skills-lock.json` into `.agents/skills/` and `.claude/skills/` (both ignored by Git). Skills are third-party and were read in full before they were locked; see [docs/skills.md](docs/skills.md) for source, licence, risk and the update rule. Do not add a skill without reading every file in it, never run an installer that is not pinned, and do not run scripts from downloaded material.
+Agent skills are not committed. After a clone run `pnpm run skills:restore`; it installs the skills pinned in `skills-lock.json` into `.agents/skills/` and `.claude/skills/` (both ignored by Git). Skills are third-party and were read in full before they were locked; see [docs/skills.md](docs/skills.md) for source, licence, risk and the update rule. Do not add a skill without reading every file in it, never run an installer that is not pinned, and do not run scripts from downloaded material.
 
 - [frontend-design](.agents/skills/frontend-design/SKILL.md): design process and anti-default guidance. The design brief decides first; the skill never overrides an owner-approved direction.
 - [web-design-guidelines](.agents/skills/web-design-guidelines/SKILL.md): UI review checklist. Where its copy rules (Title Case) conflict with the approved design brief, the brief wins.
