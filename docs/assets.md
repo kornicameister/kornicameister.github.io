@@ -1,6 +1,6 @@
 # Backgrounds and image assets
 
-The only raster asset is `public/img/bg-main.webp`, a blurred, metadata-free background image (about 10 KB, no EXIF or other metadata; check with `exiftool`). Everything else is CSS or one inline SVG filter, drawn with the palette in `src/styles/tokens.css`. The code is in `src/styles/background.css`.
+The raster assets are the Open Graph card (generated, see [seo.md](seo.md#open-graph-image)) and `public/img/bg-main.webp`, a blurred, metadata-free background image (about 10 KB, no EXIF or other metadata; check with `exiftool`). Everything else is CSS or one inline SVG filter, drawn with the palette in `src/styles/tokens.css`. The code is in `src/styles/background.css`.
 
 ## The page background image
 

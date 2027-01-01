@@ -5,7 +5,7 @@
 // Needs the GitHub CLI (`gh`), logged in (or GH_TOKEN set). It finds the latest successful
 // `ci.yml` run for a push to master, downloads the artifact `cv_<sha>_build` and writes:
 //   src/data/cv.json        the CV data, read at build time only (never served as a file)
-//   src/data/cv.meta.json   the CV commit SHA, run id and the PDF file name
+//   src/data/cv.meta.json   the CV commit SHA, run id, build time (builtAt) and the PDF file name
 //   public/cv/cv.<hash>.pdf the PDF under a content-hashed name (older copies are removed)
 // Any error stops the script with a non-zero exit code and changes nothing.
 import { execFileSync } from 'node:child_process';
@@ -23,6 +23,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateCv } from '../src/lib/cv-shape.mjs';
+import { toBuiltAt } from '../src/lib/cv-download.mjs';
 
 const REPO = 'kornicameister/CV';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,6 +48,7 @@ try {
   if (!run) fail('no successful ci.yml run for a push to master was found');
   const sha = String(run.head_sha);
   const runId = String(run.id);
+  const builtAt = toBuiltAt(run.updated_at);
   if (!/^[0-9a-f]{40}$/.test(sha))
     fail(`head_sha is not 40 hex characters: ${sha}`);
   if (!/^\d+$/.test(runId)) fail(`run id is not numeric: ${runId}`);
@@ -84,7 +86,7 @@ try {
     copyFileSync(join(tmp, 'cv.json'), join(root, 'src', 'data', 'cv.json'));
     writeFileSync(
       join(root, 'src', 'data', 'cv.meta.json'),
-      `${JSON.stringify({ repository: REPO, sha, runId: Number(runId), pdf: pdfName }, null, 2)}\n`,
+      `${JSON.stringify({ repository: REPO, sha, runId: Number(runId), builtAt, pdf: pdfName }, null, 2)}\n`,
     );
     console.log(`fetch-cv: ${REPO}@${sha} (run ${runId}) -> ${pdfName}`);
   } finally {

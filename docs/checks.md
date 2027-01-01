@@ -29,7 +29,7 @@ async (page) => {
 };
 ```
 
-Accept when the list is empty for every route. Last run: 2027-01-01, axe-core 4.14.1, desktop viewport, `/`, `/me/`, `/cv/`, `/blog/`, a throwaway post and `/404.html`: no violations at any impact level.
+Accept when the list is empty for every route. Run it at 390 and 1280 px wide, and check `document.documentElement.scrollWidth > document.documentElement.clientWidth` (horizontal scroll) in the same pass. Last run: 2027-01-01, axe-core 4.14.1, 390 and 1280 px, `/`, `/me/`, `/cv/`, `/blog/`, a throwaway post and `/404.html`: no violations at any impact level and no horizontal scroll.
 
 ## Lighthouse, mobile (by hand, per route)
 
@@ -41,17 +41,18 @@ pnpm dlx lighthouse@13.9.1 http://localhost:4321/<route> --form-factor=mobile --
 
 or Chrome DevTools, Lighthouse tab, Mobile, on a clean profile. Targets are in the [design brief](design-brief.md#baselines-apply-to-every-direction): all four categories at least 95, accessibility 100 as the aim, LCP at most 2.5 s, CLS at most 0.1. It is not an automated gate.
 
-Last run: 2027-01-01, Lighthouse 13.9.1, headless Chrome, mobile profile, local preview.
+Last run: 2027-01-01, Lighthouse 13.9.1, headless Chrome, mobile profile (default throttling), production build served by `astro preview`, each route three times, median shown (scores of the three runs were identical).
 
-| Route            | Performance | Accessibility | Best practices | SEO |
-| ---------------- | ----------- | ------------- | -------------- | --- |
-| `/`              | 66          | 100           | 100            | 100 |
-| `/me/`           | 100         | 100           | 100            | 100 |
-| `/cv/`           | 100         | 100           | 100            | 63  |
-| `/blog/`         | 100         | 100           | 100            | 100 |
-| a throwaway post | 100         | 100           | 100            | 100 |
+| Route            | Performance | Accessibility | Best practices | SEO | LCP (median) | CLS | TBT |
+| ---------------- | ----------- | ------------- | -------------- | --- | ------------ | --- | --- |
+| `/`              | 100         | 100           | 100            | 100 | 0.76 s       | 0   | 0   |
+| `/me/`           | 100         | 100           | 100            | 100 | 1.15 s       | 0   | 0   |
+| `/cv/`           | 100         | 100           | 100            | 69  | 1.34 s       | 0   | 0   |
+| `/blog/`         | 100         | 100           | 100            | 100 | 1.66 s       | 0   | 0   |
+| a throwaway post | 100         | 100           | 100            | 100 | 1.67 s       | 0   | 0   |
+| `/404.html`      | 100         | 100           | 100            | 63  | 1.52 s       | 0   | 0   |
 
-Open items for the performance pass before the release (not fixed here): `/` scored 66 on performance once (total blocking time about 4.6 s). It did not reproduce: nine later runs on production builds scored 100 on all of them (TBT 0 to 30 ms, LCP 0.8 to 1.2 s), with the brain effects on, off and before the glow was added, so that result is probably a cold-start or machine-load artefact. Measure `/` again on a quiet machine. `/cv/` SEO 63 is the audit "page is blocked from indexing", which is the intended `noindex` on that route.
+Result of the performance pass before the release: nothing to fix. All four targets are met on every route; the only audit below 100 in a category is SEO "page is blocked from indexing" on `/cv/` (69) and on the 404 page (63), which is the intended `noindex` (on `/cv/` until the cut-over, see [cut-over.md](cut-over.md)). The open item about `/` scoring 66 once did not come back in three runs (TBT 0, LCP 0.76 s), so it stays a cold-start artefact. The remaining non-scored insights (render-blocking stylesheet, network dependency tree) cost no score; inlining or splitting CSS is not worth the complexity. Images carry `width` and `height`, fonts are self-hosted with `font-display: swap` and the two text faces are preloaded, and CLS is 0 everywhere. The Open Graph tags were added after this run; they change no request the page makes.
 
 ## Dependency freshness
 

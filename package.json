@@ -17,6 +17,7 @@
     "validate:html": "html-validate \"dist/**/*.html\"",
     "test": "node --test src/lib/*.test.mjs",
     "icons:build": "node scripts/build-icons.mjs",
+    "og:build": "node scripts/build-og.mjs",
     "cv:fetch": "node scripts/fetch-cv.mjs",
     "bootstrap": "pnpm install --frozen-lockfile && pnpm run skills:restore"
   },

@@ -14,12 +14,13 @@ Needs the GitHub CLI (`gh`), logged in, or `GH_TOKEN` set. The CV repository is 
 2. Requires a 40-hex `head_sha` and a numeric run id.
 3. Downloads the artifact `cv_<sha>_build` with `gh run download` into a temporary directory.
 4. Checks `cv.json` with `src/lib/cv-shape.mjs` and checks that `cv.pdf` starts with `%PDF-`.
-5. Writes `src/data/cv.json`, `src/data/cv.meta.json` (repository, SHA, run id, PDF name) and `public/cv/cv.<hash>.pdf` (first 12 hex characters of the SHA-256 of the file; older copies are removed).
+5. Writes `src/data/cv.json`, `src/data/cv.meta.json` (repository, SHA, run id, `builtAt`, PDF name) and `public/cv/cv.<hash>.pdf` (first 12 hex characters of the SHA-256 of the file; older copies are removed).
 
 Any error stops the script with a non-zero exit code. Review the diff, run the checks and open a pull request. Artifacts expire after 90 days; if none is left, the script fails.
 
 ## What is published
 
+- The button saves the file as `CV.<builtAt>.pdf` (see [seo.md](seo.md#saved-name-of-the-cv-pdf)); `builtAt` is the finish time of the CV repository's CI run.
 - The PDF is published as is, with the contact details (owner decision). Its name changes with its content, so it can be cached for long. The button on `/cv` links to the current name.
 - `cv.json` is never published as a file. The page renders experience, certifications, skills, education, name, position, summary and the quote; contact and consent fields are ignored and no page contains a phone number, an email address or consent text.
 

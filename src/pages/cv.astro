@@ -4,8 +4,14 @@ import Hero from '../components/Hero.astro';
 import { Picture } from 'astro:assets';
 import '../styles/cv.css';
 import CvNav from '../components/CvNav.astro';
-import { CV_MOBILE_STRIP, NAV_LAYOUT } from '../../site.config.mjs';
-import { categoryLabel, dateRange, loadCv, loadCvMeta } from '../lib/cv';
+import { CV_MOBILE_STRIP, CV_NOINDEX, NAV_LAYOUT } from '../../site.config.mjs';
+import {
+  categoryLabel,
+  cvSavedName,
+  dateRange,
+  loadCv,
+  loadCvMeta,
+} from '../lib/cv';
 import type { NavItem } from '../lib/brain';
 import type { SectionLink } from '../lib/sections';
 
@@ -13,12 +19,8 @@ const cv = loadCv();
 const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
 const meta = loadCvMeta();
 const pdfHref = `/cv/${meta.pdf}`;
-// A readable file name for the download; the hashed name is only for caching.
-const downloadName = `${name}-CV.pdf`
-  .normalize('NFD')
-  .replace(/\p{M}/gu, '')
-  .replace(/[^\w.-]+/g, '-')
-  .toLowerCase();
+// The saved name carries the build time of the CV data; the hashed name in the URL is only for caching.
+const downloadName = cvSavedName(meta);
 const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
 // The portraits live in src/assets and go through the Astro image pipeline (hashed names, AVIF/WebP with a PNG fallback).
 // They are optional: without the files the monogram stays. photoUrl from cv.json is never used.
@@ -48,7 +50,7 @@ const items: NavItem[] = sections.map(({ id, label }) => ({
   title={`${name} - CV`}
   description={`The CV of ${name}.`}
   path="/cv/"
-  noindex
+  noindex={CV_NOINDEX}
   brain={NAV_LAYOUT === 'brain-left' ? 'cv' : undefined}
   items={items}
   wideOnly
