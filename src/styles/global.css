@@ -856,9 +856,9 @@ samp {
 @media (min-width: 76rem) {
   /* Geometry. The brain is 23 rem wide and sits --edge (1.25 to 4 rem) from the left edge of the viewport. The text
      column is centred in the page; when the viewport is too narrow for that, the left grid track keeps its minimum
-     (edge + brain + gap) and the column moves right instead. Smallest viewport: 2.3 rem edge (3vw at 1216 px)
-     + 23 + 1.5 + 46 rem column + 1.25 rem padding = 74.05 rem, plus about 1 rem for a classic scrollbar,
-     inside the 76 rem (1216 px) breakpoint. Below it the sticky strip is used. */
+     (edge + brain + gap) and the column moves right instead. The column is at most --content-max-wide and shrinks
+     (minmax(0, ...)) to what is left: at 1216 px about 48 rem (2.3 rem edge + 23 + 1.5 + column + 1.25 rem padding
+     = 76 rem). Below 76 rem the sticky strip is used. */
   .has-brain {
     --rail-width: 23rem;
     --rail-gap: 1.5rem;
@@ -868,8 +868,14 @@ samp {
   .has-brain .page--rail {
     grid-template-columns:
       [full-start] minmax(var(--brain-track), 1fr)
-      [body-start] minmax(0, var(--content-max)) [body-end]
+      [body-start] minmax(0, var(--content-max-wide)) [body-end]
       minmax(var(--content-padding-inline), 1fr) [full-end];
+  }
+
+  /* Running text keeps its current line length; cards, jobs, code blocks and tables use the wide column. */
+  .has-brain .section > p,
+  .has-brain .prose > :is(p, ul, ol, blockquote) {
+    max-width: var(--content-max);
   }
 
   .has-brain .page--rail > .spy {
@@ -878,13 +884,16 @@ samp {
 
   /* The footer follows the same columns. */
   .has-brain .site-footer .frame {
-    --col-left: max(var(--brain-track), calc((100% - var(--content-max)) / 2));
+    --col-left: max(
+      var(--brain-track),
+      calc((100% - var(--content-max-wide)) / 2)
+    );
     max-width: none;
     margin-inline: 0;
     padding-left: var(--col-left);
     padding-right: max(
       var(--content-padding-inline),
-      calc(100% - var(--col-left) - var(--content-max))
+      calc(100% - var(--col-left) - var(--content-max-wide))
     );
   }
 
