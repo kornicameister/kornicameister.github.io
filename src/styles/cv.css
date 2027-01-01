@@ -96,6 +96,13 @@
   color: var(--color-muted);
 }
 
+/* Home: a link to another page, the first item below 76 rem (the brain has its own home neuron from there). It is a
+   diamond in the dot rail, like other-page nodes in the brain, and an arrow-less plain item in the strip. */
+.cv-nav .home .dot {
+  border-radius: 1px;
+  rotate: 45deg;
+}
+
 /* Phones: sticky strip. */
 @media (max-width: 40rem) {
   .cv-nav {

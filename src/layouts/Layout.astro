@@ -8,12 +8,15 @@ import ScrollSpyNav from '../components/ScrollSpyNav.astro';
 import { loadProfile } from '../lib/profile';
 import {
   HOME,
+  brainFxCss,
   brainHoverCss,
+  parseBrainFx,
+  planFiring,
   layoutBrain,
   type NavItem,
   type PageKey,
 } from '../lib/brain';
-import { BACKGROUND, NAV_LAYOUT, SITE } from '../../site.config.mjs';
+import { BACKGROUND, BRAIN_FX, NAV_LAYOUT, SITE } from '../../site.config.mjs';
 
 interface Props {
   title: string;
@@ -54,6 +57,8 @@ const navItems: NavItem[] = brainPage ? [HOME, ...items] : [];
 const hasRail = brainPage !== undefined && !landing;
 const useBrain = brainPage !== undefined && NAV_LAYOUT === 'brain-left';
 const brain = useBrain ? layoutBrain(brainPage, navItems) : undefined;
+const fx = parseBrainFx(BRAIN_FX);
+const fxCss = brain && fx === 'full' ? brainFxCss(planFiring(brain)) : '';
 const canonical = new URL(path, SITE).href;
 const nav = [
   { href: '/me/', label: 'Me' },
@@ -88,7 +93,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2316171b'/%3E%3Ctext x='16' y='23.5' font-family='serif' font-size='21' font-weight='700' text-anchor='middle' fill='%23e2ddd4'%3ET%3C/text%3E%3C/svg%3E"
     />
-    {brain && <style set:html={brainHoverCss(brain)} />}
+    {brain && <style set:html={brainHoverCss(brain) + fxCss} />}
     <link
       rel="preload"
       href="/fonts/site-text-regular.woff2"
@@ -146,6 +151,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
               items={navItems}
               graph={graph}
               brain={brain}
+              fx={fx}
               wideOnly={wideOnly}
               path={path}
             />
@@ -159,6 +165,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
               <ScrollSpyNav
                 items={navItems}
                 brain={brain}
+                fx={fx}
                 landing
                 path={path}
               />

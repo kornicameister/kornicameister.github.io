@@ -30,4 +30,14 @@ Every page has a brain built from one typed config (`src/lib/brain.ts`); each pa
 - Node positions: named spots for `/`, `/me`, `/cv`; numbered slots for `/blog` and posts. A missing spot fails the build.
 - Hover and focus highlight is generated from the page's edges as plain CSS (`brainHoverCss`). The only script is the existing scroll-spy.
 - Page change: `@view-transition { navigation: auto }` with `view-transition-name` on the header, the outline and the nodes. Browsers without support ignore it; it is off under `prefers-reduced-motion`.
-- Not done yet: tags or series as nodes on `/blog` (the content schema has tags, but no tag pages exist), and any animation beyond the cross-fade (issue 21).
+- On `/cv` below 76 rem the strip (640 px and below) and the dot rail (641 to 1215 px) start with a Home link to `/`, because the brain's home neuron is not drawn there.
+- Not done yet: tags or series as nodes on `/blog` (the content schema has tags, but no tag pages exist).
+
+## Brain effects (`BRAIN_FX`)
+
+`BRAIN_FX` in `site.config.mjs` takes `'off'`, `'glow'` or `'full'` (default `'full'` for the preview; the owner decides the final value). It relaxes the "no glow, no moving nodes" rule for the brain component only. Nothing is drawn below 76 rem, so phones are not affected. The effects are CSS only: no script, no canvas, no particles outside the graph.
+
+- `glow`: a soft halo (a radial gradient in a pseudo-element, opacity only) around the current and the hovered or focused node, and a very faint wide stroke behind the outline. The halo stays inside the node's 44 px hit area and never reaches a label, so label contrast is the same as without it. No blur filter.
+- `full`: adds firing neurons. A short pulse (a dash moving along one edge, `stroke-dashoffset`) runs from one node to a neighbour, then the halo of the target node lights for under a second. Firings are planned in `src/lib/brain.ts` (`planFiring`, `brainFxCss`) from the page's edges: two lanes with a firing every 4.5 s and every 7 s, each lane cycling over at most four edges, so at most two firings overlap and a node flashes at most twice per second (WCAG 2.3.1 allows three). The first firing comes after about 2 s.
+- Under `prefers-reduced-motion: reduce` no pulse runs and no flash is drawn; the static halo stays. Labels and text colours are never animated. The layers are `aria-hidden` (the SVG and the dot). Browsers pause CSS animations in hidden tabs.
+- Checked in Chromium (outside the repository): no layout shift, no long task over 20 s, Lighthouse mobile on `/` 0.99 / 1 / 1 / 1, axe clean at 320 to 1536 px in both colour schemes, label contrast with the halo on is no worse than without it.

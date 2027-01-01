@@ -20,6 +20,12 @@ const { items, strip = true } = Astro.props;
   data-hash={CV_HASH_LOAD}
 >
   <ol>
+    <li class="home">
+      <a href="/">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="label">Home</span>
+      </a>
+    </li>
     {
       items.map((item) => (
         <li>
