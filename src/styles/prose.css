@@ -1,0 +1,324 @@
+/* Reading text: blog posts (.prose) and the lede under a post title. Tokens and the two presets are in
+   tokens.css; the reasoning and the Baseline status of each feature are in docs/typography.md. */
+
+.lede {
+  max-width: var(--prose-measure);
+  margin: var(--space-4) 0 0;
+  font-size: var(--prose-lede);
+  line-height: 1.45;
+  color: var(--color-muted);
+  text-wrap: balance;
+}
+
+.prose {
+  font-size: var(--prose-size);
+  line-height: var(--prose-leading);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+/* One rhythm: every block is separated by the same flow space; headings override it below. */
+.prose > * + * {
+  margin-block-start: var(--prose-flow);
+}
+
+/* Running text keeps the reading measure; code, tables, figures and images use the whole column. */
+.prose > :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: var(--prose-measure);
+}
+
+.prose :is(p, li, blockquote) {
+  /* pretty is not Baseline (Firefox): it falls back to normal wrapping. */
+  text-wrap: pretty;
+  hyphens: auto;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-block-end: 0;
+}
+
+/* ---------- Headings ---------- */
+
+.prose :is(h2, h3, h4) {
+  text-wrap: balance;
+  hyphens: manual;
+  scroll-margin-top: var(--anchor-offset);
+}
+
+.prose h2 {
+  margin-block: 2.6em 0;
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--rule);
+  font-size: var(--prose-h2);
+  line-height: 1.2;
+}
+
+.prose h3 {
+  margin-block: 2em 0;
+  font-size: var(--prose-h3);
+  line-height: 1.25;
+}
+
+.prose h4 {
+  margin-block: 1.6em 0;
+  font-size: var(--prose-h4);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.02em;
+}
+
+/* A heading belongs to the text after it: keep the gap small. */
+.prose :is(h2, h3, h4) + * {
+  margin-block-start: 0.7em;
+}
+
+/* ---------- Links ---------- */
+
+.prose a {
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: auto;
+}
+
+.prose a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+.prose a:visited {
+  color: var(--color-accent-2);
+}
+
+/* ---------- Lists ---------- */
+
+.prose :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+
+.prose li + li {
+  margin-block-start: 0.4em;
+}
+
+.prose li > :is(ul, ol) {
+  margin-block-start: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--color-muted);
+}
+
+.prose ol {
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------- Quotes ---------- */
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.1em 0 0.1em var(--space-5);
+  border-inline-start: var(--callout-rule-width) solid var(--color-accent-2);
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.prose blockquote > * + * {
+  margin-block-start: 0.7em;
+}
+
+.prose blockquote :is(footer, cite) {
+  font-style: normal;
+  font-size: var(--text-small);
+}
+
+/* ---------- Code ---------- */
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--rule);
+  border-radius: var(--radius);
+  /* An inline code chunk may break at any point rather than push the line wider. */
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+.prose pre {
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow-x: auto;
+  background: var(--color-surface);
+  color: var(--tok-base, var(--color-text));
+  border: var(--border-width) solid var(--rule);
+  border-radius: var(--radius);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  line-height: var(--leading-code);
+  tab-size: 2;
+  hyphens: none;
+  font-variant-ligatures: none;
+}
+
+.prose pre code {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ---------- Tables, figures, rules ---------- */
+
+/* A table wider than the column scrolls sideways (display:block is the price: some screen readers then read
+   it as a group, not a table; a wrapper element would fix that but needs a Markdown plugin, see docs/typography.md). */
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.4;
+}
+
+.prose caption {
+  margin-block-end: var(--space-2);
+  text-align: start;
+  color: var(--color-muted);
+}
+
+.prose :is(th, td) {
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: var(--border-width) solid var(--rule);
+}
+
+.prose th {
+  border-bottom: 2px solid var(--color-text);
+}
+
+.prose hr {
+  border: 0;
+  border-top: var(--border-width) solid var(--rule);
+  margin-block: var(--space-8);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.prose figure {
+  margin-inline: 0;
+}
+
+.prose figcaption {
+  margin-block-start: var(--space-2);
+  max-width: var(--prose-measure);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.prose :is(sup, sub) {
+  line-height: 0;
+}
+
+.prose mark {
+  background: color-mix(in srgb, var(--color-gold) 40%, transparent);
+  color: inherit;
+  padding-inline: 0.15em;
+}
+
+.prose kbd {
+  padding: 0.05em 0.35em;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+/* Dates and numbers in the blog index line up. */
+.post-list time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  :root {
+    --color-background: #fff;
+    --color-surface: #fff;
+    --color-text: #000;
+    --color-muted: #333;
+    --color-accent: #000;
+    --color-accent-2: #000;
+    color-scheme: light;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    display: block;
+  }
+
+  body::before,
+  body::after,
+  .skip,
+  .spy,
+  .main-nav,
+  .bar-sub,
+  .site-footer .links {
+    display: none !important;
+  }
+
+  .prose {
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  .prose > :is(p, ul, ol, blockquote, h2, h3, h4, figcaption) {
+    max-width: none;
+  }
+
+  .prose :is(p, li, blockquote) {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .prose :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .prose :is(pre, figure, table, blockquote, img) {
+    break-inside: avoid;
+  }
+
+  .prose pre {
+    white-space: pre-wrap;
+    overflow: visible;
+    margin-inline: 0;
+    border-color: #999;
+  }
+
+  .code-block span {
+    color: #000 !important;
+    font-style: normal !important;
+  }
+
+  .prose a {
+    color: #000;
+    text-decoration: underline;
+  }
+
+  /* An address on paper is the only way to follow a link. */
+  .prose a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+}

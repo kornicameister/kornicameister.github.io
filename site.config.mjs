@@ -48,3 +48,8 @@ export const PROFILE = {
     },
   ],
 };
+
+// Body text of blog posts: 'steady' (current size, tighter) or 'open' (larger, more air). Tokens: src/styles/tokens.css.
+// To try the other one live, set <html data-type="..."> in DevTools. See docs/typography.md.
+/** @type {'steady' | 'open'} */
+export const TYPE_PRESET = 'open';

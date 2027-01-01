@@ -30,3 +30,27 @@
   font-display: swap;
   src: url('/fonts/site-mono-regular.woff2') format('woff2');
 }
+
+/* Metric-matched fallback: while Site Text loads (font-display: swap) the text is set in Georgia scaled to the
+   width of Site Text, so the swap moves almost nothing (layout shift). Values measured on a pangram at 100 px:
+   Site Text is 1.158 times as wide as Georgia (regular), 1.10 (bold); ascent .93 em, descent .24 em.
+   Without Georgia (Linux) the face is skipped and the next family in --font-text is used. */
+@font-face {
+  font-family: 'Site Text Fallback';
+  font-weight: 400;
+  src: local('Georgia');
+  size-adjust: 115.8%;
+  ascent-override: 80.3%;
+  descent-override: 20.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Site Text Fallback';
+  font-weight: 700;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 110%;
+  ascent-override: 84.5%;
+  descent-override: 21.8%;
+  line-gap-override: 0%;
+}

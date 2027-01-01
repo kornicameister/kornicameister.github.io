@@ -1,0 +1,52 @@
+/* Syntax colours for code blocks. src/lib/code-highlight.mjs turns Shiki tokens into these classes, so the
+   markup carries no inline style. Each pair is light / dark; every colour is at least 4.5:1 on --color-surface
+   (checked by hand, see docs/typography.md). light-dark() is Baseline widely available (2024-05). */
+.code-block {
+  --tok-base: light-dark(#242323, #e2ddd4);
+}
+
+.code-block .tok-comment {
+  color: light-dark(#5e5a56, #b0b7bd);
+  font-style: italic;
+}
+
+.code-block .tok-keyword {
+  color: light-dark(#a0162e, #f0a0a6);
+}
+
+.code-block .tok-string {
+  color: light-dark(#1a5e2c, #8fd19e);
+}
+
+.code-block .tok-number {
+  color: light-dark(#0b4f9e, #8fc3f5);
+}
+
+.code-block .tok-function {
+  color: light-dark(#6a3fa0, #cfb0f2);
+}
+
+.code-block .tok-type {
+  color: light-dark(#8a4a00, #f0be7a);
+}
+
+.code-block .tok-tag {
+  color: light-dark(#0e5a60, #86d4d8);
+}
+
+.code-block .tok-variable {
+  color: light-dark(#7a3a22, #efa88b);
+}
+
+.code-block .tok-inserted {
+  color: light-dark(#1a5e2c, #8fd19e);
+}
+
+.code-block .tok-deleted {
+  color: light-dark(#a0162e, #f0a0a6);
+}
+
+/* The + or - of a diff line: not copied with the code. */
+.code-block .tok-marker {
+  user-select: none;
+}

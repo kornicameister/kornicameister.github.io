@@ -10,7 +10,7 @@ The standards are in [AGENTS.md](../AGENTS.md); this page says how to check them
 | Formatting             | `pnpm run format:check`  | CI and locally                   |
 | HTML validity and a11y | `pnpm run validate:html` | CI (after the build) and locally |
 
-`validate:html` runs `html-validate` over `dist/**/*.html` with the recommended and accessibility rule sets ([.htmlvalidate.json](../.htmlvalidate.json)). It needs a fresh `pnpm run build` first. It fails the build workflow on any error.
+`validate:html` runs `html-validate` over `dist/**/*.html` with the recommended and accessibility rule sets ([.htmlvalidate.json](../.htmlvalidate.json)). It needs a fresh `pnpm run build` first. It fails the build workflow on any error. One narrow exception: `no-inline-style` allows the property `text-align` (table cell alignment from Markdown); see [typography](typography.md).
 
 ## axe (by hand, no dependency committed)
 
