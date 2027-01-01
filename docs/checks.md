@@ -51,7 +51,7 @@ Last run: 2027-01-01, Lighthouse 13.9.1, headless Chrome, mobile profile, local 
 | `/blog/`         | 100         | 100           | 100            | 100 |
 | a throwaway post | 100         | 100           | 100            | 100 |
 
-Findings, not fixed in this change: `/` scores 66 on performance because of total blocking time (about 4.6 s in this run; the brain effects of the landing page are the first suspect); `/cv/` SEO 63 is the audit "page is blocked from indexing", which is the intended `noindex` on that route. Both need an owner decision or a separate change.
+Open items for the performance pass before the release (not fixed here): `/` scored 66 on performance once (total blocking time about 4.6 s). It did not reproduce: nine later runs on production builds scored 100 on all of them (TBT 0 to 30 ms, LCP 0.8 to 1.2 s), with the brain effects on, off and before the glow was added, so that result is probably a cold-start or machine-load artefact. Measure `/` again on a quiet machine. `/cv/` SEO 63 is the audit "page is blocked from indexing", which is the intended `noindex` on that route.
 
 ## Dependency freshness
 
