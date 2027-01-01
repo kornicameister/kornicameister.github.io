@@ -53,3 +53,11 @@ export const PROFILE = {
 // To try the other one live, set <html data-type="..."> in DevTools. See docs/typography.md.
 /** @type {'steady' | 'open'} */
 export const TYPE_PRESET = 'open';
+
+// Look of the brain navigation (three presets, tokens in src/styles/global.css, geometry in src/lib/brain.ts):
+// 'ledger'    - squares, horizontal and vertical edges with elbows, double rule, ruler ticks, index labels, margin numbers.
+// 'blueprint' - rings, edges at 0/45/90 degrees, faint grid, registration marks, lowercase labels.
+// 'weathered' - three-dot clusters, straight worn edges, scanlines, bloom, block cursor on the active label.
+// In the dev server only, ?brain=ledger|blueprint|weathered overrides this value (remembered for the browser session).
+/** @type {'ledger' | 'blueprint' | 'weathered'} */
+export const BRAIN_STYLE = 'ledger';

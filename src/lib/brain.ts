@@ -194,12 +194,79 @@ export function brainHoverCss(brain: Brain): string {
   const rules = brain.nodes.map((_, i) => {
     const on = `.spy--brain:has(a[data-i='${i}']:is(:hover,:focus-visible))`;
     return [
-      `${on} li[data-n~='${i}'] .dot::before{border-color:var(--color-accent)}`,
-      `${on} a[data-i='${i}'] .dot::before{background:var(--color-accent);border-color:var(--color-accent);transform:scale(1.35)}`,
-      `${on} :is(line[data-from='${i}'],line[data-to='${i}']){stroke:var(--color-accent);opacity:1}`,
+      `${on} li[data-n~='${i}'] .dot::before{--node:var(--color-accent)}`,
+      `${on} a[data-i='${i}'] .dot::before{--node:var(--color-accent);--node-fill:var(--color-accent);--node-mark:var(--color-background);transform:scale(1.35)}`,
+      `${on} :is(path[data-from='${i}'],path[data-to='${i}']){stroke:var(--color-accent);opacity:1}`,
     ].join('\n');
   });
   return `@media (min-width:76rem){\n${rules.join('\n')}\n}`;
+}
+
+/** Look of the brain drawing (BRAIN_STYLE in site.config.mjs). Geometry of the edges depends on it; colours and shapes are CSS tokens. */
+export type BrainStyle = 'ledger' | 'blueprint' | 'weathered';
+
+const BRAIN_STYLE_VALUES: readonly BrainStyle[] = [
+  'ledger',
+  'blueprint',
+  'weathered',
+];
+
+/** Checks a style name (the config value, or the dev-only ?brain= query). */
+export function parseBrainStyle(value: string): BrainStyle {
+  const style = BRAIN_STYLE_VALUES.find((candidate) => candidate === value);
+  if (!style)
+    throw new Error(
+      `BRAIN_STYLE must be ledger, blueprint or weathered, got "${value}"`,
+    );
+  return style;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * The path of one edge, as SVG path data.
+ * ledger: horizontal and vertical runs with 90 degree elbows (the long axis is split in the middle).
+ * blueprint: one 45 degree run and one straight run. `flip` chooses which comes first.
+ * weathered: a straight line.
+ */
+export function edgePath(
+  style: BrainStyle,
+  from: Point,
+  to: Point,
+  flip = false,
+): string {
+  const line = (...points: Point[]): string =>
+    points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`).join('');
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (style === 'weathered' || dx === 0 || dy === 0) return line(from, to);
+  if (style === 'ledger') {
+    return Math.abs(dx) >= Math.abs(dy)
+      ? line(
+          from,
+          { x: from.x + dx / 2, y: from.y },
+          { x: from.x + dx / 2, y: to.y },
+          to,
+        )
+      : line(
+          from,
+          { x: from.x, y: from.y + dy / 2 },
+          { x: to.x, y: from.y + dy / 2 },
+          to,
+        );
+  }
+  const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
+  if (diagonal === Math.max(Math.abs(dx), Math.abs(dy))) return line(from, to);
+  const bend = flip
+    ? { x: to.x - Math.sign(dx) * diagonal, y: to.y - Math.sign(dy) * diagonal }
+    : {
+        x: from.x + Math.sign(dx) * diagonal,
+        y: from.y + Math.sign(dy) * diagonal,
+      };
+  return line(from, bend, to);
 }
 
 /** Indices of the nodes joined to node `i` by an edge. */

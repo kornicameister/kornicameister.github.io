@@ -743,6 +743,83 @@ samp {
 
 /* ---------- Brain navigation (NAV_LAYOUT = 'brain-left') ---------- */
 
+/* Look of the brain as tokens: change these values (or override them per theme) to restyle the drawing, the nodes and
+   the labels without touching the rules below. */
+.spy--brain,
+.spy--landing {
+  --brain-line: var(--ornament);
+  --brain-line-width: 1;
+  --brain-fold-opacity: 0.5;
+  --brain-edge: var(--color-border);
+  --brain-edge-width: 1;
+  --brain-edge-opacity: 0.55;
+  --brain-node: var(--color-muted);
+  --brain-node-fill: var(--color-background);
+  --brain-node-radius: 50%;
+  --brain-glow: var(--color-gold);
+  --brain-label-font: var(--font-code);
+  --brain-active: var(--color-accent);
+  --brain-label-case: uppercase;
+  --brain-label-tracking: var(--label-tracking);
+  --brain-label-prefix: none;
+  --brain-label-rule: 0px;
+  --brain-edge-dash: none;
+  --brain-edge-cap: round;
+  --brain-double-rule: 0;
+  --brain-tick-opacity: 0;
+  --brain-ornament-opacity: 0;
+  --brain-scan-opacity: 0;
+  --brain-node-mark: radial-gradient(
+    circle,
+    var(--node-mark) 0 22%,
+    var(--node-fill) 24%
+  );
+  --brain-bloom: none;
+}
+
+/* The dev server draws all presets; only the chosen one shows. */
+.spy[data-brain-style='ledger'] [data-style]:not([data-style='ledger']),
+.spy[data-brain-style='blueprint'] [data-style]:not([data-style='blueprint']),
+.spy[data-brain-style='weathered'] [data-style]:not([data-style='weathered']) {
+  display: none !important;
+}
+
+/* Preset: ledger. Squares, hairlines with a second rule, ruler ticks, index labels and margin numbers. */
+.spy[data-brain-style='ledger'] {
+  --brain-line-width: 0.75;
+  --brain-edge-dash: 9 2.5;
+  --brain-edge-cap: butt;
+  --brain-node-radius: 0;
+  --brain-label-tracking: 0.1em;
+  --brain-label-size: 0.85em;
+  --brain-label-prefix: counter;
+  --brain-label-rule: 1px;
+  --brain-double-rule: 1;
+  --brain-tick-opacity: 0.55;
+  --brain-ornament-opacity: 0.7;
+}
+
+/* Preset: blueprint. Rings with a centre dot, a faint grid, registration marks, lowercase labels. */
+.spy[data-brain-style='blueprint'] {
+  --brain-edge-opacity: 0.7;
+  --brain-label-case: lowercase;
+  --brain-label-tracking: 0.04em;
+  --brain-ornament-opacity: 0.7;
+  --brain-tick-opacity: 0;
+  --brain-bloom: 0 0 4px var(--color-gold);
+}
+
+/* Preset: weathered. Three-dot clusters, worn straight edges, scanlines, bloom and a block cursor. */
+.spy[data-brain-style='weathered'] {
+  --brain-line-width: 1.25;
+  --brain-edge-width: 1.25;
+  --brain-edge-dash: 6 3 1 3 0.1 3;
+  --brain-label-case: none;
+  --brain-label-tracking: 0.02em;
+  --brain-scan-opacity: 0.15;
+  --brain-bloom: 0 0 6px color-mix(in srgb, var(--color-gold) 40%, transparent);
+}
+
 .spy--brain .brain-art {
   display: none;
 }
@@ -860,30 +937,67 @@ samp {
     height: 2.75rem;
   }
 
+  /* A node is a box with a border (--node) and a mark in the middle; --node-fill and --node-mark colour them.
+     Hover, the current section and the presets change these three properties only. */
   .spy--brain .dot::before {
+    --node: var(--brain-node);
+    --node-fill: var(--brain-node-fill);
+    --node-mark: var(--brain-node);
     content: '';
     width: 0.75rem;
     height: 0.75rem;
     box-sizing: border-box;
-    border: 1.5px solid var(--color-muted);
-    border-radius: 50%;
-    background: var(--color-background);
+    border: 1.5px solid var(--node);
+    border-radius: var(--brain-node-radius);
+    background: var(--brain-node-mark);
+    box-shadow: none;
     transition:
       background-color var(--motion-duration) var(--motion-easing),
       border-color var(--motion-duration) var(--motion-easing),
       transform var(--motion-duration) var(--motion-easing);
   }
 
+  .spy--brain[data-brain-style='ledger'] .dot::before {
+    --brain-node-mark: radial-gradient(
+      circle,
+      var(--node-mark) 0 18%,
+      var(--node-fill) 20%
+    );
+  }
+
+  .spy--brain[data-brain-style='blueprint'] .dot::before {
+    --brain-node-mark: radial-gradient(
+      circle,
+      var(--node-mark) 0 16%,
+      var(--node-fill) 18%
+    );
+  }
+
+  /* Weathered: a cluster of three dots, no border. */
+  .spy--brain[data-brain-style='weathered'] .dot::before {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-color: transparent;
+    background:
+      radial-gradient(circle at 24% 72%, var(--node) 0 17%, transparent 19%),
+      radial-gradient(circle at 76% 72%, var(--node) 0 17%, transparent 19%),
+      radial-gradient(circle at 50% 24%, var(--node) 0 17%, transparent 19%);
+  }
+
   .spy--brain .text {
+    font-family: var(--brain-label-font);
+    font-size: var(--brain-label-size, 1em);
     padding: 0.125rem 0.375rem;
     background: color-mix(in srgb, var(--color-background) 80%, transparent);
     white-space: nowrap;
   }
 
   .spy--brain a[aria-current='location'] .dot::before {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    --node: var(--brain-active);
+    --node-fill: var(--brain-active);
+    --node-mark: var(--color-background);
     transform: scale(1.35);
+    box-shadow: var(--brain-bloom);
   }
 
   .spy--brain a:hover .text,
@@ -893,19 +1007,19 @@ samp {
 
   .spy--brain .outline path,
   .spy--brain .folds path {
-    stroke: var(--ornament);
-    stroke-width: 1;
+    stroke: var(--brain-line);
+    stroke-width: var(--brain-line-width);
     stroke-linecap: round;
   }
 
   .spy--brain .folds path {
-    opacity: 0.5;
+    opacity: var(--brain-fold-opacity);
   }
 
-  .spy--brain .edges line {
-    stroke: var(--color-border);
-    stroke-width: 1;
-    opacity: 0.55;
+  .spy--brain .edges path {
+    stroke: var(--brain-edge);
+    stroke-width: var(--brain-edge-width);
+    opacity: var(--brain-edge-opacity);
     transition:
       stroke var(--motion-duration) var(--motion-easing),
       opacity var(--motion-duration) var(--motion-easing);
@@ -919,6 +1033,7 @@ samp {
     height: 0.7rem;
     border-radius: 1px;
     rotate: 45deg;
+    background: var(--node-fill);
   }
 
   .spy--brain li[data-kind='home'] .dot::before {
@@ -926,18 +1041,121 @@ samp {
     height: 1rem;
     background: radial-gradient(
       circle,
-      var(--color-muted) 0 22%,
-      var(--color-background) 24%
+      var(--node-mark) 0 22%,
+      var(--node-fill) 24%
     );
   }
 
   .spy--brain a[aria-current='page'] .dot::before {
-    border-color: var(--color-accent);
-    background: radial-gradient(
-      circle,
-      var(--color-accent) 0 22%,
-      var(--color-background) 24%
-    );
+    --node: var(--brain-active);
+    --node-mark: var(--brain-active);
+  }
+
+  .spy--brain[data-brain-style='weathered'] li[data-kind='page'] .dot::before,
+  .spy--brain[data-brain-style='weathered'] li[data-kind='post'] .dot::before,
+  .spy--brain[data-brain-style='weathered'] li[data-kind='home'] .dot::before {
+    rotate: none;
+  }
+
+  .spy--brain[data-brain-style='weathered'] li[data-kind='page'] .dot::before,
+  .spy--brain[data-brain-style='weathered'] li[data-kind='post'] .dot::before {
+    background:
+      radial-gradient(circle at 24% 72%, var(--node) 0 17%, transparent 19%),
+      radial-gradient(circle at 76% 72%, var(--node) 0 17%, transparent 19%),
+      radial-gradient(circle at 50% 24%, var(--node) 0 17%, transparent 19%);
+  }
+
+  /* Labels: case, tracking and a rule under the text are tokens; ledger adds an index in front ("01 / "). */
+  .spy--brain ol {
+    counter-reset: brain-node;
+  }
+
+  .spy--brain li {
+    counter-increment: brain-node;
+  }
+
+  .spy--brain .text {
+    text-transform: var(--brain-label-case);
+    letter-spacing: var(--brain-label-tracking);
+    border-bottom: var(--brain-label-rule) solid var(--brain-line);
+  }
+
+  .spy--brain[data-brain-style='ledger'] .text::before {
+    content: counter(brain-node, decimal-leading-zero) ' / ';
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Weathered: a block cursor after the label of the current section (decoration, not read out). */
+  .spy--brain[data-brain-style='weathered']
+    a[aria-current='location']
+    .text::after {
+    content: '\2588' / '';
+    margin-inline-start: 0.2em;
+    color: var(--brain-active);
+  }
+
+  /* Drawing layers of the presets. */
+  .spy--brain .edges path {
+    fill: none;
+    stroke-dasharray: var(--brain-edge-dash);
+    stroke-linecap: var(--brain-edge-cap);
+    stroke-linejoin: miter;
+  }
+
+  .spy--brain .ticks path {
+    stroke: var(--brain-line);
+    stroke-width: 5;
+    stroke-dasharray: 0.6 6.4;
+    opacity: var(--brain-tick-opacity);
+    fill: none;
+  }
+
+  .spy--brain .ticks .long {
+    stroke-width: 9;
+    stroke-dasharray: 0.6 34.4;
+  }
+
+  .spy--brain .outline-echo {
+    transform: translate(2.6px, 2.6px);
+  }
+
+  .spy--brain .outline-echo path {
+    stroke-width: calc(var(--brain-line-width) * 0.5);
+    opacity: 0.7;
+  }
+
+  .spy--brain .margin text,
+  .spy--brain .axis text {
+    fill: var(--color-muted);
+    font: 6px var(--font-code);
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+  }
+
+  .spy--brain .margin rect {
+    fill: none;
+    stroke: var(--brain-line);
+    stroke-width: 0.75;
+  }
+
+  #brain-grid path,
+  .spy--brain .marks {
+    fill: none;
+    stroke: var(--brain-line);
+    stroke-width: 0.5;
+  }
+
+  .spy--brain .grid {
+    opacity: 0.2;
+  }
+
+  #brain-scan path {
+    stroke: var(--color-background);
+    stroke-width: 1;
+  }
+
+  .spy--brain .scan {
+    opacity: var(--brain-scan-opacity);
   }
 
   /* A long post title shortens inside the brain; the full title is in the plain list below and in the page. */
@@ -992,7 +1210,7 @@ samp {
 
   .spy--brain .outline-glow path {
     fill: none;
-    stroke: var(--color-gold);
+    stroke: var(--brain-glow);
     stroke-width: 4px;
     vector-effect: non-scaling-stroke;
     stroke-linecap: round;
@@ -1098,13 +1316,13 @@ samp {
 
 .spy--landing .outline path,
 .spy--landing .folds path {
-  stroke: var(--ornament);
-  stroke-width: 1;
+  stroke: var(--brain-line);
+  stroke-width: var(--brain-line-width);
   stroke-linecap: round;
 }
 
 .spy--landing .folds path {
-  opacity: 0.5;
+  opacity: var(--brain-fold-opacity);
 }
 
 .spy--landing .edges {

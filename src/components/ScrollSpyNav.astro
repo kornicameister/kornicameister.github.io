@@ -1,6 +1,6 @@
 ---
-import type { Brain, BrainFx, NavItem } from '../lib/brain';
-import { neighbours, planFiring } from '../lib/brain';
+import type { Brain, BrainFx, BrainStyle, NavItem } from '../lib/brain';
+import { edgePath, neighbours, planFiring } from '../lib/brain';
 
 interface Props {
   /** Every link of the page navigation, in reading order. The home neuron comes first. */
@@ -11,6 +11,8 @@ interface Props {
   brain?: Brain;
   /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
   fx?: BrainFx;
+  /** Look of the drawing (see BRAIN_STYLE in site.config.mjs). */
+  brainStyle?: BrainStyle;
   /** The landing page: a large brain in the page, not a floating one. */
   landing?: boolean;
   /** Show the navigation on wide screens only (the page has its own strip below). */
@@ -24,18 +26,26 @@ const {
   graph = false,
   brain,
   fx = 'off',
+  brainStyle = 'ledger',
   landing = false,
   wideOnly = false,
   path,
 } = Astro.props;
 const drawBrain = brain !== undefined;
+// The dev server draws all three presets so that ?brain= can switch between them (script below); a build draws one.
+const variants: BrainStyle[] = import.meta.env.DEV
+  ? ['ledger', 'blueprint', 'weathered']
+  : [brainStyle];
 const nodeIndex = new Map(brain?.nodes.map((node, i) => [node.id, i]));
 const plan = brain && fx === 'full' ? planFiring(brain) : undefined;
+// A lateral view, facing right: the cerebrum (frontal pole right, occipital pole left, the temporal lobe bulging
+// below the lateral sulcus), the cerebellum tucked under the back, the brainstem leaning down and back.
 const OUTLINE = [
-  'M58 140C28 126 22 88 48 66C66 44 100 30 138 30C182 24 226 34 252 62C280 74 296 104 288 134C284 154 262 166 240 164C226 172 206 170 196 160C184 180 152 186 132 172C112 164 92 168 78 160C68 156 62 150 58 140Z',
-  'M70 158C74 186 112 200 142 184M82 172C98 184 118 186 132 180',
-  'M146 178C150 196 152 212 156 226M170 172C172 190 176 208 180 224',
+  'M30 118C24 72 66 36 130 30C190 24 252 34 282 70C304 92 304 124 288 140C278 150 260 154 246 152C250 172 238 190 212 188C186 188 160 182 146 168C118 160 62 158 40 140C32 133 30 126 30 118Z',
+  'M60 160C50 184 84 202 120 198C142 194 154 184 150 170M66 172C86 184 112 186 136 178M74 186C94 194 114 194 132 190',
+  'M152 176C160 196 160 214 152 236M190 178C184 198 182 216 176 236',
 ];
+const RULER = OUTLINE[0];
 const PITCH = 44;
 const points = items.map((_, i): [number, number] => [
   i % 2 === 0 ? 7 : 17,
@@ -56,6 +66,7 @@ const points = items.map((_, i): [number, number] => [
   ]}
   aria-label={landing ? 'Site map' : 'On this page'}
   data-spy
+  data-brain-style={drawBrain ? brainStyle : undefined}
   data-fx={drawBrain && fx !== 'off' ? fx : undefined}
   style={`--graph-count: ${items.length}`}
 >
@@ -104,42 +115,136 @@ const points = items.map((_, i): [number, number] => [
               ))}
             </g>
           )}
+          {variants.includes('blueprint') && (
+            <g data-style="blueprint">
+              <defs>
+                <pattern
+                  id="brain-grid"
+                  width="16"
+                  height="16"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path d="M16 0H0V16" />
+                </pattern>
+                <radialGradient id="brain-fade">
+                  <stop offset="0" stop-color="#fff" />
+                  <stop offset="1" stop-color="#000" />
+                </radialGradient>
+                <mask id="brain-fade-mask">
+                  <rect width="320" height="240" fill="url(#brain-fade)" />
+                </mask>
+              </defs>
+              <rect
+                class="grid"
+                width="320"
+                height="240"
+                fill="url(#brain-grid)"
+                mask="url(#brain-fade-mask)"
+              />
+              <path
+                class="marks"
+                d="M4 10H12M8 6V14M308 10H316M312 6V14M4 230H12M8 226V234M308 230H316M312 226V234"
+              />
+              <g class="axis">
+                <text x="40" y="8">
+                  00
+                </text>
+                <text x="156" y="8">
+                  80
+                </text>
+                <text x="272" y="8">
+                  160
+                </text>
+              </g>
+            </g>
+          )}
+          {variants.includes('weathered') && (
+            <g data-style="weathered">
+              <defs>
+                <pattern
+                  id="brain-scan"
+                  width="4"
+                  height="3"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path d="M0 1.5H4" />
+                </pattern>
+              </defs>
+              <rect
+                class="scan"
+                width="320"
+                height="240"
+                fill="url(#brain-scan)"
+              />
+            </g>
+          )}
+          {variants.includes('ledger') && (
+            <g data-style="ledger">
+              <g class="ticks">
+                <path d={RULER} />
+                <path class="long" d={RULER} />
+              </g>
+              <g class="outline outline-echo">
+                {OUTLINE.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+              <g class="margin">
+                <text x="6" y="12">
+                  07.14
+                </text>
+                <text x="276" y="232">
+                  No. 0042
+                </text>
+                <rect x="308" y="226" width="6" height="6" />
+              </g>
+            </g>
+          )}
           <g class="outline">
             {OUTLINE.map((d) => (
               <path d={d} />
             ))}
           </g>
           <g class="folds">
-            <path d="M152 32C160 60 146 84 152 108M118 130C160 112 202 118 232 146M98 44C90 70 98 92 88 116M214 40C206 62 222 80 212 100" />
+            <path d="M172 32C180 56 168 80 182 106M248 136C222 126 190 130 158 146M86 48C80 72 88 92 76 122" />
           </g>
-          <g class="edges">
-            {brain.edges.map(([from, to]) => (
-              <line
-                data-from={from}
-                data-to={to}
-                x1={brain.nodes[from].x}
-                y1={brain.nodes[from].y}
-                x2={brain.nodes[to].x}
-                y2={brain.nodes[to].y}
-              />
-            ))}
-          </g>
-          {plan && (
-            <g class="firing">
-              {plan.firings.map((f) => (
-                <line
-                  class="pulse"
-                  data-lane={f.lane}
-                  pathLength="100"
-                  x1={brain.nodes[f.from].x}
-                  y1={brain.nodes[f.from].y}
-                  x2={brain.nodes[f.to].x}
-                  y2={brain.nodes[f.to].y}
-                  style={`--delay: ${f.delay}s`}
+          {variants.map((variant) => (
+            <g class="edges" data-style={variant}>
+              {brain.edges.map(([from, to], i) => (
+                <path
+                  data-from={from}
+                  data-to={to}
+                  d={edgePath(
+                    variant,
+                    brain.nodes[from],
+                    brain.nodes[to],
+                    i % 2 === 1,
+                  )}
                 />
               ))}
             </g>
-          )}
+          ))}
+          {plan &&
+            variants.map((variant) => (
+              <g class="firing" data-style={variant}>
+                {plan.firings.map((f) => (
+                  <path
+                    class="pulse"
+                    data-lane={f.lane}
+                    pathLength="100"
+                    d={edgePath(
+                      variant,
+                      brain.nodes[f.from],
+                      brain.nodes[f.to],
+                      // A pulse that runs backwards flips the bend so that it stays on its edge.
+                      (f.edge % 2 === 1) !==
+                        (f.from !== brain.edges[f.edge][0]),
+                    )}
+                    style={`--delay: ${f.delay}s`}
+                  />
+                ))}
+              </g>
+            ))}
         </svg>
       )
     }
@@ -193,6 +298,18 @@ const points = items.map((_, i): [number, number] => [
 
 <script>
   import { initScrollSpy } from '../lib/scroll-spy';
+
+  // Dev server only: ?brain=ledger|blueprint|weathered picks one of the presets drawn there and is remembered for the
+  // session. A build draws one preset and this block is removed from it.
+  if (import.meta.env.DEV) {
+    const wanted = new URLSearchParams(location.search).get('brain');
+    if (wanted) sessionStorage.setItem('brain', wanted);
+    const style = sessionStorage.getItem('brain');
+    if (style && ['ledger', 'blueprint', 'weathered'].includes(style))
+      document
+        .querySelectorAll<HTMLElement>('[data-brain-style]')
+        .forEach((nav) => (nav.dataset.brainStyle = style));
+  }
 
   document
     .querySelectorAll<HTMLElement>('[data-spy]')

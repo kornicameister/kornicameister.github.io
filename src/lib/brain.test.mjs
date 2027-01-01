@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOME, layoutBrain } from './brain.ts';
+import { HOME, edgePath, layoutBrain, parseBrainStyle } from './brain.ts';
 
 const section = (id, label) => ({ id, label, href: `#${id}`, kind: 'section' });
 const ME_ITEMS = [
@@ -65,4 +65,45 @@ test('a node without a spot fails the build', () => {
     () => layoutBrain('me', [HOME, section('work', 'Work')]),
     /work/,
   );
+});
+
+const A = { x: 10, y: 10 };
+
+test('ledger edges use horizontal and vertical runs only', () => {
+  assert.equal(
+    edgePath('ledger', A, { x: 110, y: 50 }),
+    'M10 10L60 10L60 50L110 50',
+  );
+  assert.equal(
+    edgePath('ledger', A, { x: 30, y: 90 }),
+    'M10 10L10 50L30 50L30 90',
+  );
+});
+
+test('blueprint edges have one 45 degree run and one straight run', () => {
+  assert.equal(
+    edgePath('blueprint', A, { x: 110, y: 50 }),
+    'M10 10L50 50L110 50',
+  );
+  assert.equal(
+    edgePath('blueprint', A, { x: 110, y: 50 }, true),
+    'M10 10L70 10L110 50',
+  );
+});
+
+test('a reversed blueprint edge with the flip inverted follows the same route', () => {
+  const to = { x: 110, y: 50 };
+  assert.equal(edgePath('blueprint', A, to), 'M10 10L50 50L110 50');
+  assert.equal(edgePath('blueprint', to, A, true), 'M110 50L50 50L10 10');
+});
+
+test('weathered edges and aligned points are straight lines', () => {
+  assert.equal(edgePath('weathered', A, { x: 70, y: 40 }), 'M10 10L70 40');
+  assert.equal(edgePath('ledger', A, { x: 10, y: 90 }), 'M10 10L10 90');
+  assert.equal(edgePath('blueprint', A, { x: 50, y: 50 }), 'M10 10L50 50');
+});
+
+test('an unknown style name is rejected', () => {
+  assert.equal(parseBrainStyle('blueprint'), 'blueprint');
+  assert.throws(() => parseBrainStyle('circuit'), /BRAIN_STYLE/);
 });
