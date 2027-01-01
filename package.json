@@ -21,6 +21,7 @@
     "bootstrap": "pnpm install --frozen-lockfile && pnpm run skills:restore"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/rss": "4.0.20",
     "astro": "7.5.8"
   },

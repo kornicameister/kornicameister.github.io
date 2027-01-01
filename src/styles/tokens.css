@@ -12,7 +12,7 @@
   /* Gold is decoration only on light (2.37:1 on paper); on dark it may carry labels (6.9:1). */
   --color-gold: #c19a63;
 
-  --font-text: 'Site Text', ui-serif, serif;
+  --font-text: 'Site Text', 'Site Text Fallback', ui-serif, serif;
   --font-code: 'Site Mono', ui-monospace, monospace;
   /* Fluid scale (Utopia-style): one clamp() per step, no breakpoints. */
   --text-small: 0.88em;
@@ -25,6 +25,16 @@
   --leading-body: 1.6;
   --leading-heading: 1.15;
   --leading-code: 1.5;
+  /* Reading text (blog posts, .prose). Two presets below; the chosen one is set by TYPE_PRESET in site.config.mjs
+     and can be switched live in DevTools: <html data-type="steady"> or "open". Details: docs/typography.md. */
+  --prose-size: var(--text-body);
+  --prose-leading: 1.6;
+  --prose-flow: 1.1em;
+  --prose-measure: 57ch;
+  --prose-h2: clamp(1.4rem, 1.25rem + 0.75vw, 1.85rem);
+  --prose-h3: clamp(1.18rem, 1.1rem + 0.4vw, 1.4rem);
+  --prose-h4: 1em;
+  --prose-lede: clamp(1.15rem, 1.08rem + 0.35vw, 1.35rem);
   --weight-regular: 400;
   --weight-strong: 700;
 
@@ -61,6 +71,33 @@
   --strip-h: 2.75rem;
   /* Where a scrolled-to section lands: under the header, and under the section strip where there is one. */
   --anchor-offset: calc(var(--header-stick) + var(--strip-h) + var(--space-4));
+}
+
+/* Preset "steady": the current body size, a little tighter. */
+:root[data-type='steady'] {
+  --prose-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --prose-leading: 1.6;
+  --prose-flow: 1.1em;
+  --prose-measure: 57ch;
+}
+
+/* Preset "open": larger text, more air between lines and paragraphs, a shorter line. */
+:root[data-type='open'] {
+  --prose-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --prose-leading: 1.72;
+  --prose-flow: 1.35em;
+  --prose-measure: 56ch;
+  --prose-h2: clamp(1.5rem, 1.3rem + 0.95vw, 2.05rem);
+  --prose-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.55rem);
+}
+
+/* From 76 rem (the brain layout) running text fills the wide column, both presets. Below that the column is
+   46 rem and the presets' measure applies. */
+@media (min-width: 76rem) {
+  :root,
+  :root[data-type] {
+    --prose-measure: var(--content-max-wide);
+  }
 }
 
 @media (prefers-color-scheme: dark) {

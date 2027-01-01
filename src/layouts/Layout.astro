@@ -3,6 +3,8 @@ import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/background.css';
 import '../styles/global.css';
+import '../styles/code.css';
+import '../styles/prose.css';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
 import { loadProfile } from '../lib/profile';
@@ -17,7 +19,13 @@ import {
   type NavItem,
   type PageKey,
 } from '../lib/brain';
-import { BACKGROUND, BRAIN_FX, NAV_LAYOUT, SITE } from '../../site.config.mjs';
+import {
+  BACKGROUND,
+  BRAIN_FX,
+  NAV_LAYOUT,
+  SITE,
+  TYPE_PRESET,
+} from '../../site.config.mjs';
 
 interface Props {
   title: string;
@@ -70,7 +78,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
 ---
 
 <!doctype html>
-<html lang="en" data-bg={BACKGROUND}>
+<html lang="en" data-bg={BACKGROUND} data-type={TYPE_PRESET}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
