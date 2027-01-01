@@ -1,0 +1,143 @@
+---
+import BrainArt from './BrainArt.astro';
+import { neighbours, planFiring } from '../lib/brain';
+import type { Brain, BrainFx } from '../lib/brain';
+import type { SiteMapModel } from '../lib/site-map';
+import { CV_HASH_LOAD, CV_HISTORY_MODE } from '../../site.config.mjs';
+
+interface Props {
+  /** The nodes (src/lib/site-map.ts): the four pages, and the sections of the current page. */
+  model: SiteMapModel;
+  /** Their positions (layoutMap in src/lib/brain.ts). */
+  brain: Brain;
+  /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
+  fx?: BrainFx;
+  /** How the section in view is found: the journey or the scroll spy on /me ('spy'), the CV navigation on /cv ('cv'). */
+  behaviour?: 'spy' | 'cv';
+}
+
+const { model, brain, fx = 'off', behaviour } = Astro.props;
+const page = model.current;
+const plan = fx === 'full' ? planFiring(brain) : undefined;
+const hub = page === 'home';
+const index = new Map(brain.nodes.map((node, i) => [node.id, i]));
+const nodeStyle = (id: string): string => {
+  const node = brain.nodes[index.get(id) ?? 0];
+  return `--x: ${(node.x / 3.2).toFixed(3)}%; --y: ${(node.y / 2.4).toFixed(3)}%`;
+};
+---
+
+<div
+  class:list={['map', { 'map--hub': hub, 'map--dock': !hub }]}
+  data-map
+  data-hub={hub ? '' : undefined}
+  data-page={page}
+  data-behaviour={behaviour}
+  data-history={behaviour === 'cv' ? CV_HISTORY_MODE : undefined}
+  data-hash={behaviour === 'cv' ? CV_HASH_LOAD : undefined}
+  data-fx={fx !== 'off' ? fx : undefined}
+>
+  {
+    !hub && (
+      <div class="map-bar">
+        <button
+          class="map-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-map"
+          hidden
+        >
+          Map
+        </button>
+        <nav class="map-chips" aria-label="Sections of this page">
+          <ol>
+            {model.sections.map((section) => (
+              <li>
+                <a href={section.href} data-section={section.id}>
+                  {section.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    )
+  }
+  <nav class="map-nav" id="site-map" aria-label="Site map">
+    <div class="map-canvas">
+      <BrainArt brain={brain} fx={fx} tethers />
+      <ul class="map-pages">
+        {
+          model.pages.map((item) => (
+            <li
+              data-kind="page"
+              data-n={neighbours(brain, index.get(item.id) ?? 0).join(' ')}
+              data-side={brain.nodes[index.get(item.id) ?? 0].side}
+              style={nodeStyle(item.id)}
+            >
+              <a
+                href={item.href}
+                data-i={index.get(item.id)}
+                aria-current={item.current ? 'page' : undefined}
+              >
+                <span class="dot" aria-hidden="true">
+                  {plan?.firings
+                    .filter((f) => f.to === index.get(item.id))
+                    .map((f) => (
+                      <span
+                        class="flash"
+                        data-lane={f.lane}
+                        style={`--delay: ${f.delay}s`}
+                      />
+                    ))}
+                </span>
+                <span class="text">{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        model.sections.length > 0 && (
+          <ol class="map-sections">
+            {model.sections.map((item) => (
+              <li
+                data-kind="section"
+                data-n={neighbours(brain, index.get(item.id) ?? 0).join(' ')}
+                data-side={brain.nodes[index.get(item.id) ?? 0].side}
+                style={nodeStyle(item.id)}
+              >
+                <a
+                  href={item.href}
+                  data-section={item.id}
+                  data-i={index.get(item.id)}
+                >
+                  <span class="dot" aria-hidden="true">
+                    {plan?.firings
+                      .filter((f) => f.to === index.get(item.id))
+                      .map((f) => (
+                        <span
+                          class="flash"
+                          data-lane={f.lane}
+                          style={`--delay: ${f.delay}s`}
+                        />
+                      ))}
+                  </span>
+                  <span class="text">{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+  </nav>
+</div>
+
+<script>
+  import { initMap } from '../lib/map-init';
+
+  document
+    .querySelectorAll<HTMLElement>('[data-map]')
+    .forEach((root) => initMap(root));
+</script>

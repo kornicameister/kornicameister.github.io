@@ -5,13 +5,11 @@ export const SITE = 'https://kornicameister.github.io';
 // (space-separated, empty string for none). See docs/assets.md.
 export const BACKGROUND = 'grain vignette';
 
-// /cv behaviour switches. Defaults differ from the original CV site in these three places
+// /cv behaviour switches. Defaults differ from the original CV site in these two places
 // (see docs/cv-behaviour.md); flip a value to get the original behaviour back.
-// 1. Phones: a sticky section strip (true) instead of no navigation (false).
-export const CV_MOBILE_STRIP = true;
-// 2. While scrolling, rewrite the current history entry ('replace') or add one per section ('push').
+// 1. While scrolling, rewrite the current history entry ('replace') or add one per section ('push').
 export const CV_HISTORY_MODE = 'replace';
-// 3. Hash on load: scroll once, deterministically ('deterministic') or after 100 ms, smoothly ('legacy').
+// 2. Hash on load: scroll once, deterministically ('deterministic') or after 100 ms, smoothly ('legacy').
 export const CV_HASH_LOAD = 'deterministic';
 
 // Optional section on /me. Off: it does not render and its navigation item and graph node disappear.

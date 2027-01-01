@@ -1,18 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import type { NavItem } from '../lib/brain';
-
-const items: NavItem[] = [
-  { id: 'me', label: 'Me', href: '/me/', kind: 'page' },
-  { id: 'cv', label: 'CV', href: '/cv/', kind: 'page' },
-  { id: 'blog', label: 'Blog', href: '/blog/', kind: 'page' },
-];
 ---
 
 <Layout
   title="Tomasz Trębski"
   description="Personal site of Tomasz Trębski: about me, my CV and my blog."
   path="/"
-  brain="landing"
-  items={items}
+  map="home"
 />

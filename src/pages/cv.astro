@@ -3,11 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import { Picture } from 'astro:assets';
 import '../styles/cv.css';
-import CvNav from '../components/CvNav.astro';
-import { CV_MOBILE_STRIP, NAV_LAYOUT } from '../../site.config.mjs';
 import { categoryLabel, dateRange, loadCv, loadCvMeta } from '../lib/cv';
-import type { NavItem } from '../lib/brain';
-import type { SectionLink } from '../lib/sections';
 
 const cv = loadCv();
 const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
@@ -29,19 +25,6 @@ const portraits = import.meta.glob<{ default: ImageMetadata }>(
 const portrait = portraits['../assets/cv-profile.png']?.default;
 const portraitAlt = portraits['../assets/cv-avatar-dev.png']?.default;
 const portraitSizes = '(min-width: 40.0625rem) 200px, 150px';
-
-const sections: SectionLink[] = [
-  { id: 'experience', label: 'Experience' },
-  { id: 'certs', label: 'Certifications' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
-];
-const items: NavItem[] = sections.map(({ id, label }) => ({
-  id,
-  label,
-  href: `#${id}`,
-  kind: 'section',
-}));
 ---
 
 <Layout
@@ -49,13 +32,10 @@ const items: NavItem[] = sections.map(({ id, label }) => ({
   description={`The CV of ${name}.`}
   path="/cv/"
   noindex
-  brain={NAV_LAYOUT === 'brain-left' ? 'cv' : undefined}
-  items={items}
-  wideOnly
+  map="cv"
+  mapBehaviour="cv"
   wide
 >
-  <CvNav slot="nav" items={sections} strip={CV_MOBILE_STRIP} />
-
   <Hero slot="hero" id="hero" full>
     <div class="cv-hero">
       {

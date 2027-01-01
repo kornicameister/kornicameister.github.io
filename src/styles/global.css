@@ -748,7 +748,7 @@ samp {
    Look: stacked contours with tapered, partly broken strokes, ruled lines, open hexagons and triangles, lowercase
    labels with a depth prefix. */
 .spy--brain,
-.spy--landing {
+.map {
   /* Lines */
   --brain-line: var(--ornament);
   --brain-line-width: 0.9;
@@ -961,26 +961,6 @@ samp {
     color: var(--color-text);
   }
 
-  .spy--brain .outline path,
-  .spy--brain .folds path {
-    stroke: var(--brain-line);
-    stroke-width: var(--brain-line-width);
-    stroke-linecap: round;
-  }
-
-  .spy--brain .folds path {
-    opacity: var(--brain-fold-opacity);
-  }
-
-  .spy--brain .edges path {
-    stroke: var(--brain-edge);
-    stroke-width: var(--brain-edge-width);
-    opacity: var(--brain-edge-opacity);
-    transition:
-      stroke var(--motion-duration) var(--motion-easing),
-      opacity var(--motion-duration) var(--motion-easing);
-  }
-
   /* Node shapes: a section of this page is a ring, another page is a diamond, the home neuron a ring with a
      centre. The shape (not only the colour) tells them apart. */
   .spy--brain a[aria-current='page'] .dot::before {
@@ -1025,80 +1005,12 @@ samp {
   }
 
   /* Drawing layers. */
-  .spy--brain .edges path {
-    fill: none;
-    stroke-dasharray: var(--brain-edge-dash);
-    stroke-linecap: var(--brain-edge-cap);
-    stroke-linejoin: miter;
-  }
-
-  .spy--brain .ticks path {
-    stroke: var(--brain-line);
-    stroke-width: 5;
-    stroke-dasharray: 0.6 6.4;
-    opacity: var(--brain-tick-opacity);
-    fill: none;
-  }
-
-  .spy--brain .ticks .long {
-    stroke-width: 9;
-    stroke-dasharray: 0.6 34.4;
-  }
 
   /* Offset contours with tapered ends, rougher and fainter with depth, one of them broken. */
-  .spy--brain .layers path {
-    fill: none;
-    stroke: var(--brain-line);
-    stroke-width: 1;
-    stroke-linecap: butt;
-  }
-
-  .spy--brain .layers .layer-1 {
-    transform: translate(0, 5px);
-    opacity: 0.6;
-    stroke-dasharray: 100 3 60 5 1 2;
-  }
-
-  .spy--brain .layers .layer-2 {
-    transform: translate(0, 10px);
-    opacity: 0.4;
-    stroke-dasharray: 30 2 1 2 20 2 1 4 40 6 10 3;
-  }
-
-  .spy--brain .layers .layer-3 {
-    transform: translate(0, 15px);
-    opacity: 0.25;
-    stroke-dasharray: 1 2 1 2 6 2 1 5 1 2 1 2 12 2;
-  }
-
-  .spy--brain .ruling {
-    opacity: var(--brain-ruling-opacity);
-  }
 
   #brain-ruling path {
     stroke: var(--brain-line);
     stroke-width: 0.5;
-  }
-
-  .spy--brain .depth {
-    color: #060607;
-    opacity: var(--brain-depth-opacity);
-  }
-
-  .spy--brain .lost {
-    fill: none;
-    stroke: var(--brain-ash, var(--color-muted));
-    stroke-width: 0.75;
-    opacity: 0.6;
-  }
-
-  .spy--brain .edges .e-ash {
-    stroke: var(--brain-ash);
-  }
-
-  .spy--brain .edges .e-rust {
-    stroke: var(--brain-rust);
-    stroke-dasharray: 4 2 1 3;
   }
 
   /* A long post title shortens inside the brain; the full title is in the plain list below and in the page. */
@@ -1186,6 +1098,97 @@ samp {
   }
 }
 
+/* Drawing layers shared by the side brain of the blog and the map (svg only, so any width). */
+:is(.spy--brain, .map) .outline path,
+:is(.spy--brain, .map) .folds path {
+  stroke: var(--brain-line);
+  stroke-width: var(--brain-line-width);
+  stroke-linecap: round;
+}
+
+:is(.spy--brain, .map) .folds path {
+  opacity: var(--brain-fold-opacity);
+}
+
+:is(.spy--brain, .map) .edges path {
+  stroke: var(--brain-edge);
+  stroke-width: var(--brain-edge-width);
+  opacity: var(--brain-edge-opacity);
+  transition:
+    stroke var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing);
+}
+
+:is(.spy--brain, .map) .edges path {
+  fill: none;
+  stroke-dasharray: var(--brain-edge-dash);
+  stroke-linecap: var(--brain-edge-cap);
+  stroke-linejoin: miter;
+}
+
+:is(.spy--brain, .map) .ticks path {
+  stroke: var(--brain-line);
+  stroke-width: 5;
+  stroke-dasharray: 0.6 6.4;
+  opacity: var(--brain-tick-opacity);
+  fill: none;
+}
+
+:is(.spy--brain, .map) .ticks .long {
+  stroke-width: 9;
+  stroke-dasharray: 0.6 34.4;
+}
+
+:is(.spy--brain, .map) .layers path {
+  fill: none;
+  stroke: var(--brain-line);
+  stroke-width: 1;
+  stroke-linecap: butt;
+}
+
+:is(.spy--brain, .map) .layers .layer-1 {
+  transform: translate(0, 5px);
+  opacity: 0.6;
+  stroke-dasharray: 100 3 60 5 1 2;
+}
+
+:is(.spy--brain, .map) .layers .layer-2 {
+  transform: translate(0, 10px);
+  opacity: 0.4;
+  stroke-dasharray: 30 2 1 2 20 2 1 4 40 6 10 3;
+}
+
+:is(.spy--brain, .map) .layers .layer-3 {
+  transform: translate(0, 15px);
+  opacity: 0.25;
+  stroke-dasharray: 1 2 1 2 6 2 1 5 1 2 1 2 12 2;
+}
+
+:is(.spy--brain, .map) .ruling {
+  opacity: var(--brain-ruling-opacity);
+}
+
+:is(.spy--brain, .map) .depth {
+  color: #060607;
+  opacity: var(--brain-depth-opacity);
+}
+
+:is(.spy--brain, .map) .lost {
+  fill: none;
+  stroke: var(--brain-ash, var(--color-muted));
+  stroke-width: 0.75;
+  opacity: 0.6;
+}
+
+:is(.spy--brain, .map) .edges .e-ash {
+  stroke: var(--brain-ash);
+}
+
+:is(.spy--brain, .map) .edges .e-rust {
+  stroke: var(--brain-rust);
+  stroke-dasharray: 4 2 1 3;
+}
+
 /* Plain list below 1100 px: links to other pages are marked with an arrow, sections are not. */
 @media (max-width: 75.99rem) {
   .spy li[data-kind='page'] .text::after,
@@ -1194,20 +1197,13 @@ samp {
   }
 }
 
-.spy--solo,
-.spy--wide-only {
+.spy--solo {
   display: none;
 }
 
 @media (min-width: 76rem) {
-  .spy--solo,
-  .spy--wide-only {
+  .spy--solo {
     display: block;
-  }
-
-  /* /cv: the brain replaces the dot rail on wide screens; the strip and the rail stay below. */
-  .has-brain .cv-nav {
-    display: none;
   }
 }
 
@@ -1230,113 +1226,6 @@ samp {
   line-height: var(--leading-heading);
   letter-spacing: -0.01em;
   text-wrap: balance;
-}
-
-/* Below 1100 px the landing is the quote, a faint brain outline and a plain list of three large links. */
-.spy--landing {
-  grid-column: auto;
-  position: static;
-  width: 100%;
-  max-width: 24rem;
-  border: 0;
-  background: none;
-  font-size: 1rem;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.spy--landing .spy-title {
-  display: none;
-}
-
-.spy--landing .brain-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: none;
-  margin-bottom: var(--space-4);
-}
-
-.spy--landing .outline path,
-.spy--landing .folds path {
-  stroke: var(--brain-line);
-  stroke-width: var(--brain-line-width);
-  stroke-linecap: round;
-}
-
-.spy--landing .folds path {
-  opacity: var(--brain-fold-opacity);
-}
-
-.spy--landing .edges {
-  display: none;
-}
-
-.spy--landing ol {
-  display: grid;
-  gap: var(--space-2);
-  padding: 0;
-  overflow: visible;
-}
-
-.spy--landing li[data-kind='home'] {
-  display: none;
-}
-
-.spy--landing a {
-  justify-content: center;
-  min-height: 3rem;
-  border: var(--border-width) solid var(--rule);
-  box-shadow: none;
-  color: var(--color-text);
-}
-
-.spy--landing a:hover,
-.spy--landing a:focus-visible {
-  border-color: var(--color-accent);
-}
-
-@media (min-width: 76rem) {
-  .spy--landing {
-    max-width: none;
-    width: min(
-      52rem,
-      92vw,
-      calc((100dvh - var(--header-stick) - 17rem) * 4 / 3)
-    );
-    margin-inline: auto;
-  }
-
-  .spy--landing .brain-art {
-    position: absolute;
-    margin: 0;
-  }
-
-  .spy--landing .edges {
-    display: block;
-  }
-
-  .spy--landing li[data-kind='home'] {
-    display: block;
-  }
-
-  .spy--landing .spy-list {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-    width: 100%;
-    min-height: 0;
-  }
-
-  .spy--landing a {
-    border: 0;
-    font-size: 1.125rem;
-  }
-
-  .spy--landing .text {
-    color: var(--color-text);
-  }
 }
 
 /* ---------- Page change: a soft cross-fade between pages (browsers without support ignore the rule) ---------- */

@@ -1,0 +1,136 @@
+---
+import type { Brain, BrainFx } from '../lib/brain';
+import { edgePath, planFiring } from '../lib/brain';
+
+interface Props {
+  brain: Brain;
+  /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
+  fx?: BrainFx;
+  /** Draw an edge that reaches a page node as the tether of the map (dashed), not as an ordinary edge. */
+  tethers?: boolean;
+}
+
+const { brain, fx = 'off', tethers = false } = Astro.props;
+const plan = fx === 'full' ? planFiring(brain) : undefined;
+// A lateral view, facing right: the cerebrum (frontal pole right, occipital pole left, a temporal lobe below the
+// lateral sulcus), the cerebellum tucked under the back, the brainstem leaning down and back.
+const OUTLINE = [
+  'M30 118C24 72 66 36 130 30C190 24 252 34 282 70C304 92 304 124 288 140C278 150 260 154 246 152C250 172 238 190 212 188C186 188 160 182 146 168C118 160 62 158 40 140C32 133 30 126 30 118Z',
+  'M60 160C50 184 84 202 120 198C142 194 154 184 150 170',
+  'M152 176C160 196 160 214 152 236M190 178C184 198 182 216 176 236',
+];
+// Ruled segments and drops instead of sulci.
+const FOLDS = [
+  'M88 72H136M120 96H192M72 120H128M200 120H256M96 144H152M192 144H240',
+  'M172 36V60M136 72V96M192 96V120',
+  'M72 176H120M80 188H132',
+];
+// Old edges are ash, some are corroded (tokens --brain-ash and --brain-rust).
+const edgeClass = (i: number): string | undefined =>
+  i % 3 === 2 ? 'e-rust' : i % 2 === 1 ? 'e-ash' : undefined;
+---
+
+<svg
+  class="brain-art"
+  viewBox="0 0 320 240"
+  aria-hidden="true"
+  focusable="false"
+>
+  <>
+    <defs>
+      <linearGradient id="brain-taper">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0"></stop>
+        <stop offset="0.18" stop-color="currentColor"></stop>
+        <stop offset="0.82" stop-color="currentColor"></stop>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id="brain-depth" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="currentColor"></stop>
+      </linearGradient>
+      <pattern
+        id="brain-ruling"
+        width="320"
+        height="24"
+        patternUnits="userSpaceOnUse"
+      >
+        <path d="M0 0.5H320"></path>
+      </pattern>
+    </defs>
+    <rect class="depth" width="320" height="240" fill="url(#brain-depth)"
+    ></rect>
+    <rect class="ruling" width="320" height="240" fill="url(#brain-ruling)"
+    ></rect>
+    <g class="layers">
+      <path class="layer-3" d={OUTLINE[0]}></path>
+      <path class="layer-2" d={OUTLINE[0]}></path>
+      <path class="layer-1" d={OUTLINE[0]}></path>
+    </g>
+    <g class="ticks">
+      <path d="M8 30V230"></path>
+      <path class="long" d="M8 30V230"></path>
+    </g>
+    <g class="margin">
+      <text x="14" y="34"> 0.0 </text>
+      <text x="14" y="130"> 1.2 </text>
+      <text x="14" y="226"> 2.4 </text>
+    </g>
+    <g class="lost">
+      <rect x="276" y="164" width="8" height="8"></rect>
+      <path d="M277 165L283 171M283 165L277 171"></path>
+    </g>
+    {
+      fx !== 'off' && (
+        <g class="outline-glow">
+          {OUTLINE.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+      )
+    }
+    <g class="outline">
+      {OUTLINE.map((d) => <path d={d} />)}
+    </g>
+    <g class="folds">
+      {FOLDS.map((d) => <path d={d} />)}
+    </g>
+    <g class="edges">
+      {
+        brain.edges.map(([from, to], i) => (
+          <path
+            data-from={from}
+            data-to={to}
+            class={
+              tethers &&
+              (brain.nodes[from].kind === 'page' ||
+                brain.nodes[to].kind === 'page')
+                ? 'tether'
+                : edgeClass(i)
+            }
+            d={edgePath(brain.nodes[from], brain.nodes[to], i % 2 === 1)}
+          />
+        ))
+      }
+    </g>
+    {
+      plan && (
+        <g class="firing">
+          {plan.firings.map((f) => (
+            <path
+              class="pulse"
+              data-lane={f.lane}
+              pathLength="100"
+              d={edgePath(
+                brain.nodes[f.from],
+                brain.nodes[f.to],
+                // A pulse that runs backwards flips the bend so that it stays on its edge.
+                (f.edge % 2 === 1) !== (f.from !== brain.edges[f.edge][0]),
+              )}
+              style={`--delay: ${f.delay}s`}
+            />
+          ))}
+        </g>
+      )
+    }
+  </>
+</svg>

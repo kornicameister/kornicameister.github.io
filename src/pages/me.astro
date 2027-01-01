@@ -3,34 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import { ME_JOURNEY, SHOW_CONSULTING } from '../../site.config.mjs';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import { loadProfile } from '../lib/profile';
-import type { NavItem } from '../lib/brain';
 
 const profile = loadProfile();
-
-const section = (id: string, label: string): NavItem => ({
-  id,
-  label,
-  href: `#${id}`,
-  kind: 'section',
-});
-const items: NavItem[] = [
-  section('human', 'Human'),
-  section('code', 'Code'),
-  section('proud', 'Proud'),
-  section('focus', 'Focus'),
-  ...(SHOW_CONSULTING ? [section('consulting', 'Consulting')] : []),
-  section('blog', 'Blog'),
-  section('contact', 'Contact'),
-];
 ---
 
 <Layout
   title="Tomasz Trębski"
   description="Personal site of Tomasz Trębski. Python, TypeScript and AWS: agentic AI systems, serverless architectures and infrastructure as code."
   path="/me/"
-  brain="me"
-  items={items}
-  graph
+  map="me"
+  mapBehaviour="spy"
   journey={ME_JOURNEY}
 >
   <section class="section" id="human" aria-labelledby="human-title">

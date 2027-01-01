@@ -5,8 +5,10 @@ import '../styles/background.css';
 import '../styles/global.css';
 import '../styles/code.css';
 import '../styles/prose.css';
+import '../styles/map.css';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
+import SiteMap from '../components/SiteMap.astro';
 import { loadProfile } from '../lib/profile';
 import icons from '../lib/icons.generated.json';
 import {
@@ -16,13 +18,16 @@ import {
   parseBrainFx,
   planFiring,
   layoutBrain,
+  layoutMap,
   type NavItem,
   type PageKey,
 } from '../lib/brain';
+import { buildSiteMap, type PageId } from '../lib/site-map';
 import {
   BACKGROUND,
   BRAIN_FX,
   NAV_LAYOUT,
+  SHOW_CONSULTING,
   SITE,
   TYPE_PRESET,
 } from '../../site.config.mjs';
@@ -33,16 +38,16 @@ interface Props {
   /** Path of the page, with leading and trailing slash, e.g. "/me/". */
   path: string;
   noindex?: boolean;
-  /** Which brain this page draws (see src/lib/brain.ts). Leave out for pages without one. */
+  /** Which side brain this page draws (the blog, see src/lib/brain.ts). Leave out for pages without one. */
   brain?: PageKey;
-  /** The links of the page navigation after the home neuron: sections of this page or other pages. */
+  /** The links of the side brain after the home neuron: posts, or the headings of a post. */
   items?: NavItem[];
+  /** The page has the site map (src/components/SiteMap.astro): two levels, the pages and the sections of this page. */
+  map?: Exclude<PageId, 'blog'>;
+  /** How the section in view is found on a map page: the journey or scroll spy ('spy'), or the CV navigation ('cv'). */
+  mapBehaviour?: 'spy' | 'cv';
   /** A wider body column, for pages with card grids. */
   wide?: boolean;
-  /** Show the node graph beside the section navigation (NAV_LAYOUT = 'rail'). */
-  graph?: boolean;
-  /** The page has its own strip below 1100 px; show this navigation on wide screens only. */
-  wideOnly?: boolean;
   /** Mark the body as a journey (one section at a time, see src/lib/journey.ts). */
   journey?: boolean;
 }
@@ -54,23 +59,41 @@ const {
   noindex = false,
   brain: brainPage,
   items = [],
+  map: mapPage,
+  mapBehaviour,
   wide = false,
-  graph = false,
-  wideOnly = false,
   journey = false,
 } = Astro.props;
 const profile = loadProfile();
 // One h1 per page: on /me the header quote is the h1 (the page has no other title); elsewhere the page title is the h1.
 const quoteIsH1 = path === '/me/';
 const Quote = quoteIsH1 ? 'h1' : 'p';
-const landing = brainPage === 'landing';
+const landing = mapPage === 'home';
 const navItems: NavItem[] = brainPage ? [HOME, ...items] : [];
-// The landing page draws its own large brain in the page; every other page gets the rail grid.
-const hasRail = brainPage !== undefined && !landing;
+// The side brain of the blog uses the rail grid; the map is an overlay and leaves the column centred.
+const hasRail = brainPage !== undefined;
 const useBrain = brainPage !== undefined && NAV_LAYOUT === 'brain-left';
 const brain = useBrain ? layoutBrain(brainPage, navItems) : undefined;
 const fx = parseBrainFx(BRAIN_FX);
 const fxCss = brain && fx === 'full' ? brainFxCss(planFiring(brain)) : '';
+const siteMap = mapPage
+  ? buildSiteMap(mapPage, { consulting: SHOW_CONSULTING })
+  : undefined;
+const mapBrain =
+  mapPage && siteMap
+    ? layoutMap(
+        mapPage,
+        [...siteMap.pages, ...siteMap.sections].map(
+          ({ id, label, href, kind }): NavItem => ({ id, label, href, kind }),
+        ),
+      )
+    : undefined;
+const mapCss = mapBrain
+  ? brainHoverCss(mapBrain, { scope: '.map', minWidth: null }) +
+    (fx === 'full'
+      ? brainFxCss(planFiring(mapBrain), { scope: '.map', minWidth: null })
+      : '')
+  : '';
 const canonical = new URL(path, SITE).href;
 const nav = [
   { href: '/me/', label: 'Me' },
@@ -105,7 +128,13 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
     <link rel="icon" href={icons.png32} type="image/png" sizes="32x32" />
     <link rel="icon" href={icons.ico} sizes="16x16 32x32" />
     <link rel="apple-touch-icon" href={icons.apple} />
-    {brain && <style set:html={brainHoverCss(brain) + fxCss} />}
+    {
+      (brain || mapBrain) && (
+        <style
+          set:html={(brain ? brainHoverCss(brain) + fxCss : '') + mapCss}
+        />
+      )
+    }
     <link
       rel="preload"
       href="/fonts/site-text-regular.woff2"
@@ -123,7 +152,11 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
   </head>
   <body
     id="top"
-    class:list={{ 'has-rail': hasRail, 'has-brain': hasRail && useBrain }}
+    class:list={{
+      'has-rail': hasRail,
+      'has-brain': hasRail && useBrain,
+      'has-map': mapPage !== undefined && !landing,
+    }}
   >
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
@@ -159,13 +192,16 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
         <slot name="nav" />
         {
           hasRail && (
-            <ScrollSpyNav
-              items={navItems}
-              graph={graph}
-              brain={brain}
+            <ScrollSpyNav items={navItems} brain={brain} fx={fx} path={path} />
+          )
+        }
+        {
+          siteMap && mapBrain && !landing && (
+            <SiteMap
+              model={siteMap}
+              brain={mapBrain}
               fx={fx}
-              wideOnly={wideOnly}
-              path={path}
+              behaviour={mapBehaviour}
             />
           )
         }
@@ -174,13 +210,9 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
           landing ? (
             <div class="landing">
               <h1 class="landing-quote">{profile.quote}</h1>
-              <ScrollSpyNav
-                items={navItems}
-                brain={brain}
-                fx={fx}
-                landing
-                path={path}
-              />
+              {siteMap && mapBrain && (
+                <SiteMap model={siteMap} brain={mapBrain} fx={fx} />
+              )}
             </div>
           ) : (
             <div class="body" data-journey={journey ? '' : undefined}>

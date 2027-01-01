@@ -283,6 +283,7 @@
   body::after,
   .skip,
   .spy,
+  .map,
   .main-nav,
   .bar-sub,
   .site-footer .links {

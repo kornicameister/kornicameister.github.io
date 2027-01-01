@@ -20,7 +20,7 @@ export interface BrainNode extends Spot {
   kind: NodeKind;
 }
 
-export type PageKey = 'landing' | 'me' | 'cv' | 'blog' | 'post';
+export type PageKey = 'blog' | 'post';
 
 /** What a page hands over: the nodes without positions. Positions come from this file. */
 export interface NavItem {
@@ -51,25 +51,38 @@ interface FixedLayout {
   edges: [string, string][];
 }
 
-const FIXED: Record<'landing' | 'me' | 'cv', FixedLayout> = {
-  landing: {
-    spots: {
-      home: { x: 160, y: 40, side: 'right' },
-      me: { x: 84, y: 112, side: 'right' },
-      cv: { x: 236, y: 112, side: 'left' },
-      blog: { x: 160, y: 186, side: 'right' },
-    },
-    edges: [
-      ['home', 'me'],
-      ['home', 'cv'],
-      ['me', 'blog'],
-      ['cv', 'blog'],
-      ['me', 'cv'],
-    ],
+/** Pages with a map (src/lib/site-map.ts): the large hub on Home, a compact map with sections on /me and /cv. */
+export type MapPageKey = 'home' | 'me' | 'cv';
+
+/** The four page nodes sit at the corners of the compact map and keep their place on every page that has sections. */
+const PAGE_SPOTS: Record<string, Spot> = {
+  'page-home': { x: 44, y: 40, side: 'right' },
+  'page-me': { x: 276, y: 40, side: 'left' },
+  'page-cv': { x: 276, y: 200, side: 'left' },
+  'page-blog': { x: 44, y: 200, side: 'right' },
+};
+
+/** The hub on Home: the same four pages, large and in the middle of the brain, all linked to each other. */
+const HUB: FixedLayout = {
+  spots: {
+    'page-home': { x: 160, y: 40, side: 'right' },
+    'page-me': { x: 84, y: 112, side: 'right' },
+    'page-cv': { x: 236, y: 112, side: 'left' },
+    'page-blog': { x: 160, y: 186, side: 'right' },
   },
+  edges: [
+    ['page-home', 'page-me'],
+    ['page-home', 'page-cv'],
+    ['page-me', 'page-blog'],
+    ['page-cv', 'page-blog'],
+    ['page-me', 'page-cv'],
+  ],
+};
+
+/** Sections of a page: spots inside the brain and the edges between them. The first section is tethered to the page node. */
+const SECTION_LAYOUT: Record<'me' | 'cv', FixedLayout> = {
   me: {
     spots: {
-      home: HOME_SPOT,
       human: { x: 256, y: 104, side: 'left' },
       code: { x: 160, y: 66, side: 'right' },
       proud: { x: 112, y: 152, side: 'right' },
@@ -79,8 +92,6 @@ const FIXED: Record<'landing' | 'me' | 'cv', FixedLayout> = {
       contact: { x: 164, y: 216, side: 'right' },
     },
     edges: [
-      ['home', 'code'],
-      ['home', 'blog'],
       ['human', 'code'],
       ['code', 'proud'],
       ['code', 'focus'],
@@ -95,15 +106,12 @@ const FIXED: Record<'landing' | 'me' | 'cv', FixedLayout> = {
   },
   cv: {
     spots: {
-      home: HOME_SPOT,
       experience: { x: 224, y: 92, side: 'left' },
       certs: { x: 92, y: 118, side: 'right' },
       skills: { x: 196, y: 164, side: 'right' },
       education: { x: 142, y: 214, side: 'right' },
     },
     edges: [
-      ['home', 'experience'],
-      ['home', 'certs'],
       ['experience', 'certs'],
       ['experience', 'skills'],
       ['certs', 'skills'],
@@ -142,23 +150,49 @@ const SLOT_EDGES: [number, number][] = [
   [6, 7],
 ];
 
-/** Positions for a fixed page. A missing spot is a mistake in this file, so it throws at build time. */
-function fixedBrain(page: 'landing' | 'me' | 'cv', items: NavItem[]): Brain {
-  const { spots, edges } = FIXED[page];
-  const nodes = items.map((item): BrainNode => {
-    const spot = spots[item.id];
-    if (!spot) throw new Error(`No brain spot for "${item.id}" on "${page}"`);
-    return { ...item, ...spot };
-  });
+function connect(
+  nodes: BrainNode[],
+  edges: [string, string][],
+): [number, number][] {
   const index = new Map(nodes.map((node, i) => [node.id, i]));
-  return {
+  return edges.flatMap(([a, b]) => {
+    const from = index.get(a);
+    const to = index.get(b);
+    return from === undefined || to === undefined ? [] : [[from, to]];
+  });
+}
+
+function spotFor(spots: Record<string, Spot>, id: string, page: string): Spot {
+  const spot = spots[id];
+  if (!spot) throw new Error(`No brain spot for "${id}" on "${page}"`);
+  return spot;
+}
+
+/**
+ * Positions for the map of Home, /me or /cv. `items` are the four page nodes first, then the sections of the page
+ * (`buildSiteMap`). A node without a spot, or a page without a map, throws at build time.
+ * On /me and /cv the current page node is tethered to the first section, so the sections read as its expansion.
+ */
+export function layoutMap(page: string, items: NavItem[]): Brain {
+  if (page !== 'home' && page !== 'me' && page !== 'cv')
+    throw new Error(`No brain map for "${page}"`);
+  const sections = page === 'home' ? undefined : SECTION_LAYOUT[page];
+  const spots =
+    page === 'home' ? HUB.spots : { ...PAGE_SPOTS, ...sections?.spots };
+  const nodes = items.map((item): BrainNode => ({
+    ...item,
+    ...spotFor(spots, item.id, page),
+  }));
+  const edges = connect(
     nodes,
-    edges: edges.flatMap(([a, b]) => {
-      const from = index.get(a);
-      const to = index.get(b);
-      return from === undefined || to === undefined ? [] : [[from, to]];
-    }),
-  };
+    page === 'home' ? HUB.edges : (sections?.edges ?? []),
+  );
+  if (page !== 'home') {
+    const from = nodes.findIndex((node) => node.id === `page-${page}`);
+    const to = nodes.findIndex((node) => node.kind === 'section');
+    if (from !== -1 && to !== -1) edges.push([from, to]);
+  }
+  return { nodes, edges };
 }
 
 function dynamicBrain(items: NavItem[]): Brain {
@@ -176,13 +210,17 @@ function dynamicBrain(items: NavItem[]): Brain {
 }
 
 /**
- * Positions for a page. `items` starts with the home neuron. Throws when a fixed page lists a node
- * that has no spot. Dynamic pages (blog, post) draw as many items as there are slots.
+ * Positions for the side brain of /blog and a post page. `items` starts with the home neuron; as many items as
+ * there are slots are drawn.
  */
-export function layoutBrain(page: PageKey, items: NavItem[]): Brain {
-  return page === 'blog' || page === 'post'
-    ? dynamicBrain(items)
-    : fixedBrain(page, items);
+export function layoutBrain(_page: 'blog' | 'post', items: NavItem[]): Brain {
+  return dynamicBrain(items);
+}
+
+/** Where generated CSS applies: the root class of the brain and the smallest viewport width (`null`: every width). */
+export interface ScopeOptions {
+  scope?: string;
+  minWidth?: string | null;
 }
 
 /**
@@ -190,16 +228,20 @@ export function layoutBrain(page: PageKey, items: NavItem[]): Brain {
  * (`:has`), generated from the edges of this page so that no script and no per-index rules are kept by hand.
  * Applies on wide screens only, where the brain is drawn.
  */
-export function brainHoverCss(brain: Brain): string {
+export function brainHoverCss(
+  brain: Brain,
+  { scope = '.spy--brain', minWidth = '76rem' }: ScopeOptions = {},
+): string {
   const rules = brain.nodes.map((_, i) => {
-    const on = `.spy--brain:has(a[data-i='${i}']:is(:hover,:focus-visible))`;
+    const on = `${scope}:has(a[data-i='${i}']:is(:hover,:focus-visible))`;
     return [
       `${on} li[data-n~='${i}'] .dot::before{--node:var(--color-accent)}`,
       `${on} a[data-i='${i}'] .dot::before{--node:var(--color-accent);--node-fill:var(--color-accent);--node-mark:var(--color-background);transform:scale(1.35)}`,
       `${on} :is(path[data-from='${i}'],path[data-to='${i}']){stroke:var(--color-accent);opacity:1}`,
     ].join('\n');
   });
-  return `@media (min-width:76rem){\n${rules.join('\n')}\n}`;
+  const body = rules.join('\n');
+  return minWidth ? `@media (min-width:${minWidth}){\n${body}\n}` : body;
 }
 
 interface Point {
@@ -304,7 +346,10 @@ const pct = (seconds: number, cycle: number): string =>
   ((seconds / cycle) * 100).toFixed(3);
 
 /** Keyframes for the pulse and the node flash of every lane in use. Percentages depend on the lane cycle. */
-export function brainFxCss(plan: FiringPlan): string {
+export function brainFxCss(
+  plan: FiringPlan,
+  { scope = '.spy--brain', minWidth = '76rem' }: ScopeOptions = {},
+): string {
   const parts = plan.lanes.flatMap((lane, i) => {
     const travel = pct(PULSE_TRAVEL, lane.cycle);
     const end = pct(PULSE_TRAVEL + FLASH_DURATION, lane.cycle);
@@ -312,11 +357,11 @@ export function brainFxCss(plan: FiringPlan): string {
     return [
       `@keyframes brain-pulse-${i}{0%{stroke-dashoffset:12;opacity:0}4%{opacity:1}${travel}%{stroke-dashoffset:-100;opacity:1}${pct(PULSE_TRAVEL + 0.05, lane.cycle)}%,100%{stroke-dashoffset:-100;opacity:0}}`,
       `@keyframes brain-flash-${i}{0%,${pct(PULSE_TRAVEL - 0.1, lane.cycle)}%{opacity:0}${peak}%{opacity:1}${end}%,100%{opacity:0}}`,
-      `.spy--brain[data-fx='full'] .pulse[data-lane='${i}']{animation:brain-pulse-${i} ${lane.cycle}s linear var(--delay) infinite}`,
-      `.spy--brain[data-fx='full'] .flash[data-lane='${i}']{animation:brain-flash-${i} ${lane.cycle}s ease-out var(--delay) infinite}`,
+      `${scope}[data-fx='full'] .pulse[data-lane='${i}']{animation:brain-pulse-${i} ${lane.cycle}s linear var(--delay) infinite}`,
+      `${scope}[data-fx='full'] .flash[data-lane='${i}']{animation:brain-flash-${i} ${lane.cycle}s ease-out var(--delay) infinite}`,
     ];
   });
   return parts.length === 0
     ? ''
-    : `@media (min-width:76rem) and (prefers-reduced-motion:no-preference){\n${parts.join('\n')}\n}`;
+    : `@media ${minWidth ? `(min-width:${minWidth}) and ` : ''}(prefers-reduced-motion:no-preference){\n${parts.join('\n')}\n}`;
 }
