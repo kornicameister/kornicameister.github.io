@@ -139,7 +139,7 @@ const ogImageUrl = new URL(og.src, SITE).href;
     class:list={{ 'has-rail': hasRail, 'has-brain': hasRail && useBrain }}
   >
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class:list={['site-header', { 'site-header--no-quote': landing }]}>
       <div class="bar-main">
         <a class="wordmark" href="/">Tomasz Trębski</a>
         <nav class="main-nav" aria-label="Main">
