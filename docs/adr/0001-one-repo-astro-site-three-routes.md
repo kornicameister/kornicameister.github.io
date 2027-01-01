@@ -99,6 +99,8 @@ Still unverified (not covered by the probe):
 
 ## Design notes (implementation)
 
+The engineering standards (HTML, CSS, animation, accessibility) are in [AGENTS.md](../../AGENTS.md); the checks are in [docs/checks.md](../checks.md).
+
 - **No hero on `/me`.** The page starts with its content; the owner rejected the wide hero band. The other pages keep a compact title band (`/blog`, a post, the 404 page) and `/cv` keeps its full-height opening screen.
 - **Header contract.** One sticky bar on every page, in the layout. Top row: the name (wordmark) on the left, the links Me, CV and Blog (`aria-current` on the current one) and the external links GitHub and LinkedIn (`rel="noopener noreferrer"`, text links; inline glyphs on phones) on the right. Second row of the same bar: the quote from the CV data (`quote`), one line, truncated with an ellipsis. The links are fixed in `PROFILE` in `site.config.mjs` (`rel="me noopener"`, no tracking parameters). The quote comes from `src/data/cv.json` when that is the real CV; builds without it use the text in `PROFILE`, never the synthetic sample. Solid page-colour background and a hairline below. Height 5.25 rem. On phones (640 px and below) only the name row is sticky; the quote row, with the profile links, scrolls away.
 - **One h1 per page.** On `/me` the quote is the h1 (the page has no other title, and the quote is the first thing a reader meets); on every other page the page title is the h1 and the quote is a plain paragraph.

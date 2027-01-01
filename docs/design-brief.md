@@ -58,6 +58,8 @@ Looked at in a browser on 2026-12-31. Nothing was copied: no code, assets or tex
 
 ## Baselines (apply to every direction)
 
+The engineering standards (HTML, CSS, animation, accessibility) live in [AGENTS.md](../AGENTS.md); how to run the checks is in [checks.md](checks.md).
+
 Targets are proposals; thresholds can be tuned by the owner. Measure with Lighthouse (Chrome DevTools or `pnpm dlx lighthouse`) on a built preview of each route, mobile profile.
 
 | Area                                                                       | Baseline                                                                                                                                                                                                                                                                                                                                                                                                                                   |
