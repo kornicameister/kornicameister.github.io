@@ -53,3 +53,9 @@ export const PROFILE = {
 // To try the other one live, set <html data-type="..."> in DevTools. See docs/typography.md.
 /** @type {'steady' | 'open'} */
 export const TYPE_PRESET = 'open';
+
+// /me as a journey: one section at a time, driven by the URL fragment, previous/next links, the brain nodes and the
+// arrow/Home/End keys. The HTML always holds every section; a small script marks one as current and CSS hides the
+// rest. Off: the normal scroll layout. Without JavaScript and in print the page is the normal layout too.
+// See docs/journey.md.
+export const ME_JOURNEY = true;

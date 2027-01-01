@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SHOW_CONSULTING } from '../../site.config.mjs';
+import { ME_JOURNEY, SHOW_CONSULTING } from '../../site.config.mjs';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import { loadProfile } from '../lib/profile';
 import type { NavItem } from '../lib/brain';
@@ -31,6 +31,7 @@ const items: NavItem[] = [
   brain="me"
   items={items}
   graph
+  journey={ME_JOURNEY}
 >
   <section class="section" id="human" aria-labelledby="human-title">
     <h2 id="human-title">Behind the keyboard</h2>
@@ -144,3 +145,10 @@ const items: NavItem[] = [
     <ProfileLinks links={profile.links} variant="inline" />
   </section>
 </Layout>
+
+<script>
+  import { initJourney } from '../lib/journey';
+
+  const body = document.querySelector<HTMLElement>('.body[data-journey]');
+  if (body) initJourney(body);
+</script>
