@@ -43,6 +43,8 @@ interface Props {
   graph?: boolean;
   /** The page has its own strip below 1100 px; show this navigation on wide screens only. */
   wideOnly?: boolean;
+  /** Mark the body as a journey (one section at a time, see src/lib/journey.ts). */
+  journey?: boolean;
 }
 
 const {
@@ -55,6 +57,7 @@ const {
   wide = false,
   graph = false,
   wideOnly = false,
+  journey = false,
 } = Astro.props;
 const profile = loadProfile();
 // One h1 per page: on /me the header quote is the h1 (the page has no other title); elsewhere the page title is the h1.
@@ -180,7 +183,7 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
               />
             </div>
           ) : (
-            <div class="body">
+            <div class="body" data-journey={journey ? '' : undefined}>
               <slot />
             </div>
           )

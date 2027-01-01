@@ -48,6 +48,9 @@ export function initScrollSpy(nav: HTMLElement): void {
   let requested = -1;
 
   function activeIndex(): number {
+    // Journey mode (src/lib/journey.ts): one section is shown, so the reading line means nothing; the journey decides.
+    if (document.documentElement.dataset.journey === 'on')
+      return targets.findIndex((t) => t?.classList.contains('is-current'));
     const atEnd =
       window.scrollY > 0 &&
       window.innerHeight + window.scrollY >=
@@ -109,6 +112,7 @@ export function initScrollSpy(nav: HTMLElement): void {
     (link) => decodeHash(link.hash) === decodeHash(location.hash),
   );
   update();
+  document.addEventListener('journey:change', schedule);
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
 }
