@@ -3,3 +3,7 @@ dist/
 node_modules/
 package-lock.json
 skills-lock.json
+
+# Generated copies from the CV repository (see src/data/AGENTS.md)
+src/data/cv.json
+src/data/cv.meta.json

@@ -4,7 +4,9 @@
 
 ## Data
 
-`src/lib/cv.ts` reads `src/data/cv.json` (generated from the CV repository, listed in `.gitignore`, never committed). Without it the page builds from the synthetic fixture `src/data/cv.sample.json`, shows a "Sample data, not the real CV" marker in the hero above the name, says "(sample)" in the title, has no social links and is marked `noindex`. `REQUIRE_REAL_CV=1` makes the build fail when `cv.json` is missing; the deploy workflow sets it, so the fixture cannot be published. Only the fields the page renders are used; contact data is not read. `quote` and `summary` are trimmed. A portrait is used only if a file with the name from `photoUrl` exists in `public/media/` (the image is never fetched from another site); otherwise a monogram is shown. Dates in the CV data should be quoted strings.
+`src/lib/cv.ts` reads `src/data/cv.json`, committed as delivered by the CV repository and read at build time only (it is not served as a file). `src/data/cv.meta.json` records the CV commit SHA, the run id and the PDF name. Both are written by `scripts/fetch-cv.mjs` (see [cv-sync.md](cv-sync.md)). The build fails when `cv.json` is missing or has an unexpected shape (`src/lib/cv-shape.mjs`: required keys, array types, non-empty text). Only the fields the page renders are picked (name, position, summary, quote, experience, certifications, skills, education); contact and consent fields in the file are dropped and never reach a page. `quote` and `summary` are trimmed. Job dates arrive as YAML numbers (`10.2024`) and are printed with four decimals so that `10.2020` keeps its zero; quoted strings would be safer. A portrait is used only if a file with the name from `photoUrl` exists in `public/media/` (the image is never fetched from another site); otherwise a monogram is shown.
+
+The hero has a "Download PDF" button. It links to the content-hashed copy under `/cv/cv.<hash>.pdf` and uses the `download` attribute with a readable name. The PDF is the CV as built by the CV repository, including the owner's contact details (approved by the owner). `/cv` keeps `noindex` until the cut-over.
 
 ## Deliberate differences
 
@@ -25,7 +27,7 @@ Other differences, not switchable:
 - Without JavaScript the job list still works (the earlier site showed only the first job).
 - Each section has a minimum height of 55% of the viewport, so the observer line at the viewport middle can always fall inside it. The earlier site could not select a short section such as a single certification.
 - No portrait hover alias swap, no Font Awesome icons (skills headings have no icons), no third-party requests. The portrait is a monogram circle until a photo file is placed in `public/media/`.
-- Print: the rail is hidden and every job is shown (`::details-content`, verified in Chromium only; elsewhere only the open job prints). No PDF button.
+- Print: the rail is hidden and every job is shown (`::details-content`, verified in Chromium only; elsewhere only the open job prints). The PDF button is hidden.
 - The hero clears the current section: at the top of the page nothing is current and the fragment is removed. `#hero` scrolls to the top. A malformed fragment is ignored.
 
 ## Checks

@@ -12,11 +12,11 @@ export interface Profile {
   links: ProfileLink[];
 }
 
-/** The quote for the header (the real CV data when present, the configured text otherwise) and the profile links. */
+/** The quote for the header (from the CV data, the configured text if it is empty) and the profile links. */
 export function loadProfile(): Profile {
-  const { cv, isSample } = loadCv();
+  const cv = loadCv();
   return {
-    quote: (!isSample && cv.quote) || PROFILE.quote,
+    quote: cv.quote || PROFILE.quote,
     links: PROFILE.links,
   };
 }

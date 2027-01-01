@@ -61,6 +61,10 @@ Every page and component follows these. The reason and the check are in the same
 
 - Contrast 4.5:1 for text and 3:1 for UI, visible focus, touch targets of at least 44 px, everything keyboard operable, content readable without JavaScript. Check: axe (no serious or critical finding) and Lighthouse accessibility.
 
+## CV data
+
+Files in `src/data/` and the PDF in `public/cv/` are generated copies; read [src/data/AGENTS.md](src/data/AGENTS.md) before touching them.
+
 ## Writing
 
 Documentation is in English, plain and short. Text published under the owner's name follows the owner's writing style and is approved by the owner before it goes live.

@@ -6,12 +6,26 @@ import { join } from 'node:path';
 import '../styles/cv.css';
 import CvNav from '../components/CvNav.astro';
 import { CV_MOBILE_STRIP, NAV_LAYOUT } from '../../site.config.mjs';
-import { categoryLabel, dateRange, loadCv, portraitFile } from '../lib/cv';
+import {
+  categoryLabel,
+  dateRange,
+  loadCv,
+  loadCvMeta,
+  portraitFile,
+} from '../lib/cv';
 import type { NavItem } from '../lib/brain';
 import type { SectionLink } from '../lib/sections';
 
-const { cv, isSample } = loadCv();
+const cv = loadCv();
 const name = `${cv.basic.firstName} ${cv.basic.lastName}`;
+const meta = loadCvMeta();
+const pdfHref = `/cv/${meta.pdf}`;
+// A readable file name for the download; the hashed name is only for caching.
+const downloadName = `${name}-CV.pdf`
+  .normalize('NFD')
+  .replace(/\p{M}/gu, '')
+  .replace(/[^\w.-]+/g, '-')
+  .toLowerCase();
 const initials = `${cv.basic.firstName[0] ?? ''}${cv.basic.lastName[0] ?? ''}`;
 // Never link to a third-party image. A portrait is used only if a file of that name is in public/media.
 const portrait = portraitFile(cv.basic.photoUrl);
@@ -35,12 +49,10 @@ const items: NavItem[] = sections.map(({ id, label }) => ({
 ---
 
 <Layout
-  title={isSample ? `${name} - CV (sample)` : `${name} - CV`}
-  description={isSample
-    ? `A sample CV page built from a synthetic fixture.`
-    : `The CV of ${name}.`}
+  title={`${name} - CV`}
+  description={`The CV of ${name}.`}
   path="/cv/"
-  noindex={isSample}
+  noindex
   brain={NAV_LAYOUT === 'brain-left' ? 'cv' : undefined}
   items={items}
   wideOnly
@@ -65,22 +77,13 @@ const items: NavItem[] = sections.map(({ id, label }) => ({
           </span>
         )
       }
-      {
-        isSample && (
-          <p class="sample-note" role="note">
-            <span class="tag">
-              <>
-                <span>Sample data</span>
-                <span>Not the real CV</span>
-              </>
-            </span>
-          </p>
-        )
-      }
       <h1>{name}</h1>
       <p class="role">{cv.basic.position}</p>
       {cv.basic.summary && <hr class="hero-divider" />}
       {cv.basic.summary && <p class="summary">{cv.basic.summary}</p>}
+      <a class="pdf-button" href={pdfHref} download={downloadName}>
+        Download PDF
+      </a>
     </div>
   </Hero>
 
