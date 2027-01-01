@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
-import type { SectionLink } from '../../lib/sections';
+import { MAX_DYNAMIC_NODES, type NavItem } from '../../lib/brain';
 import { visiblePosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -14,9 +14,18 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const sections: SectionLink[] = headings
-  .filter((heading) => heading.depth === 2)
-  .map((heading) => ({ id: heading.slug, label: heading.text }));
+// Blog first (another page), then the headings of the post (sections of this page).
+const items: NavItem[] = [
+  { id: 'blog', label: 'Blog', href: '/blog/', kind: 'page' },
+  ...headings
+    .filter((heading) => heading.depth === 2)
+    .map((heading): NavItem => ({
+      id: heading.slug,
+      label: heading.text,
+      href: `#${heading.slug}`,
+      kind: 'section',
+    })),
+].slice(0, MAX_DYNAMIC_NODES);
 const date = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'long',
   timeZone: 'UTC',
@@ -27,7 +36,8 @@ const date = new Intl.DateTimeFormat('en-GB', {
   title={`${post.data.title}, Tomasz Trębski`}
   description={post.data.description}
   path={`/blog/${post.id}/`}
-  sections={sections}
+  brain="post"
+  items={items}
 >
   <Hero slot="hero">
     <p class="kicker">

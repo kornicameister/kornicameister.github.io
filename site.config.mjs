@@ -17,8 +17,8 @@ export const CV_HASH_LOAD = 'deterministic';
 // Optional section on /me. Off: it does not render and its navigation item and graph node disappear.
 export const SHOW_CONSULTING = false;
 
-// Section navigation on /me at 1100 px and wider: 'rail' (a plain list in the left gutter with a small node graph)
-// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport).
+// Navigation on every page at 1100 px and wider: 'rail' (a plain list in the left gutter with a small node graph)
+// or 'brain-left' (the default: a diagram of nodes inside a brain outline, floating at the left of the viewport; the landing page has a large one). Node data: src/lib/brain.ts.
 // Below 1100 px both use the sticky section strip.
 export const NAV_LAYOUT = 'brain-left';
 

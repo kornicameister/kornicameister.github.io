@@ -4,7 +4,7 @@ Five small increments in this repository, then later items. Each increment is on
 
 ## Decisions (owner, 2026-12-31)
 
-- `/` redirects to `/me` (immediate meta refresh, canonical link, visible fallback link).
+- `/` is a landing page (brain navigation to `/me`, `/cv`, `/blog`), not a redirect. This supersedes the first decision, "`/` redirects to `/me`".
 - One shared layout and navigation across `/me`, `/cv`, `/blog`; `/cv` is wrapped in the layout.
 - `/CV/` (CV repository's project page) becomes a quiet redirect to `/cv/` after the cut-over; until the owner approves, `/CV/` stays untouched. The CV repository stays the source of the CV data and is built into `/cv` at deploy.
 - `korni` is retired without redirects.
@@ -21,9 +21,9 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 
 ## 1. Skeleton and `/me`
 
-- Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout with navigation across `/me`, `/cv`, `/blog`, design tokens in CSS (direction A), a 404 page, `/` as a redirect to `/me`, `/me` from verified public facts, a `/cv` placeholder inside the layout, an empty `/blog` with an RSS feed, a build workflow (artifact only) and an inert deploy workflow.
+- Astro project (`package.json`, lockfile, `astro.config.mjs` with `site` constant), one layout with navigation across `/me`, `/cv`, `/blog`, design tokens in CSS (direction A), a 404 page, `/` (first a redirect to `/me`, later a landing page), `/me` from verified public facts, a `/cv` placeholder inside the layout, an empty `/blog` with an RSS feed, a build workflow (artifact only) and an inert deploy workflow.
 - Needs from the owner: review of the `/me` text (items marked `needs owner input`).
-- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (meta refresh to `/me/` with canonical and fallback link); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the two small scroll-spy scripts (the navigation works without them); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
+- Accepts when: `npm run build` produces `dist/me/index.html` and `dist/index.html` (the landing page; it was a meta refresh to `/me/` before the brain navigation); no external request in the built HTML (checked with `grep -R "https://" dist` apart from own links); no JavaScript in `dist` except the two small scroll-spy scripts (the navigation works without them); skip link, landmarks and focus outline present; Lighthouse accessibility 100 on `/me`.
 
 ## 2. `/blog` empty, feed ready
 
@@ -45,10 +45,10 @@ Gates for all increments: `npm run build` succeeds, Prettier check passes on cha
 
 ## 5. Cut-over and retirement (owner approves each step)
 
-1. Switch the Pages source of this repository and run the deploy once; check `/me`, `/blog`, `/cv`, `/`.
+1. Switch the Pages source of this repository and run the deploy once; check `/me`, `/blog`, `/cv` and the landing page `/`.
 2. `CV` repository: replace its Pages deployment with a one-page stub that redirects quietly to `/cv/` (immediate meta refresh, canonical link), then stop its other web deploys. `/CV/` is untouched until this step is approved.
 3. `korni` repository: archive, disable Pages. No redirects.
-4. Remove the old redirecting `index.html` (replaced by the new `/`).
+4. Remove the old redirecting `index.html` (replaced by the new landing page at `/`).
 
 - Accepts when: the three routes answer on `https://kornicameister.github.io`, `/CV/` redirects to `/cv/`, `/korni/` is gone, and the rollback (switch the source back) is written down in the pull request.
 

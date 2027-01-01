@@ -1,15 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { SHOW_CONSULTING } from '../../site.config.mjs';
-import type { SectionLink } from '../lib/sections';
+import type { NavItem } from '../lib/brain';
 
-const sections: SectionLink[] = [
-  { id: 'human', label: 'Human' },
-  { id: 'code', label: 'Code' },
-  { id: 'work', label: 'Work' },
-  ...(SHOW_CONSULTING ? [{ id: 'consulting', label: 'Consulting' }] : []),
-  { id: 'blog', label: 'Blog' },
-  { id: 'contact', label: 'Contact' },
+const section = (id: string, label: string): NavItem => ({
+  id,
+  label,
+  href: `#${id}`,
+  kind: 'section',
+});
+const items: NavItem[] = [
+  section('human', 'Human'),
+  section('code', 'Code'),
+  section('work', 'Work'),
+  ...(SHOW_CONSULTING ? [section('consulting', 'Consulting')] : []),
+  section('blog', 'Blog'),
+  section('contact', 'Contact'),
 ];
 ---
 
@@ -17,9 +23,9 @@ const sections: SectionLink[] = [
   title="Tomasz Trębski"
   description="Personal site of Tomasz Trębski. Python, TypeScript and AWS: agentic AI systems, serverless architectures and infrastructure as code."
   path="/me/"
-  sections={sections}
+  brain="me"
+  items={items}
   graph
-  brain
 >
   <section class="section" id="human" aria-labelledby="human-title">
     <h2 id="human-title">Behind the keyboard</h2>

@@ -5,8 +5,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import '../styles/cv.css';
 import CvNav from '../components/CvNav.astro';
-import { CV_MOBILE_STRIP } from '../../site.config.mjs';
+import { CV_MOBILE_STRIP, NAV_LAYOUT } from '../../site.config.mjs';
 import { categoryLabel, dateRange, loadCv, portraitFile } from '../lib/cv';
+import type { NavItem } from '../lib/brain';
 import type { SectionLink } from '../lib/sections';
 
 const { cv, isSample } = loadCv();
@@ -25,6 +26,12 @@ const sections: SectionLink[] = [
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
 ];
+const items: NavItem[] = sections.map(({ id, label }) => ({
+  id,
+  label,
+  href: `#${id}`,
+  kind: 'section',
+}));
 ---
 
 <Layout
@@ -34,6 +41,9 @@ const sections: SectionLink[] = [
     : `The CV of ${name}.`}
   path="/cv/"
   noindex={isSample}
+  brain={NAV_LAYOUT === 'brain-left' ? 'cv' : undefined}
+  items={items}
+  wideOnly
   wide
 >
   <CvNav slot="nav" items={sections} strip={CV_MOBILE_STRIP} />
