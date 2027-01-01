@@ -194,12 +194,30 @@ export function brainHoverCss(brain: Brain): string {
   const rules = brain.nodes.map((_, i) => {
     const on = `.spy--brain:has(a[data-i='${i}']:is(:hover,:focus-visible))`;
     return [
-      `${on} li[data-n~='${i}'] .dot::before{border-color:var(--color-accent)}`,
-      `${on} a[data-i='${i}'] .dot::before{background:var(--color-accent);border-color:var(--color-accent);transform:scale(1.35)}`,
-      `${on} :is(line[data-from='${i}'],line[data-to='${i}']){stroke:var(--color-accent);opacity:1}`,
+      `${on} li[data-n~='${i}'] .dot::before{--node:var(--color-accent)}`,
+      `${on} a[data-i='${i}'] .dot::before{--node:var(--color-accent);--node-fill:var(--color-accent);--node-mark:var(--color-background);transform:scale(1.35)}`,
+      `${on} :is(path[data-from='${i}'],path[data-to='${i}']){stroke:var(--color-accent);opacity:1}`,
     ].join('\n');
   });
   return `@media (min-width:76rem){\n${rules.join('\n')}\n}`;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * The path of one edge, as SVG path data: one vertical drop and one horizontal run, like a step between two layers.
+ * `flip` chooses which comes first. A reversed pulse passes the opposite `flip` and so stays on its edge.
+ */
+export function edgePath(from: Point, to: Point, flip = false): string {
+  const corner = flip ? { x: to.x, y: from.y } : { x: from.x, y: to.y };
+  const aligned = from.x === to.x || from.y === to.y;
+  const points = aligned ? [from, to] : [from, corner, to];
+  return points
+    .map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x} ${pt.y}`)
+    .join('');
 }
 
 /** Indices of the nodes joined to node `i` by an edge. */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOME, layoutBrain } from './brain.ts';
+import { HOME, edgePath, layoutBrain } from './brain.ts';
 
 const section = (id, label) => ({ id, label, href: `#${id}`, kind: 'section' });
 const ME_ITEMS = [
@@ -65,4 +65,21 @@ test('a node without a spot fails the build', () => {
     () => layoutBrain('me', [HOME, section('work', 'Work')]),
     /work/,
   );
+});
+
+const A = { x: 10, y: 10 };
+const B = { x: 110, y: 50 };
+
+test('an edge drops vertically first, or runs horizontally first when flipped', () => {
+  assert.equal(edgePath(A, B), 'M10 10L10 50L110 50');
+  assert.equal(edgePath(A, B, true), 'M10 10L110 10L110 50');
+});
+
+test('an edge between aligned points is one straight line', () => {
+  assert.equal(edgePath(A, { x: 10, y: 90 }), 'M10 10L10 90');
+  assert.equal(edgePath(A, { x: 90, y: 10 }, true), 'M10 10L90 10');
+});
+
+test('a reversed edge with the flip inverted follows the same route', () => {
+  assert.equal(edgePath(B, A, true), 'M110 50L10 50L10 10');
 });
