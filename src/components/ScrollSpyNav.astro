@@ -1,5 +1,5 @@
 ---
-import type { Brain, BrainFx, BrainStyle, NavItem } from '../lib/brain';
+import type { Brain, BrainFx, NavItem } from '../lib/brain';
 import {
   BRAIN_STYLES,
   edgeMid,
@@ -17,8 +17,6 @@ interface Props {
   brain?: Brain;
   /** Halo and firing neurons (see BRAIN_FX in site.config.mjs). */
   fx?: BrainFx;
-  /** Look of the drawing (see BRAIN_STYLE in site.config.mjs). */
-  brainStyle?: BrainStyle;
   /** The landing page: a large brain in the page, not a floating one. */
   landing?: boolean;
   /** Show the navigation on wide screens only (the page has its own strip below). */
@@ -32,96 +30,29 @@ const {
   graph = false,
   brain,
   fx = 'off',
-  brainStyle = 'strata',
   landing = false,
   wideOnly = false,
   path,
 } = Astro.props;
 const drawBrain = brain !== undefined;
-// The dev server draws every preset so that the temporary switcher can change between them; a build draws one.
-const variants: BrainStyle[] = import.meta.env.DEV
-  ? [...BRAIN_STYLES]
-  : [brainStyle];
 const nodeIndex = new Map(brain?.nodes.map((node, i) => [node.id, i]));
 const plan = brain && fx === 'full' ? planFiring(brain) : undefined;
-// Every preset draws the same lateral view, facing right (frontal pole right, occipital pole left, a temporal lobe
-// below the lateral sulcus, the cerebellum tucked under the back, the brainstem leaning down and back), with its own
-// geometry: `outline` is the silhouette (cerebrum, cerebellum, brainstem), `folds` the inner detail.
-interface Shape {
-  outline: string[];
-  folds: string[];
-}
-const SHAPES: Record<BrainStyle, Shape> = {
-  // Smooth contours; the strata preset stacks offset copies of the first path.
-  strata: {
-    outline: [
-      'M30 118C24 72 66 36 130 30C190 24 252 34 282 70C304 92 304 124 288 140C278 150 260 154 246 152C250 172 238 190 212 188C186 188 160 182 146 168C118 160 62 158 40 140C32 133 30 126 30 118Z',
-      'M60 160C50 184 84 202 120 198C142 194 154 184 150 170',
-      'M152 176C160 196 160 214 152 236M190 178C184 198 182 216 176 236',
-    ],
-    // Ruled segments instead of sulci.
-    folds: [
-      'M88 72H136M120 96H192M72 120H128M200 120H256M96 144H152M192 144H240',
-      'M172 36V60M136 72V96M192 96V120',
-      'M72 176H120M80 188H132',
-    ],
-  },
-  // Horizontal, vertical and 45 degree segments on an 8 unit grid.
-  registry: {
-    outline: [
-      'M32 112V96L56 72L80 48H232L272 88V120L288 136V144L272 160H248L240 168V176L232 184H200L184 168H152L144 160H64L32 128Z',
-      'M56 160V176L72 192H112L136 168',
-      'M152 168V192L144 200V232M184 176V192L176 200V232',
-    ],
-    folds: [
-      'M168 48V72L176 80V104',
-      'M248 136H216L200 120H168L152 136',
-      'M80 56V88L72 96V120',
-      'M64 176H96M72 184H112',
-    ],
-  },
-  // Arcs around the hub (the home node); the contours are drawn from the hub in the markup below.
-  rings: {
-    outline: [
-      'M32 120A128 92 0 0 1 288 120A44 36 0 0 1 248 154A40 32 0 0 1 212 184A70 16 0 0 1 146 168C118 160 62 158 40 140C34 134 32 128 32 120Z',
-      'M58 160A34 24 0 0 0 150 172',
-      'M152 176Q158 206 152 236M190 178Q184 206 176 236',
-    ],
-    folds: [
-      'M248 136A100 60 0 0 0 158 146',
-      'M172 32A40 60 0 0 1 182 106',
-      'M86 48A30 50 0 0 0 76 122',
-    ],
-  },
-  // The organic outline of the first version, with a second rule and a ruler.
-  ledger: {
-    outline: [
-      'M30 118C24 72 66 36 130 30C190 24 252 34 282 70C304 92 304 124 288 140C278 150 260 154 246 152C250 172 238 190 212 188C186 188 160 182 146 168C118 160 62 158 40 140C32 133 30 126 30 118Z',
-      'M60 160C50 184 84 202 120 198C142 194 154 184 150 170M66 172C86 184 112 186 136 178M74 186C94 194 114 194 132 190',
-      'M152 176C160 196 160 214 152 236M190 178C184 198 182 216 176 236',
-    ],
-    folds: [
-      'M172 32C180 56 168 80 182 106M248 136C222 126 190 130 158 146M86 48C80 72 88 92 76 122',
-    ],
-  },
-};
-// Rings: circles around the hub, clipped to the cerebrum.
-const HUB_RADII = [14, 28, 44, 62, 84];
-// Edge classes, for the presets that mark some edges differently.
-const edgeClass = (style: BrainStyle, i: number): string | undefined =>
-  ({
-    strata: i % 3 === 2 ? 'e-rust' : i % 2 === 1 ? 'e-ash' : undefined,
-    registry:
-      i === 3
-        ? 'e-revoked'
-        : i % 4 === 1
-          ? 'e-stale'
-          : i % 2 === 0
-            ? 'e-ok'
-            : undefined,
-    rings: undefined,
-    ledger: undefined,
-  })[style];
+// A lateral view, facing right: the cerebrum (frontal pole right, occipital pole left, a temporal lobe below the
+// lateral sulcus), the cerebellum tucked under the back, the brainstem leaning down and back.
+const OUTLINE = [
+  'M30 118C24 72 66 36 130 30C190 24 252 34 282 70C304 92 304 124 288 140C278 150 260 154 246 152C250 172 238 190 212 188C186 188 160 182 146 168C118 160 62 158 40 140C32 133 30 126 30 118Z',
+  'M60 160C50 184 84 202 120 198C142 194 154 184 150 170',
+  'M152 176C160 196 160 214 152 236M190 178C184 198 182 216 176 236',
+];
+// Ruled segments and drops instead of sulci.
+const FOLDS = [
+  'M88 72H136M120 96H192M72 120H128M200 120H256M96 144H152M192 144H240',
+  'M172 36V60M136 72V96M192 96V120',
+  'M72 176H120M80 188H132',
+];
+// Old edges are ash, some are corroded (tokens --brain-ash and --brain-rust).
+const edgeClass = (i: number): string | undefined =>
+  i % 3 === 2 ? 'e-rust' : i % 2 === 1 ? 'e-ash' : undefined;
 const PITCH = 44;
 const points = items.map((_, i): [number, number] => [
   i % 2 === 0 ? 7 : 17,
@@ -142,7 +73,6 @@ const points = items.map((_, i): [number, number] => [
   ]}
   aria-label={landing ? 'Site map' : 'On this page'}
   data-spy
-  data-brain-style={drawBrain ? brainStyle : undefined}
   data-fx={drawBrain && fx !== 'off' ? fx : undefined}
   style={`--graph-count: ${items.length}`}
 >
@@ -184,256 +114,110 @@ const points = items.map((_, i): [number, number] => [
           aria-hidden="true"
           focusable="false"
         >
-          {variants.map((variant) => {
-            const { outline, folds } = SHAPES[variant];
-            const hub = brain.nodes[0];
-            return (
-              <g data-style={variant}>
-                {variant === 'strata' && (
-                  <>
-                    <defs>
-                      <linearGradient id="brain-taper">
-                        <stop
-                          offset="0"
-                          stop-color="currentColor"
-                          stop-opacity="0"
-                        />
-                        <stop offset="0.18" stop-color="currentColor" />
-                        <stop offset="0.82" stop-color="currentColor" />
-                        <stop
-                          offset="1"
-                          stop-color="currentColor"
-                          stop-opacity="0"
-                        />
-                      </linearGradient>
-                      <linearGradient
-                        id="brain-depth"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0"
-                          stop-color="currentColor"
-                          stop-opacity="0"
-                        />
-                        <stop offset="1" stop-color="currentColor" />
-                      </linearGradient>
-                      <pattern
-                        id="brain-ruling"
-                        width="320"
-                        height="24"
-                        patternUnits="userSpaceOnUse"
-                      >
-                        <path d="M0 0.5H320" />
-                      </pattern>
-                    </defs>
-                    <rect
-                      class="depth"
-                      width="320"
-                      height="240"
-                      fill="url(#brain-depth)"
-                    />
-                    <rect
-                      class="ruling"
-                      width="320"
-                      height="240"
-                      fill="url(#brain-ruling)"
-                    />
-                    <g class="layers">
-                      <path class="layer-3" d={outline[0]} />
-                      <path class="layer-2" d={outline[0]} />
-                      <path class="layer-1" d={outline[0]} />
-                    </g>
-                    <g class="ticks">
-                      <path d="M8 30V230" />
-                      <path class="long" d="M8 30V230" />
-                    </g>
-                    <g class="margin">
-                      <text x="14" y="34">
-                        0.0
-                      </text>
-                      <text x="14" y="130">
-                        1.2
-                      </text>
-                      <text x="14" y="226">
-                        2.4
-                      </text>
-                    </g>
-                    <g class="lost">
-                      <rect x="276" y="164" width="8" height="8" />
-                      <path d="M277 165L283 171M283 165L277 171" />
-                    </g>
-                  </>
-                )}
-                {variant === 'registry' && (
-                  <>
-                    <g class="ticks">
-                      <path d={outline[0]} />
-                      <path class="long" d={outline[0]} />
-                    </g>
-                    <g class="frame">
-                      <path d="M0 0H320" class="canvas-x" />
-                      <path d="M0 0V240" class="canvas-y" />
-                    </g>
-                    <g class="margin">
-                      <text x="2" y="44">
-                        001
-                      </text>
-                      <text x="2" y="84">
-                        002
-                      </text>
-                      <text x="2" y="124">
-                        003
-                      </text>
-                      <text x="2" y="164">
-                        004
-                      </text>
-                      <text x="2" y="204">
-                        005
-                      </text>
-                    </g>
-                    <g class="outline outline-echo">
-                      {outline.map((d) => (
-                        <path d={d} />
-                      ))}
-                    </g>
-                  </>
-                )}
-                {variant === 'rings' && (
-                  <>
-                    <defs>
-                      <clipPath id="brain-hub-clip">
-                        <path d={outline[0]} />
-                      </clipPath>
-                      <pattern
-                        id="brain-scan"
-                        width="4"
-                        height="4"
-                        patternUnits="userSpaceOnUse"
-                      >
-                        <path d="M0 0.5H4" />
-                      </pattern>
-                    </defs>
-                    <rect
-                      class="scan"
-                      width="320"
-                      height="240"
-                      fill="url(#brain-scan)"
-                    />
-                    <g class="hub" clip-path="url(#brain-hub-clip)">
-                      {HUB_RADII.map((r) => (
-                        <circle cx={hub.x} cy={hub.y} r={r} />
-                      ))}
-                    </g>
-                    <circle class="degrees" cx={hub.x} cy={hub.y} r="11" />
-                  </>
-                )}
-                {variant === 'ledger' && (
-                  <>
-                    <g class="ticks">
-                      <path d={outline[0]} />
-                      <path class="long" d={outline[0]} />
-                    </g>
-                    <g class="outline outline-echo">
-                      {outline.map((d) => (
-                        <path d={d} />
-                      ))}
-                    </g>
-                    <g class="margin">
-                      <text x="6" y="12">
-                        07.14
-                      </text>
-                      <text x="276" y="232">
-                        No. 0042
-                      </text>
-                      <rect x="308" y="226" width="6" height="6" />
-                    </g>
-                  </>
-                )}
-                {fx !== 'off' && (
-                  <g class="outline-glow">
-                    {outline.map((d) => (
-                      <path d={d} />
-                    ))}
-                  </g>
-                )}
-                <g class="outline">
-                  {outline.map((d) => (
-                    <path d={d} />
-                  ))}
-                </g>
-                <g class="folds">
-                  {folds.map((d) => (
-                    <path d={d} />
-                  ))}
-                </g>
-                <g class="edges">
-                  {brain.edges.map(([from, to], i) => {
-                    const a = brain.nodes[from];
-                    const b = brain.nodes[to];
-                    const d = edgePath(variant, a, b, i % 2 === 1);
-                    return (
-                      <>
-                        {variant === 'registry' && i % 3 === 0 && (
-                          <path class="twin" d={d} />
-                        )}
-                        <path
-                          data-from={from}
-                          data-to={to}
-                          class={edgeClass(variant, i)}
-                          d={d}
-                        />
-                        {variant === 'registry' && (
-                          <text
-                            class="index"
-                            x={edgeMid(a, b).x + 2}
-                            y={edgeMid(a, b).y - 2}
-                          >
-                            {String(i + 1).padStart(2, '0')}
-                          </text>
-                        )}
-                        {variant === 'rings' && (
-                          <path
-                            class="waypoint"
-                            d={`M${edgeMid(a, b).x} ${edgeMid(a, b).y - 3}l3 3l-3 3l-3 -3z`}
-                          />
-                        )}
-                        {variant === 'rings' && i % 8 === 7 && (
-                          <path
-                            class="ghost"
-                            d={d}
-                            transform="translate(0 3)"
-                          />
-                        )}
-                      </>
-                    );
-                  })}
-                </g>
-                {plan && (
-                  <g class="firing">
-                    {plan.firings.map((f) => (
-                      <path
-                        class="pulse"
-                        data-lane={f.lane}
-                        pathLength="100"
-                        d={edgePath(
-                          variant,
-                          brain.nodes[f.from],
-                          brain.nodes[f.to],
-                          // A pulse that runs backwards flips the bend so that it stays on its edge.
-                          (f.edge % 2 === 1) !==
-                            (f.from !== brain.edges[f.edge][0]),
-                        )}
-                        style={`--delay: ${f.delay}s`}
-                      />
-                    ))}
-                  </g>
-                )}
+          <>
+            <defs>
+              <linearGradient id="brain-taper">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0" />
+                <stop offset="0.18" stop-color="currentColor" />
+                <stop offset="0.82" stop-color="currentColor" />
+                <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="brain-depth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0" />
+                <stop offset="1" stop-color="currentColor" />
+              </linearGradient>
+              <pattern
+                id="brain-ruling"
+                width="320"
+                height="24"
+                patternUnits="userSpaceOnUse"
+              >
+                <path d="M0 0.5H320" />
+              </pattern>
+            </defs>
+            <rect
+              class="depth"
+              width="320"
+              height="240"
+              fill="url(#brain-depth)"
+            />
+            <rect
+              class="ruling"
+              width="320"
+              height="240"
+              fill="url(#brain-ruling)"
+            />
+            <g class="layers">
+              <path class="layer-3" d={OUTLINE[0]} />
+              <path class="layer-2" d={OUTLINE[0]} />
+              <path class="layer-1" d={OUTLINE[0]} />
+            </g>
+            <g class="ticks">
+              <path d="M8 30V230" />
+              <path class="long" d="M8 30V230" />
+            </g>
+            <g class="margin">
+              <text x="14" y="34">
+                0.0
+              </text>
+              <text x="14" y="130">
+                1.2
+              </text>
+              <text x="14" y="226">
+                2.4
+              </text>
+            </g>
+            <g class="lost">
+              <rect x="276" y="164" width="8" height="8" />
+              <path d="M277 165L283 171M283 165L277 171" />
+            </g>
+            {fx !== 'off' && (
+              <g class="outline-glow">
+                {OUTLINE.map((d) => (
+                  <path d={d} />
+                ))}
               </g>
-            );
-          })}
+            )}
+            <g class="outline">
+              {OUTLINE.map((d) => (
+                <path d={d} />
+              ))}
+            </g>
+            <g class="folds">
+              {FOLDS.map((d) => (
+                <path d={d} />
+              ))}
+            </g>
+            <g class="edges">
+              {brain.edges.map(([from, to], i) => (
+                <path
+                  data-from={from}
+                  data-to={to}
+                  class={edgeClass(i)}
+                  d={edgePath(brain.nodes[from], brain.nodes[to], i % 2 === 1)}
+                />
+              ))}
+            </g>
+            {plan && (
+              <g class="firing">
+                {plan.firings.map((f) => (
+                  <path
+                    class="pulse"
+                    data-lane={f.lane}
+                    pathLength="100"
+                    d={edgePath(
+                      brain.nodes[f.from],
+                      brain.nodes[f.to],
+                      // A pulse that runs backwards flips the bend so that it stays on its edge.
+                      (f.edge % 2 === 1) !==
+                        (f.from !== brain.edges[f.edge][0]),
+                    )}
+                    style={`--delay: ${f.delay}s`}
+                  />
+                ))}
+              </g>
+            )}
+          </>
         </svg>
       )
     }

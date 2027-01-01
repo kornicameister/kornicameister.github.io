@@ -1,12 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  HOME,
-  edgeMid,
-  edgePath,
-  layoutBrain,
-  parseBrainStyle,
-} from './brain.ts';
+import { HOME, edgePath, layoutBrain } from './brain.ts';
 
 const section = (id, label) => ({ id, label, href: `#${id}`, kind: 'section' });
 const ME_ITEMS = [
@@ -74,50 +68,18 @@ test('a node without a spot fails the build', () => {
 });
 
 const A = { x: 10, y: 10 };
+const B = { x: 110, y: 50 };
 
-test('ledger edges use horizontal and vertical runs only', () => {
-  assert.equal(
-    edgePath('ledger', A, { x: 110, y: 50 }),
-    'M10 10L60 10L60 50L110 50',
-  );
-  assert.equal(
-    edgePath('ledger', A, { x: 30, y: 90 }),
-    'M10 10L10 50L30 50L30 90',
-  );
-  assert.equal(edgePath('ledger', A, { x: 10, y: 90 }), 'M10 10L10 90');
+test('an edge drops vertically first, or runs horizontally first when flipped', () => {
+  assert.equal(edgePath(A, B), 'M10 10L10 50L110 50');
+  assert.equal(edgePath(A, B, true), 'M10 10L110 10L110 50');
 });
 
-test('registry edges snap the elbow to the 8 unit grid and cut the corners', () => {
-  // the middle (60) snaps to 64, corners are cut 4 units from each elbow
-  assert.equal(
-    edgePath('registry', A, { x: 110, y: 50 }),
-    'M10 10L60 10L64 14L64 46L68 50L110 50',
-  );
+test('an edge between aligned points is one straight line', () => {
+  assert.equal(edgePath(A, { x: 10, y: 90 }), 'M10 10L10 90');
+  assert.equal(edgePath(A, { x: 90, y: 10 }, true), 'M10 10L90 10');
 });
 
-test('rings edges round the corners with a quadratic curve', () => {
-  assert.equal(
-    edgePath('rings', A, { x: 110, y: 50 }),
-    'M10 10L54 10Q60 10 60 16L60 44Q60 50 66 50L110 50',
-  );
-});
-
-test('strata edges drop vertically first, or run horizontally first when flipped', () => {
-  const to = { x: 110, y: 50 };
-  assert.equal(edgePath('strata', A, to), 'M10 10L10 50L110 50');
-  assert.equal(edgePath('strata', A, to, true), 'M10 10L110 10L110 50');
-});
-
-test('a reversed strata edge with the flip inverted follows the same route', () => {
-  const to = { x: 110, y: 50 };
-  assert.equal(edgePath('strata', to, A, true), 'M110 50L10 50L10 10');
-});
-
-test('an unknown style name is rejected, a known one accepted', () => {
-  assert.equal(parseBrainStyle('rings'), 'rings');
-  assert.throws(() => parseBrainStyle('circuit'), /BRAIN_STYLE/);
-});
-
-test('the middle of an edge is halfway between its ends', () => {
-  assert.deepEqual(edgeMid(A, { x: 110, y: 50 }), { x: 60, y: 30 });
+test('a reversed edge with the flip inverted follows the same route', () => {
+  assert.equal(edgePath(B, A, true), 'M110 50L10 50L10 10');
 });

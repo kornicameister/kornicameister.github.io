@@ -53,13 +53,3 @@ export const PROFILE = {
 // To try the other one live, set <html data-type="..."> in DevTools. See docs/typography.md.
 /** @type {'steady' | 'open'} */
 export const TYPE_PRESET = 'open';
-
-// Look of the brain navigation: three presets plus the first version, each with its own outline geometry, edge routing
-// and tokens (CSS custom properties in src/styles/global.css; geometry in src/components/ScrollSpyNav.astro and
-// src/lib/brain.ts):
-// 'strata'   - stacked offset contours with tapered, partly broken strokes, ruled lines, open hexagons and triangles.
-// 'registry' - orthogonal segments with chamfered corners on an 8 unit grid, double rules, hollow squares and circles.
-// 'rings'    - arcs and concentric contours around a hub, rounded edge corners with diamond waypoints, ring nodes.
-// 'ledger'   - the first version: organic outline with a second rule and a ruler, squares, index labels.
-/** @type {'strata' | 'registry' | 'rings' | 'ledger'} */
-export const BRAIN_STYLE = 'strata';

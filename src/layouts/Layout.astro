@@ -7,7 +7,6 @@ import '../styles/code.css';
 import '../styles/prose.css';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import ScrollSpyNav from '../components/ScrollSpyNav.astro';
-import DevBrainSwitch from '../components/DevBrainSwitch.astro'; // temporary, remove before release
 import { loadProfile } from '../lib/profile';
 import icons from '../lib/icons.generated.json';
 import {
@@ -17,14 +16,12 @@ import {
   parseBrainFx,
   planFiring,
   layoutBrain,
-  parseBrainStyle,
   type NavItem,
   type PageKey,
 } from '../lib/brain';
 import {
   BACKGROUND,
   BRAIN_FX,
-  BRAIN_STYLE,
   NAV_LAYOUT,
   SITE,
   TYPE_PRESET,
@@ -70,7 +67,6 @@ const hasRail = brainPage !== undefined && !landing;
 const useBrain = brainPage !== undefined && NAV_LAYOUT === 'brain-left';
 const brain = useBrain ? layoutBrain(brainPage, navItems) : undefined;
 const fx = parseBrainFx(BRAIN_FX);
-const brainStyle = parseBrainStyle(BRAIN_STYLE);
 const fxCss = brain && fx === 'full' ? brainFxCss(planFiring(brain)) : '';
 const canonical = new URL(path, SITE).href;
 const nav = [
@@ -165,7 +161,6 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
               graph={graph}
               brain={brain}
               fx={fx}
-              brainStyle={brainStyle}
               wideOnly={wideOnly}
               path={path}
             />
@@ -180,7 +175,6 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
                 items={navItems}
                 brain={brain}
                 fx={fx}
-                brainStyle={brainStyle}
                 landing
                 path={path}
               />
@@ -193,7 +187,6 @@ const isBlogPost = path.startsWith('/blog/') && path !== '/blog/';
         }
       </div>
     </main>
-    <DevBrainSwitch />
     <!-- temporary, remove before release -->
     <footer class="site-footer">
       <div class="frame">
