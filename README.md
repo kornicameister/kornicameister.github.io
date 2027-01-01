@@ -10,7 +10,8 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 - Backgrounds and image slot: [docs/assets.md](docs/assets.md)
 - Setup and worktrees: [docs/setup.md](docs/setup.md)
 - Installed agent skills: [docs/skills.md](docs/skills.md)
-- Agent instructions: [AGENTS.md](AGENTS.md)
+- Agent instructions and engineering standards: [AGENTS.md](AGENTS.md)
+- Checks and dependency freshness: [docs/checks.md](docs/checks.md)
 
 ## Visual review
 

@@ -32,10 +32,39 @@ Agent skills are not committed. After a clone run `pnpm run skills:restore`; it 
 - [frontend-design](.agents/skills/frontend-design/SKILL.md): design process and anti-default guidance. The design brief decides first; the skill never overrides an owner-approved direction.
 - [web-design-guidelines](.agents/skills/web-design-guidelines/SKILL.md): UI review checklist. Where its copy rules (Title Case) conflict with the approved design brief, the brief wins.
 
+## Engineering standards
+
+Every page and component follows these. The reason and the check are in the same line. How to run the checks: [docs/checks.md](docs/checks.md).
+
+### HTML
+
+- Semantic HTML5. One `h1` per page and no skipped heading levels, so the outline and screen readers work. Check: `html-validate` rules and axe.
+- One `main`; `header` and `footer` as page landmarks; every `nav` has an `aria-label`. `section` only when it has a heading or an accessible name, otherwise `div`. `article` for posts. Check: `html-validate`.
+- `time` with `datetime`, `figure` with `figcaption`, real lists and tables. A `button` for an action, a link for navigation. Check: review.
+- `lang` on `html`, unique ids, a skip link to `#main`. ARIA only when native semantics are not enough. Check: `html-validate` and axe.
+
+### CSS
+
+- Custom properties for tokens, logical properties, `clamp()` for fluid type and space, cascade layers, `color-mix()`, `light-dark()`, `:has()`, container queries where they help, `text-wrap: balance` or `pretty`, `@supports` for progressive enhancement. No vendor prefixes by hand.
+- Before adopting a feature look up its Baseline status (MDN compat table or web.dev/baseline). If it is not Baseline widely available, keep a working fallback and say so in a comment. Check: review.
+
+### Animation
+
+- Animate `transform` and `opacity` only; never a layout property (`width`, `height`, `top`, `left`, margins). Default duration 150 ms.
+- Honour `prefers-reduced-motion` (reduce or remove). At most 3 flashes per second. Prefer CSS to JavaScript. View transitions only as a progressive enhancement. Check: review, axe and a manual pass with the OS setting on.
+
+### Performance and privacy
+
+- No render-blocking third-party resource, no analytics, no external request at runtime. Self-hosted fonts with `font-display`; preload only critical assets. Mobile first and responsive; images with `width` and `height`. Check: Lighthouse by hand, `grep -R "https://" dist`.
+
+### Accessibility
+
+- Contrast 4.5:1 for text and 3:1 for UI, visible focus, touch targets of at least 44 px, everything keyboard operable, content readable without JavaScript. Check: axe (no serious or critical finding) and Lighthouse accessibility.
+
 ## Writing
 
 Documentation is in English, plain and short. Text published under the owner's name follows the owner's writing style and is approved by the owner before it goes live.
 
 ## Checks
 
-Light gates only: Prettier for Markdown, YAML and Astro files once the project installs it. Until then there is nothing to run. Do not add heavy tooling to reach a number.
+Light gates only, listed in [docs/checks.md](docs/checks.md): `pnpm run build`, `pnpm run format:check` (Prettier for Markdown, YAML, Astro, CSS and TS), `pnpm run validate:html` (html-validate over `dist/`, also in the build workflow), axe and Lighthouse by hand, and a dependency freshness check with its date. Do not add heavy tooling to reach a number.

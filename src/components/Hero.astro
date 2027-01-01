@@ -8,11 +8,13 @@ interface Props {
   bg?: string;
 }
 
+// A band with an id is a navigation target and a section of the page; without one it is only the title band, so it is a div (a section needs its own heading or name).
 const { id, full = false, bg } = Astro.props;
+const Tag = id ? 'section' : 'div';
 ---
 
-<section class:list={['hero', { 'hero--full': full }]} id={id} data-bg={bg}>
+<Tag class:list={['hero', { 'hero--full': full }]} id={id} data-bg={bg}>
   <div class="hero-inner">
     <slot />
   </div>
-</section>
+</Tag>
