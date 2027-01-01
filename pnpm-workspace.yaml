@@ -1,0 +1,7 @@
+# The minimum release age (pnpm default: one day) rejects these freshly published versions.
+# Remove these entries once they are older than a day; pnpm tells you if they are still needed.
+minimumReleaseAgeExclude:
+  - '@astrojs/internal-helpers@0.14.2'
+  - '@astrojs/runtime@0.1.8'
+  - '@astrojs/vite-plugin-astro@0.1.10'
+  - astro@7.5.7
