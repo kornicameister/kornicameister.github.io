@@ -14,6 +14,10 @@ export const CV_HISTORY_MODE = 'replace';
 // 3. Hash on load: scroll once, deterministically ('deterministic') or after 100 ms, smoothly ('legacy').
 export const CV_HASH_LOAD = 'deterministic';
 
+// Keep /cv out of search engines. true until the cut-over: the page carries <meta name="robots" content="noindex"> and is left
+// out of sitemap.xml. At the cut-over the owner sets it to false: the tag goes and the page is listed. See docs/cut-over.md.
+export const CV_NOINDEX = true;
+
 // Optional section on /me. Off: it does not render and its navigation item and graph node disappear.
 export const SHOW_CONSULTING = false;
 

@@ -1,6 +1,7 @@
 import rawCv from '../data/cv.json';
 import rawMeta from '../data/cv.meta.json';
 import { validateCv } from './cv-shape.mjs';
+import { cvDownloadName } from './cv-download.mjs';
 
 export interface CvSocial {
   key: string;
@@ -47,6 +48,8 @@ export interface CvMeta {
   /** Commit of the CV repository that produced cv.json and the PDF. */
   sha: string;
   runId: number;
+  /** Build time of the CV data (UTC, whole seconds, e.g. 2027-01-01T10:16:43Z). Names the saved PDF. */
+  builtAt: string;
   /** Content-hashed file name of the PDF under public/cv/. */
   pdf: string;
 }
@@ -84,6 +87,7 @@ export function loadCvMeta(): CvMeta {
   ) {
     throw new Error('cv.meta.json: unexpected sha or pdf name');
   }
+  cvDownloadName(meta.builtAt); // throws when builtAt is missing or malformed
   return meta;
 }
 
@@ -106,4 +110,9 @@ export function categoryLabel(category: string): string {
   return category.startsWith('\\fa')
     ? category.slice(3).toUpperCase()
     : category;
+}
+
+/** The file name the browser saves the PDF under: CV.<builtAt with dashes for colons>.pdf. */
+export function cvSavedName(meta: CvMeta): string {
+  return cvDownloadName(meta.builtAt);
 }
