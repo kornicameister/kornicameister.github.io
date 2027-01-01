@@ -1,5 +1,7 @@
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import { SITE } from './site.config.mjs';
+import { tableAlign, tableWrapper } from './src/lib/table-wrapper.mjs';
 import { codeTheme, classTransformer } from './src/lib/code-highlight.mjs';
 
 export default defineConfig({
@@ -9,6 +11,8 @@ export default defineConfig({
   build: { format: 'directory' },
   markdown: {
     // Classes instead of inline styles: see src/lib/code-highlight.mjs and src/styles/code.css.
+    // Wide tables scroll inside a focusable wrapper: src/lib/table-wrapper.mjs.
+    processor: satteri({ hastPlugins: [tableWrapper, tableAlign] }),
     shikiConfig: { theme: codeTheme, transformers: [classTransformer] },
   },
 });

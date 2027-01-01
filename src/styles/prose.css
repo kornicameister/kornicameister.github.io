@@ -165,13 +165,14 @@
 
 /* ---------- Tables, figures, rules ---------- */
 
-/* A table wider than the column scrolls sideways (display:block is the price: some screen readers then read
-   it as a group, not a table; a wrapper element would fix that but needs a Markdown plugin, see docs/typography.md). */
-.prose table {
-  display: block;
-  width: max-content;
+/* The wrapper comes from src/lib/table-wrapper.mjs: focusable, so a wide table scrolls by keyboard. */
+.table-scroll {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
   border-collapse: collapse;
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums lining-nums;
@@ -189,6 +190,18 @@
   text-align: start;
   vertical-align: top;
   border-bottom: var(--border-width) solid var(--rule);
+}
+
+.prose .align-right {
+  text-align: end;
+}
+
+.prose .align-center {
+  text-align: center;
+}
+
+.prose .align-left {
+  text-align: start;
 }
 
 .prose th {

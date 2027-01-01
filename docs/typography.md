@@ -47,9 +47,12 @@ Checked against `web-features` 3.51.0 (`npm view web-features`).
 
 Shiki writes `style="color:..."` on every token, which fails `html-validate` (`no-inline-style`). `src/lib/code-highlight.mjs` defines a small theme with one placeholder colour per token type and a transformer that turns the colour into a class (`tok-keyword`, ...) and drops the style. `src/styles/code.css` gives each class a colour per scheme. Every pair is at least 6.5:1 on the code background (light and dark). Shiki's diff marker also lost its inline style (`tok-marker`).
 
-The one remaining exception is narrow: `.htmlvalidate.json` allows the inline property `text-align` only, because GFM table alignment (`|---:|`) writes `style="text-align: right"` on cells and Astro 7's default Markdown processor has no option to write a class. Everything else stays an error.
+There is no html-validate exception. Two small Sätteri plugins in `src/lib/table-wrapper.mjs` (package `@astrojs/markdown-satteri`, pinned, the newest release when added) handle tables:
 
-Known limit: a table is `display: block` so it can scroll sideways on phones; some screen readers then announce a group instead of a table. A wrapper element would fix it but needs an extra Markdown plugin dependency.
+- every `<table>` is wrapped in a `<section class="table-scroll" aria-label="..." tabindex="0">` (the caption names it, else "Table"), so a wide table scrolls sideways by keyboard and keeps its table semantics;
+- GFM column alignment (`style="text-align: right"`) becomes a class (`align-right`, `align-center`, `align-left`).
+
+Using the plugin means the site sets `markdown.processor` to `satteri(...)` explicitly; it is Astro's default processor with two extra plugins.
 
 ## Print
 

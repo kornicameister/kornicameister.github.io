@@ -1,6 +1,3 @@
 {
-  "extends": ["html-validate:recommended", "html-validate:a11y"],
-  "rules": {
-    "no-inline-style": ["error", { "allowedProperties": ["text-align"] }]
-  }
+  "extends": ["html-validate:recommended", "html-validate:a11y"]
 }
