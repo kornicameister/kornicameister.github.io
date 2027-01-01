@@ -26,6 +26,3 @@ dist/
 # Installed agent skills: restored from skills-lock.json (pnpm run skills:restore)
 /.claude/skills/
 /.agents/skills/
-
-# Real CV data (generated from the CV repository); the synthetic fixture is src/data/cv.sample.json
-/src/data/cv.json

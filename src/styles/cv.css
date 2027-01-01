@@ -83,6 +83,31 @@
   color: var(--color-muted);
 }
 
+.pdf-button {
+  display: inline-block;
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-width) solid var(--color-accent);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+}
+
+.pdf-button:hover,
+.pdf-button:focus-visible {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+@media print {
+  .pdf-button {
+    display: none;
+  }
+}
+
 /* ---------- Navigation: dot rail, or a strip on phones ---------- */
 
 .cv-nav ol {

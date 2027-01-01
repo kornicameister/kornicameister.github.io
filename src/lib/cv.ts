@@ -1,4 +1,6 @@
-import sampleData from '../data/cv.sample.json';
+import rawCv from '../data/cv.json';
+import rawMeta from '../data/cv.meta.json';
+import { validateCv } from './cv-shape.mjs';
 
 export interface CvSocial {
   key: string;
@@ -41,36 +43,50 @@ export interface CvData {
   }[];
 }
 
-export interface LoadedCv {
-  cv: CvData;
-  /** True when the committed synthetic fixture is used because no real cv.json is present. */
-  isSample: boolean;
+export interface CvMeta {
+  repository: string;
+  /** Commit of the CV repository that produced cv.json and the PDF. */
+  sha: string;
+  runId: number;
+  /** Content-hashed file name of the PDF under public/cv/. */
+  pdf: string;
 }
 
-// The real data (src/data/cv.json, produced from the CV repository) is not committed; see .gitignore.
-const real = import.meta.glob<CvData>('../data/cv.json', {
-  eager: true,
-  import: 'default',
-});
-
-function cleaned(cv: CvData): CvData {
+// src/data/cv.json and cv.meta.json are written by scripts/fetch-cv.mjs and committed. They are read
+// at build time only. The JSON also holds contact and consent fields; pick() below drops everything
+// the page does not render, so none of it can reach a page.
+function pick(raw: CvData): CvData {
   return {
-    ...cv,
-    quote: cv.quote?.trim(),
-    basic: { ...cv.basic, summary: cv.basic.summary?.trim() },
+    basic: {
+      firstName: raw.basic.firstName,
+      lastName: raw.basic.lastName,
+      position: raw.basic.position,
+      photoUrl: raw.basic.photoUrl,
+      summary: raw.basic.summary?.trim(),
+    },
+    quote: raw.quote?.trim(),
+    social: raw.social,
+    experience: raw.experience,
+    cert: raw.cert,
+    skill: raw.skill,
+    education: raw.education,
   };
 }
 
-export function loadCv(): LoadedCv {
-  const found = Object.values(real)[0];
-  if (found) return { cv: cleaned(found), isSample: false };
-  // The deploy job sets REQUIRE_REAL_CV=1 so that the fixture can never be published.
-  if (import.meta.env.REQUIRE_REAL_CV === '1') {
-    throw new Error(
-      'REQUIRE_REAL_CV=1 but src/data/cv.json is missing: refusing to build /cv from the sample fixture.',
-    );
+/** The CV data for /cv. Throws, and so fails the build, when cv.json does not have the expected shape. */
+export function loadCv(): CvData {
+  return pick(validateCv(rawCv) as CvData);
+}
+
+export function loadCvMeta(): CvMeta {
+  const meta = rawMeta as CvMeta;
+  if (
+    !/^[0-9a-f]{40}$/.test(meta.sha) ||
+    !/^cv\.[0-9a-f]+\.pdf$/.test(meta.pdf)
+  ) {
+    throw new Error('cv.meta.json: unexpected sha or pdf name');
   }
-  return { cv: cleaned(sampleData as CvData), isSample: true };
+  return meta;
 }
 
 /** File name of the portrait named by the data, or undefined. The page checks that the file exists under public/media. */
@@ -83,8 +99,13 @@ export function dateRange(
   start: string | number,
   end: string | number,
 ): string {
+  // The CV data holds month.year as a YAML number (10.2024); toFixed keeps a trailing zero (10.2020).
   const text = (value: string | number): string =>
-    value === 'now' ? 'Present' : String(value);
+    value === 'now'
+      ? 'Present'
+      : typeof value === 'number'
+        ? value.toFixed(4)
+        : value;
   return `${text(start)} - ${text(end)}`;
 }
 
