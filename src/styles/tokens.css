@@ -37,6 +37,8 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --content-max: 46rem;
+  /* Body column width from 76 rem up (brain pages). Prose paragraphs keep --content-max. Try 52, 58 or 64 rem. */
+  --content-max-wide: 58rem;
   --content-padding-inline: var(--space-5);
   --content-padding-block: var(--space-8);
   --radius: 0.25rem;
