@@ -12,7 +12,8 @@ const section = (id: string, label: string): NavItem => ({
 const items: NavItem[] = [
   section('human', 'Human'),
   section('code', 'Code'),
-  section('work', 'Work'),
+  section('proud', 'Proud'),
+  section('focus', 'Focus'),
   ...(SHOW_CONSULTING ? [section('consulting', 'Consulting')] : []),
   section('blog', 'Blog'),
   section('contact', 'Contact'),
@@ -30,39 +31,72 @@ const items: NavItem[] = [
   <section class="section" id="human" aria-labelledby="human-title">
     <h2 id="human-title">Behind the keyboard</h2>
     <p>
-      I build backend systems and cloud infrastructure, most recently agentic AI
-      systems on AWS Bedrock.
+      By day I build backend systems and cloud infrastructure, lately agentic AI
+      systems on AWS Bedrock. By evening I am usually a father, a developer and
+      a World of Tanks player, often all three within the same hour.
     </p>
     <p>
-      I am a father, a developer and a World of Tanks player, usually all at
-      once. I have been building software professionally since 2012. What keeps
-      me at it is simple: I like to make things, and I like to tinker with them
-      until they work properly. I am lucky to spend my days on work I would
-      choose anyway.
+      I have been doing this professionally since 2012, and the reason I am
+      still at it is not complicated: I like making things, and I cannot leave
+      them alone until they work properly. I am lucky that my days go to work I
+      would pick anyway.
+    </p>
+    <p>
+      Off the clock it is disaster films, alien films, documentaries and metal,
+      played loud. I like tanks for the plain reason that they are tons of steel
+      shaped by people. I am no expert; the game is where I go to switch my head
+      off. If you remember one thing from this page, make it this: I am a
+      person, a buddy and a coder, in roughly that order.
     </p>
   </section>
 
   <section class="section" id="code" aria-labelledby="code-title">
     <h2 id="code-title">Code</h2>
     <p>
-      Code quality is a craft, and AI will not replicate it on its own. Good
-      code reads like a good book: a clear plot, no filler, and an ending that
-      does not surprise you. AI is a capable assistant here. The taste still has
-      to come from a person.
+      A good line of code does what a good sentence does: it says one thing,
+      plainly, and gets out of the way. I hold that code should read like a good
+      book, with a clear plot, no filler and an ending that does not surprise
+      you.
+    </p>
+    <p>
+      AI writes a lot of it for me now, and it is good at it. What it does not
+      bring is taste. The concept, the architecture and the guarding of both
+      stay with me, and the AI writes to my rules. Code was never the goal; it
+      was only ever the road there, and the road is simply faster now.
+    </p>
+    <p>
+      Speed or perfection? I keep asking, and the honest answer changes with the
+      project. Some things should ship by Friday. Some should still be right in
+      five years.
     </p>
   </section>
 
-  <section class="section" id="work" aria-labelledby="work-title">
-    <h2 id="work-title">Work</h2>
+  <section class="section" id="proud" aria-labelledby="proud-title">
+    <h2 id="proud-title">The thing I am most proud of</h2>
     <p>
-      At a previous company I architected the deployment model for a set of
-      microservices on AWS. It consisted of reusable infrastructure constructs
-      published as libraries, and the pipelines around them, so that every
-      developer on the team could deploy independently.
+      I once built something from A to Z. It began with a business need, crossed
+      the drawing board (domain-driven design, event storming), went through the
+      code and ended as something that actually ran.
     </p>
     <p>
-      Lately I have been exploring how far AI-assisted development can go on a
-      larger project of my own.
+      Few things teach you as much as walking the whole road once. I still
+      design with that road in my head: every box on the whiteboard has to
+      survive the journey to production.
+    </p>
+  </section>
+
+  <section class="section" id="focus" aria-labelledby="focus-title">
+    <h2 id="focus-title">Current focus</h2>
+    <p>
+      On my own time I am building a larger project with an agentic AI setup,
+      and I keep my tools tuned so the same way of working follows me from one
+      computer to the next. My style should stay my style, wherever I sit. For
+      2027 the goal is the AWS Certified Solutions Architect - Professional
+      certificate.
+    </p>
+    <p>
+      Who inherited the keys, and did anyone check? That question follows me
+      from work into everything I write.
     </p>
   </section>
 
@@ -87,7 +121,7 @@ const items: NavItem[] = [
     <h2 id="blog-title">Blog</h2>
     <p>
       A blog is coming: technical notes from my working weeks, with the employer
-      details left out.
+      details left out. Expect code, opinions and the occasional dry joke.
     </p>
     <p>
       <a href="/blog/">Blog</a> and its <a href="/blog/rss.xml">feed</a>.
@@ -101,7 +135,7 @@ const items: NavItem[] = [
       <a
         href="https://www.linkedin.com/in/tomasz-tr%C4%99bski/"
         rel="me noopener">LinkedIn</a
-      >.
+      >. Say hello; I promise to answer like a human.
     </p>
   </section>
 </Layout>
