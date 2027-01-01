@@ -770,10 +770,7 @@ samp {
       minmax(var(--content-padding-inline), 1fr) [full-end];
   }
 
-  /* Running text keeps its current line length; cards, jobs, code blocks and tables use the wide column. */
-  .has-brain .section > p {
-    max-width: var(--content-max);
-  }
+  /* Running text fills the wide column (the blog text through --prose-measure in tokens.css), so paragraphs end where the separators end. */
 
   .has-brain .page--rail > .spy {
     grid-column: full-start / body-start;

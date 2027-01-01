@@ -91,6 +91,15 @@
   --prose-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.55rem);
 }
 
+/* From 76 rem (the brain layout) running text fills the wide column, both presets. Below that the column is
+   46 rem and the presets' measure applies. */
+@media (min-width: 76rem) {
+  :root,
+  :root[data-type] {
+    --prose-measure: var(--content-max-wide);
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
