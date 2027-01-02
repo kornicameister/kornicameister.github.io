@@ -110,6 +110,7 @@ const ogImageUrl = new URL(social.src, SITE).href;
     />
     <meta property="og:type" content={isBlogPost ? 'article' : 'website'} />
     <meta property="og:site_name" content="Tomasz Trębski" />
+    {lang === 'pl' && <meta property="og:locale" content="pl_PL" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {hasAddress && <meta property="og:url" content={canonical} />}

@@ -13,7 +13,7 @@ The schema in `src/content.config.ts` is the source of truth. A post is `src/con
 | `teaser`      | text                   | none          | Replaces the description in the feed                      |
 | `kind`        | `technical` or `story` | `technical`   | A story is labelled in the listing and on its page        |
 | `lang`        | `en` or `pl`           | `en`          | Language of title, description and body; post date format |
-| `image`       | path beside the post   | none          | Header image under the title                              |
+| `image`       | path beside the post   | none          | Header image under the title; needs `imageAlt`            |
 | `imageAlt`    | text, not blank        | with an image | The build fails without it                                |
 
 ## Header image
@@ -23,6 +23,8 @@ image: ./<slug>/header.png
 imageAlt: What the picture shows.
 ```
 
-The file is `src/content/blog/<slug>/header.png`. Do not repeat it in the body. Files in `public/` cannot be used here.
+The file is `src/content/blog/<slug>/header.png`. Do not repeat it in the body. Files in `public/` cannot be used here. An empty `image`, or `imageAlt` without `image`, fails the build.
+
+Use a landscape image, ideally 1200x630 or 16:9. The page sets no height limit, so a portrait picture pushes the text far down.
 
 The image also becomes the social preview when it is not SVG, is at least 1200x630 and its width is 1.7 to 2.1 times its height. It is cropped to 1200x630. Any other image leaves the default card.

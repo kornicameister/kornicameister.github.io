@@ -21,7 +21,7 @@ Check after a build: `grep -h -o '<link rel="canonical"[^>]*>\|<meta property="o
 
 ## Open Graph image
 
-One default card for every page: `public/img/og-default.<hash>.png`, 1200 x 630 px, under 300 KB, no metadata. It shows the blurred site background (`public/img/bg-main.webp`, 70% scrim), the gold TT monogram, the name, the quote from `PROFILE.quote` and the site address, in the site's self-hosted fonts. The background is AI-assisted, so the footer note stays.
+One default card for every page, except a blog post whose [header image](post-front-matter.md#header-image) can serve as one: `public/img/og-default.<hash>.png`, 1200 x 630 px, under 300 KB, no metadata. It shows the blurred site background (`public/img/bg-main.webp`, 70% scrim), the gold TT monogram, the name, the quote from `PROFILE.quote` and the site address, in the site's self-hosted fonts. The background is AI-assisted, so the footer note stays.
 
 Regenerate after a change of the quote, the address, the fonts or the background:
 

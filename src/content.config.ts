@@ -19,12 +19,18 @@ const blog = defineCollection({
         /** Language of the title, the description and the body. */
         lang: z.enum(['en', 'pl']).default('en'),
         /** Header image, relative to the post file. */
-        image: image().optional(),
+        // Checked before image(), which wraps even an empty string in a truthy object.
+        image: z.string().trim().min(1).pipe(image()).optional(),
         imageAlt: z.string().trim().min(1).optional(),
       })
+      // A slip in either field must fail, not publish the post without its picture.
       .refine((post) => !post.image || post.imageAlt, {
         path: ['imageAlt'],
         message: 'imageAlt is required when image is set',
+      })
+      .refine((post) => post.image !== undefined || !post.imageAlt, {
+        path: ['image'],
+        message: 'image is required when imageAlt is set',
       }),
 });
 
