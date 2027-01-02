@@ -4,6 +4,9 @@ import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
 import { MAX_DYNAMIC_NODES, type NavItem } from '../../lib/brain';
 import { visiblePosts } from '../../lib/posts';
+import AiNote from '../../components/AiNote.astro';
+import PostImage from '../../components/PostImage.astro';
+import { socialImage } from '../../lib/social-image';
 
 export async function getStaticPaths() {
   return visiblePosts(await getCollection('blog')).map((post) => ({
@@ -26,10 +29,14 @@ const items: NavItem[] = [
       kind: 'section',
     })),
 ].slice(0, MAX_DYNAMIC_NODES);
-const date = new Intl.DateTimeFormat('en-GB', {
+const { kind, lang, image, imageAlt } = post.data;
+const date = new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
   dateStyle: 'long',
   timeZone: 'UTC',
 });
+// The schema makes sure an image comes with its text.
+const header = image && imageAlt ? { image, alt: imageAlt } : undefined;
+const social = header && (await socialImage(header.image, header.alt));
 ---
 
 <Layout
@@ -38,15 +45,33 @@ const date = new Intl.DateTimeFormat('en-GB', {
   path={`/blog/${post.id}/`}
   brain="post"
   items={items}
+  lang={lang}
+  social={social}
 >
   <Hero slot="hero">
     <p class="kicker">
       <time datetime={post.data.pubDate.toISOString()}>
         {date.format(post.data.pubDate)}
       </time>
+      {
+        kind === 'story' && (
+          <span class="post-kind" lang={lang === 'en' ? undefined : 'en'}>
+            Story
+          </span>
+        )
+      }
     </p>
     <h1>{post.data.title}</h1>
+    {
+      header && (
+        <>
+          <PostImage image={header.image} alt={header.alt} />
+          <AiNote about="image" lang={lang} />
+        </>
+      )
+    }
     <p class="lede">{post.data.description}</p>
+    <AiNote about="article" lang={lang} />
   </Hero>
   <div class="prose">
     <Content />

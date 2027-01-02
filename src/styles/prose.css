@@ -251,6 +251,85 @@
   background: var(--color-surface);
 }
 
+/* ---------- Header image and kind label ---------- */
+
+/* The width and height attributes reserve the space; the file never gets wider than the column. */
+.post-image {
+  display: block;
+  max-width: min(100%, var(--prose-measure));
+  height: auto;
+  margin-block-start: var(--space-4);
+  border: var(--border-width) solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.post-kind {
+  display: inline-block;
+  padding-inline: 0.5em;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.kicker .post-kind {
+  margin-inline-start: var(--space-3);
+}
+
+.post-list .post-kind {
+  display: table;
+  margin-block-end: var(--space-2);
+}
+
+/* ---------- AI disclosure ---------- */
+
+.ai-note {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* The button is 44 px square; the circle inside it is what shows. */
+.ai-note summary {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ai-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-note-icon {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-code);
+  line-height: 1;
+}
+
+.ai-note summary:hover,
+.ai-note[open] summary {
+  color: var(--color-text);
+}
+
+.ai-note p {
+  margin: 0;
+}
+
+.ai-note-print {
+  display: none;
+}
+
 /* Dates and numbers in the blog index line up. */
 .post-list time {
   font-variant-numeric: tabular-nums;
@@ -326,6 +405,22 @@
   .prose a {
     color: #000;
     text-decoration: underline;
+  }
+
+  /* Paper has no buttons: the disclosure is written out. */
+  .ai-note summary {
+    display: block;
+    width: auto;
+    height: auto;
+  }
+
+  .ai-note-icon,
+  .ai-note p {
+    display: none;
+  }
+
+  .ai-note-print {
+    display: inline;
   }
 
   /* An address on paper is the only way to follow a link. */

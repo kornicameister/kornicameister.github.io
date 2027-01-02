@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+}
+
+const { image, alt } = Astro.props;
+// The widest the reading column gets, and the widest file worth sending to a dense screen.
+const MAX_WIDTH = 1280;
+---
+
+{
+  image.format === 'svg' ? (
+    <img
+      class="post-image"
+      src={image.src}
+      width={image.width}
+      height={image.height}
+      alt={alt}
+      fetchpriority="high"
+    />
+  ) : (
+    <Image
+      class="post-image"
+      src={image}
+      alt={alt}
+      width={Math.min(image.width, MAX_WIDTH)}
+      widths={[320, 640, 960, MAX_WIDTH]}
+      sizes="(min-width: 48rem) 52rem, calc(100vw - 2.5rem)"
+      loading="eager"
+      fetchpriority="high"
+    />
+  )
+}
