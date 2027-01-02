@@ -115,6 +115,19 @@ const headerImage = (html) =>
 const attribute = (tag, name) =>
   tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
 
+/** The AI disclosures of a page: what each button is called and what it opens. */
+const aiNotes = (html) =>
+  [...html.matchAll(/<details class="ai-note"[^>]*>([\s\S]*?)<\/details>/g)].map(
+    ([whole, inner]) => ({
+      open: / open[ =>]/.test(whole.slice(0, whole.indexOf('>') + 1)),
+      name: inner.match(/<summary aria-label="([^"]*)"/)?.[1],
+      text: inner.match(/<p>\s*([^<]*?)\s*<\/p>/)?.[1],
+      at: html.indexOf(whole),
+    }),
+  );
+const disclosed = (html) =>
+  aiNotes(html).map(({ open, name, text }) => [name, text, open]);
+
 before(async () => {
   site = await mkdtemp(join(tmpdir(), 'site-schema-'));
   for (const path of [
@@ -249,6 +262,36 @@ describe('post front matter in a build', () => {
 
   test('a post without an image has none', async () => {
     assert.equal(headerImage(await page('plain')), undefined);
+  });
+
+  test('every post says on request that it is AI assisted', async () => {
+    assert.deepEqual(disclosed(await page('plain')), [
+      ['About this article', 'AI assisted', false],
+    ]);
+  });
+
+  test('a header image also says on request that it is AI generated', async () => {
+    const html = await page('drawing');
+    assert.deepEqual(disclosed(html), [
+      ['About the header image', 'AI generated', false],
+      ['About this article', 'AI assisted', false],
+    ]);
+    // The image disclosure belongs to the picture: between it and the lede.
+    const [{ at }] = aiNotes(html);
+    assert.ok(html.indexOf(headerImage(html)) < at);
+    assert.ok(at < html.indexOf('class="lede"'));
+  });
+
+  test('a Polish post discloses in Polish', async () => {
+    assert.deepEqual(disclosed(await page('story')), [
+      ['O obrazie w nagłówku', 'Wygenerowane przez AI', false],
+      ['O tym artykule', 'Napisane z pomocą AI', false],
+    ]);
+  });
+
+  test('the disclosures stay out of the listing and the feed', async () => {
+    assert.deepEqual(aiNotes(list), []);
+    assert.doesNotMatch(await output('blog/rss.xml'), /ai-note|AI assisted/);
   });
 
   test('a large, wide raster image becomes the social preview', async () => {
