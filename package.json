@@ -25,7 +25,8 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/rss": "4.0.20",
-    "astro": "7.5.8"
+    "astro": "7.5.8",
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "html-validate": "11.30.0",

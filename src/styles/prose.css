@@ -251,6 +251,34 @@
   background: var(--color-surface);
 }
 
+/* ---------- Diagrams ---------- */
+
+/* Markup from src/lib/mermaid-figure.mjs; src/lib/diagrams.ts adds .diagram-canvas and hides the text.
+   The text is all a reader gets without JavaScript or when a diagram fails to draw. */
+.diagram-alt {
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+}
+
+/* A wide diagram scrolls here, not the page. */
+.diagram-canvas {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.diagram-canvas svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
+/* Sankey links are multiplied into the page, which makes them vanish on a dark one. */
+.diagram-canvas .link {
+  mix-blend-mode: normal !important;
+}
+
 /* ---------- Header image and kind label ---------- */
 
 /* The width and height attributes reserve the space; the file never gets wider than the column. */
@@ -342,6 +370,11 @@
 
   .prose :is(pre, figure, table, blockquote, img) {
     break-inside: avoid;
+  }
+
+  /* On paper there is no scrolling: the whole diagram fits the page. */
+  .diagram-canvas svg {
+    min-width: 0 !important;
   }
 
   .prose pre {

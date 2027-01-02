@@ -65,6 +65,10 @@ Repeat before each pull request that touches dependencies, and at least monthly.
 4. Patch and minor updates go in with the check. A major update gets its own changelog read and a build, and a note in the pull request. Lockfile and pins stay committed.
 5. Record the date and the result below.
 
+### Check for Mermaid: 2027-01-02
+
+`mermaid` added at 12.4.1, the newest 12. 13.0.0 is `latest` and is **not** used: the posts and the publication step stay on major 12 ([diagrams](diagrams.md)). `pnpm outdated` shows only that and `prettier-plugin-astro`.
+
 ### Last check: 2027-01-01
 
 | Item                            | Before                        | After     | Note                                                                                                                                                                                                                                                                                             |
