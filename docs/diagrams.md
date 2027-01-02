@@ -30,7 +30,8 @@ Do not put links (`click`) in a diagram: the drawing is hidden from screen reade
 
 ## How it is drawn
 
-- Mermaid is downloaded only when a diagram is on the screen. The first click, key, scroll or print event draws all the others, so that they are there to print. A print started without any of these shows their text instead.
+- Mermaid is downloaded only when a diagram is on the screen. The first click, key press, mouse wheel, touch or print event draws all the others, so that they are there to print. Scrolling by other means, such as dragging the scrollbar, draws only what comes on screen, and a print started without any of these events shows the text of the rest.
+- A jump to a heading (a link, or an address with `#`) lands again once the diagrams above it are drawn, unless the reader has moved on. After a reload the browser restores the place itself; with `#` in the address it can be off by a diagram or so.
 - Keep the first diagram below the first screen of a phone (about 800 px) where the text allows: one that is visible at load costs about 25 to 35 Lighthouse performance points ([checks](checks.md)).
 - The theme follows the colour scheme (`redux-color` or `redux-dark-color`) and a drawn diagram is drawn again when the scheme changes. Paper is light: a drawing made in dark colours is inverted for print. A diagram's own config cannot change the theme, CSS or font.
 - The layout is `dagre`, not Mermaid 12's default ELK, which is about 1.5 MB more. A diagram can ask for `layout: elk`.

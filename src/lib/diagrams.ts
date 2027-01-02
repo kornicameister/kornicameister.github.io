@@ -3,6 +3,7 @@
 // style attributes in the SVG it makes; the built HTML has none. See docs/diagrams.md.
 import mermaid from 'mermaid';
 import { drawFigure } from './diagram-figure';
+import { createDrawer } from './diagram-queue';
 
 /** Below this figure width, layouts made for a wide page are swapped for compact ones. */
 const NARROW = 500;
@@ -70,27 +71,15 @@ function configure(width: number) {
   });
 }
 
-const drawn = new Set<HTMLElement>();
-// The labels are measured, so the font has to be there first.
-let queue: Promise<unknown> = document.fonts.ready;
-
-/** One at a time (Mermaid keeps global state), with a pause so that the page can answer between two. */
-function enqueue(figure: HTMLElement) {
-  queue = queue
-    .then(() => new Promise((resolve) => setTimeout(resolve)))
-    .then(() => {
-      configure(figure.clientWidth);
-      return drawFigure(figure, {
-        render: (id, source) => mermaid.render(id, source),
-        scheme: dark.matches ? 'dark' : 'light',
-      });
-    })
-    .catch((error) => console.warn('Diagram not drawn:', error));
-}
-
-dark.addEventListener('change', () => drawn.forEach(enqueue));
-
-export function draw(figure: HTMLElement) {
-  drawn.add(figure);
-  enqueue(figure);
-}
+export const draw = createDrawer({
+  scheme: dark,
+  // The labels are measured, so the font has to be there first.
+  ready: document.fonts.ready,
+  paint: (figure) => {
+    configure(figure.clientWidth);
+    return drawFigure(figure, {
+      render: (id, source) => mermaid.render(id, source),
+      scheme: dark.matches ? 'dark' : 'light',
+    });
+  },
+});

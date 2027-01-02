@@ -4,7 +4,7 @@ import { drawFigure, fitScale } from './diagram-figure.ts';
 import { drawingId } from './diagram-id.mjs';
 
 /** Just enough of a DOM for drawFigure; the browser behaviour is checked by hand (docs/checks.md). */
-function fakeFigure({ lang = 'en' } = {}) {
+function fakeFigure({ lang = 'en', view = {} } = {}) {
   const alt = { hidden: false, textContent: 'A calls B' };
   const source = { textContent: 'flowchart LR\n  A-->B' };
   const added = [];
@@ -13,6 +13,10 @@ function fakeFigure({ lang = 'en' } = {}) {
     attributes: {},
     dataset: {},
     style: {},
+    scrollLeft: 0,
+    focus() {
+      page.activeElement = this;
+    },
     setAttribute(name, value) {
       this.attributes[name] = value;
     },
@@ -21,6 +25,9 @@ function fakeFigure({ lang = 'en' } = {}) {
     },
     querySelector() {
       return this.innerHTML ? element('svg') : null;
+    },
+    get ownerDocument() {
+      return page;
     },
     querySelectorAll: () => [],
     remove() {
@@ -33,13 +40,14 @@ function fakeFigure({ lang = 'en' } = {}) {
       added.splice(added.indexOf(this) + 1, 0, next);
     },
   });
+  const page = {
+    documentElement: { lang },
+    createElement: element,
+    activeElement: null,
+    defaultView: view,
+  };
   const figure = {
-    ownerDocument: {
-      documentElement: { lang },
-      createElement: element,
-      activeElement: null,
-      defaultView: {},
-    },
+    ownerDocument: page,
     querySelector: (selector) =>
       ({
         '.diagram-alt': alt,
@@ -49,7 +57,7 @@ function fakeFigure({ lang = 'en' } = {}) {
       })[selector] ?? null,
     append: (child) => added.push(child),
   };
-  return { figure, alt, added };
+  return { figure, alt, added, page };
 }
 
 const drawn = async () => ({ svg: '<svg></svg>' });
@@ -113,4 +121,48 @@ test('a drawing shrinks until its smallest text would be under 11 px', () => {
   assert.equal(fitScale(40), 0.5);
   assert.equal(fitScale(5), 1.25);
   assert.equal(fitScale(undefined), 1);
+});
+
+test('a drawing wider than its box says that it scrolls, and can be reached by keyboard', async () => {
+  const observed = [];
+  const view = {
+    ResizeObserver: class {
+      constructor(callback) {
+        this.callback = callback;
+      }
+      observe(canvas) {
+        observed.push({ canvas, resize: this.callback });
+      }
+    },
+  };
+  const { figure, added } = fakeFigure({ view });
+  await drawFigure(figure, { render: drawn, scheme: 'light' });
+  const [{ canvas, resize }] = observed;
+  const hint = added.find((e) => e.className === 'diagram-hint');
+
+  Object.assign(canvas, { clientWidth: 350, scrollWidth: 900 });
+  resize();
+  assert.equal(hint.hidden, false);
+  assert.equal(canvas.tabIndex, 0);
+
+  Object.assign(canvas, { clientWidth: 900, scrollWidth: 900 });
+  canvas.attributes.tabindex = '0';
+  resize();
+  assert.equal(hint.hidden, true);
+  assert.equal('tabindex' in canvas.attributes, false);
+});
+
+test('a redraw keeps the place in a wide diagram, and the focus', async () => {
+  const { figure, added, page } = fakeFigure();
+  await drawFigure(figure, { render: drawn, scheme: 'light' });
+  const [first] = added;
+  first.scrollLeft = 200;
+  first.focus();
+
+  await drawFigure(figure, { render: drawn, scheme: 'dark' });
+  const [second] = added;
+
+  assert.notEqual(second, first);
+  assert.equal(second.scrollLeft, 200);
+  assert.equal(page.activeElement, second);
 });

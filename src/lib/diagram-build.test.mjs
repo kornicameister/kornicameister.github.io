@@ -137,6 +137,30 @@ describe('a post with a diagram', () => {
     }
   });
 
+  // A print does not wait for a redraw, so a drawing made for the dark page is inverted on paper.
+  test('dark drawings are turned light for print', async () => {
+    const html = await output('blog/drawn/index.html');
+    const sheets = [
+      ...html.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g),
+    ];
+    const css = (
+      await Promise.all(sheets.map(([, path]) => output(path)))
+    ).join('');
+    // Everything from a print block on, up to the next media query.
+    const print = css
+      .split('@media print')
+      .slice(1)
+      .map((block) => block.split('@media')[0]);
+
+    assert.ok(
+      print.some((block) =>
+        /\.diagram-canvas\[data-scheme=.?dark.?\] svg\{filter:invert\(/.test(
+          block,
+        ),
+      ),
+    );
+  });
+
   // Mermaid removes any element that has the id it is about to draw with, or that id after "d" or "i".
   test('no heading can take the id of a drawing', async () => {
     const html = await output('blog/headings/index.html');
