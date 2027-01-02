@@ -1,5 +1,6 @@
-// Local preview of unpublished posts: PREVIEW_ALL=1. It reads the process environment only,
-// so a .env file cannot switch it on. A deploy build refuses the variable altogether.
+// Local preview of unpublished posts: PREVIEW_ALL=1 in the shell. A deploy build refuses the
+// variable altogether. Call this only from astro.config.mjs: the config is evaluated before
+// Astro copies .env values into process.env, so a .env file cannot switch the preview on.
 
 /** @param {Record<string, string | undefined>} env */
 export function includeUnpublished(env = process.env) {

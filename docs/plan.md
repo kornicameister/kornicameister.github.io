@@ -39,7 +39,7 @@ Gates for all increments: `pnpm run build` succeeds, Prettier check passes on ch
 
 ## 4. Deploy workflow and preview
 
-- PR #2 includes an artifact workflow for pull requests and manual runs. The separate Pages workflow requires a manual run on `master` and the repository variable `DEPLOY_ENABLED` set to `true`.
+- PR #2 includes an artifact workflow for pull requests and manual runs. The separate Pages workflow runs daily and on manual dispatch, only on `master`, and requires the repository variable `DEPLOY_ENABLED` set to `true`.
 - Verification of a manual artifact build on GitHub remains pending until the workflow is on the default branch. The owner enables Pages deployment in increment 5.
 - Accepts when: a pull request produces a downloadable artifact that opens locally with all three routes; the deploy job cannot run from a branch other than `master`; no secret is used; the workflow never touches the live site during pull requests.
 

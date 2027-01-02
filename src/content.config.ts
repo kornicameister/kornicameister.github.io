@@ -4,7 +4,8 @@ import { z } from 'astro/zod';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: z.object({
+  // Strict, so a misspelled key (`Draft: true`) fails the build instead of publishing the post.
+  schema: z.strictObject({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),

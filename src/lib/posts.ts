@@ -1,5 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
-import { includeUnpublished } from './preview.mjs';
+
+/** Set by astro.config.mjs; not defined when the tests import this file directly. */
+declare const __PREVIEW_ALL__: boolean;
 
 /**
  * Published posts, newest first: drafts and future-dated posts are left out,
@@ -8,9 +10,8 @@ import { includeUnpublished } from './preview.mjs';
 export function visiblePosts(
   posts: CollectionEntry<'blog'>[],
   now = new Date(),
-  env = process.env,
+  all = typeof __PREVIEW_ALL__ !== 'undefined' && __PREVIEW_ALL__,
 ) {
-  const all = includeUnpublished(env);
   return posts
     .filter((post) => all || (!post.data.draft && post.data.pubDate <= now))
     .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());

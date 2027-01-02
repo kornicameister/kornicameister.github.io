@@ -26,6 +26,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
+      - run: pnpm test
+      # Validate drafts and future-dated posts too, before they publish themselves.
+      # The normal build comes second, so the artifact holds only what is published.
+      - run: pnpm run build
+        env:
+          PREVIEW_ALL: '1'
+      - run: pnpm run validate:html
       - run: pnpm run build
       - run: pnpm run validate:html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

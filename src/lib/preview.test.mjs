@@ -16,13 +16,17 @@ const POSTS = [
 const ids = (posts) => posts.map(({ id }) => id);
 
 test('hides drafts and future-dated posts by default', () => {
-  assert.deepEqual(ids(visiblePosts(POSTS, NOW, {})), ['today']);
+  assert.deepEqual(ids(visiblePosts(POSTS, NOW)), ['today']);
+});
+
+test('shows a post from the exact moment of its pubDate', () => {
+  const due = [post('due', NOW.toISOString())];
+
+  assert.deepEqual(ids(visiblePosts(due, NOW)), ['due']);
 });
 
 test('the override includes them, newest first', () => {
-  const env = { PREVIEW_ALL: '1' };
-
-  assert.deepEqual(ids(visiblePosts(POSTS, NOW, env)), [
+  assert.deepEqual(ids(visiblePosts(POSTS, NOW, true)), [
     'tomorrow',
     'today',
     'old-draft',

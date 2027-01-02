@@ -35,7 +35,7 @@ We will build one Astro static site in this repository with three routes.
 7. **Cost.** Only free GitHub features. No paid plan, service, domain or font. No analytics.
    7a. **Design (owner decision).** Direction A of the [design brief](../design-brief.md), CSS in design tokens, built with the `frontend-design` skill; the owner delegated taste to the skills. Clean and accessible. Fonts are self-hosted (decided at implementation, see the Fonts row of the constraints table), not system fonts.
 8. **Custom domain, later.** Add a `CNAME` file to the published output (a single `CNAME`, no cost now), change the `site` constant, and re-check canonical URLs and the feed. No other change.
-9. **Preview.** A pull request builds the site and uploads the output as a workflow artifact for download. It does not deploy, because a Pages deployment replaces the live site. The deploy workflow starts as manual dispatch only.
+9. **Preview.** A pull request builds the site and uploads the output as a workflow artifact for download. It does not deploy, because a Pages deployment replaces the live site. The deploy workflow started as manual dispatch only; it now also runs daily to publish scheduled posts ([publishing](../publishing.md)).
 
 ### Compared options for the CV build
 

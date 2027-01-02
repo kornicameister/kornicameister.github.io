@@ -23,7 +23,7 @@ const day = (offset) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 const FIXTURES = [
   { id: 'published', pubDate: day(-1), draft: false },
-  { id: 'scheduled', pubDate: day(1), draft: false },
+  { id: 'scheduled', pubDate: day(2), draft: false },
   { id: 'unfinished', pubDate: day(-1), draft: true },
 ];
 
@@ -123,6 +123,33 @@ describe('site build', () => {
       await published(),
       everywhere(['published', 'scheduled', 'unfinished']),
     );
+  });
+
+  test('ignores PREVIEW_ALL from .env files', async () => {
+    const files = ['.env', '.env.production'].map((name) => join(site, name));
+    for (const file of files) await writeFile(file, 'PREVIEW_ALL=1\n');
+    try {
+      await build();
+
+      assert.deepEqual(await published(), everywhere(['published']));
+    } finally {
+      for (const file of files) await rm(file);
+    }
+  });
+
+  test('fails on a misspelled front matter key', async () => {
+    const file = join(site, 'src/content/blog/typo.md');
+    await writeFile(
+      file,
+      `---\ntitle: typo\ndescription: x\npubDate: ${day(-1)}\nDraft: true\n---\n`,
+    );
+    try {
+      await assert.rejects(build(), ({ stdout, stderr }) =>
+        /Draft/.test(stdout + stderr),
+      );
+    } finally {
+      await rm(file);
+    }
   });
 
   test('fails a deploy build that has the override', async () => {
