@@ -32,6 +32,10 @@ async (page) => {
 
 Accept when the list is empty for every route. Run it at 390 and 1280 px wide, and check `document.documentElement.scrollWidth > document.documentElement.clientWidth` (horizontal scroll) in the same pass. Last run: 2027-01-01, axe-core 4.14.1, 390 and 1280 px, `/`, `/me/`, `/cv/`, `/blog/`, a throwaway post and `/404.html`: no violations at any impact level and no horizontal scroll.
 
+## Diagrams (by hand, after a change to how they are drawn)
+
+The tests do not run [diagrams.ts](../src/lib/diagrams.ts). Add a throwaway post with headings "Diagram 1" and "Diagram 2" and a few `mermaid` blocks, one of them broken ([diagrams](diagrams.md)), and open it in the built preview. In both colour schemes, switched without a reload: every heading is still there, the valid diagrams are drawn, the broken one shows its text, and the page does not scroll sideways. Delete the post.
+
 ## Lighthouse, mobile (by hand, per route)
 
 For each route (`/`, `/me/`, `/cv/`, `/blog/`, a post page) on the built preview (`pnpm run build`, `pnpm run preview`):

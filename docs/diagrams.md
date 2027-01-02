@@ -20,9 +20,13 @@ It is the diagram's accessible name, and what the reader sees without JavaScript
 The build does not parse Mermaid, so the publication step must reject a post when any block:
 
 1. has no valid fence line: after `mermaid`, exactly `alt="..."` with a non-blank value (`diagramAlt` in [mermaid-figure.mjs](../src/lib/mermaid-figure.mjs) is the rule);
-2. does not pass `mermaid.parse` of Mermaid **12** (the major in `package.json`). Change both places together.
+2. is marked with another name, such as `Mermaid` or `mmd`: the build accepts it and shows the source as code;
+3. does not **draw** with Mermaid **12** (the major in `package.json`; change both places together);
+4. would fetch a remote address when the page opens: image shapes, `<img>` in labels, and any other remote image. The site makes no external request at runtime. A link is fetched only when clicked, so this rule does not cover it.
 
-It should also look at blocks that point at a remote address (image shapes, links): the site makes no external request at runtime.
+For rule 3, render every block once, for example with mermaid-cli 12. `mermaid.parse` is not enough: a gantt chart with the date `2026-13-45` passes it and then fails to draw. It also needs a browser or a DOM: in plain Node 24 with 12.4.1 it rejects valid diagrams (`DOMPurify.addHook is not a function`), among them class, state, mindmap and a flowchart with HTML in a label.
+
+Do not put links (`click`) in a diagram: the drawing is hidden from screen readers, so the link gets keyboard focus and no name.
 
 ## How it is drawn
 

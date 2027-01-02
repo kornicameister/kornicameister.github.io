@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { drawingId } from './diagram-id.mjs';
 
 const run = promisify(execFile);
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -38,10 +39,14 @@ async function build(posts) {
       `---\ntitle: ${id}\ndescription: Synthetic fixture.\npubDate: 2026-03-01\n---\n\n${body}\n`,
     );
   }
+  const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
+  delete env.PREVIEW_ALL;
+  delete env.REQUIRE_REAL_CV;
+  delete env.GITHUB_WORKFLOW;
   return run(
     process.execPath,
     [join(site, 'node_modules/astro/bin/astro.mjs'), 'build'],
-    { cwd: site, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } },
+    { cwd: site, env },
   );
 }
 
@@ -90,6 +95,17 @@ describe('a post with a diagram', () => {
       drawn:
         '```mermaid alt="The browser asks the server"\nflowchart LR\n  Browser-->Server\n```',
       plain: '```js\nconst a = 1;\n```',
+      // Headings written to look like the ids a drawing could take.
+      headings: [
+        'Diagram 1',
+        'diagram-1',
+        '\\_\\_mermaid-1',
+        drawingId(1),
+        `d${drawingId(1)}`,
+        `i${drawingId(1)}`,
+      ]
+        .map((heading) => `## ${heading}`)
+        .join('\n\n'),
     }),
   );
 
@@ -116,6 +132,21 @@ describe('a post with a diagram', () => {
     for (const path of ['index.html', 'me/index.html', 'blog/index.html']) {
       const code = (await scripts(path)).join('\n');
       assert.doesNotMatch(code, /figure\.diagram/, path);
+    }
+  });
+
+  // Mermaid removes any element that has the id it is about to draw with, or that id after "d" or "i".
+  test('no heading can take the id of a drawing', async () => {
+    const html = await output('blog/headings/index.html');
+    const ids = [...html.matchAll(/<h2 id="([^"]*)"/g)].map(([, id]) => id);
+
+    assert.equal(ids.length, 6);
+    for (const taken of [
+      drawingId(1),
+      `d${drawingId(1)}`,
+      `i${drawingId(1)}`,
+    ]) {
+      assert.ok(!ids.includes(taken), `a heading has the id ${taken}`);
     }
   });
 

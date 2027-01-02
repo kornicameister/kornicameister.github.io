@@ -2,6 +2,7 @@
 // that has one, so Mermaid is not loaded anywhere else. Mermaid puts <style> and style attributes in the
 // SVG it makes; the built HTML has none. See docs/diagrams.md.
 import mermaid from 'mermaid';
+import { drawingId } from './diagram-id.mjs';
 
 /** A wide diagram shrinks to this share of its natural size, then its box scrolls. */
 const SMALLEST_SCALE = 0.75;
@@ -19,7 +20,7 @@ async function draw(figure: HTMLElement) {
   const old = figure.querySelector('.diagram-canvas');
   try {
     renders += 1;
-    const { svg } = await mermaid.render(`diagram-${renders}`, source);
+    const { svg } = await mermaid.render(drawingId(renders), source);
     const canvas = document.createElement('div');
     canvas.className = 'diagram-canvas';
     // One image with one name; focusable, so a wide one scrolls by keyboard.
