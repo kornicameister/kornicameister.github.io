@@ -14,7 +14,9 @@ on:
 permissions: {}
 
 concurrency:
-  group: pages
+  # Per ref: a run started from another branch deploys nothing and must not replace a waiting
+  # master run.
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
