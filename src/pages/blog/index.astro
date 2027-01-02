@@ -46,10 +46,19 @@ const date = new Intl.DateTimeFormat('en-GB', {
               {date.format(post.data.pubDate)}
             </time>
             <div>
-              <a class="post-title" href={`/blog/${post.id}/`}>
+              {post.data.kind === 'story' && (
+                <span class="post-kind">Story</span>
+              )}
+              <a
+                class="post-title"
+                href={`/blog/${post.id}/`}
+                lang={post.data.lang === 'en' ? undefined : post.data.lang}
+              >
                 {post.data.title}
               </a>
-              <p>{post.data.description}</p>
+              <p lang={post.data.lang === 'en' ? undefined : post.data.lang}>
+                {post.data.description}
+              </p>
             </div>
           </li>
         ))}
