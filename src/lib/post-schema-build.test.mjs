@@ -16,7 +16,9 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { promisify, stripVTControlCharacters } from 'node:util';
 import { crc32, deflateSync } from 'node:zlib';
 
 const run = promisify(execFile);
@@ -44,6 +46,17 @@ function png(width, height) {
     chunk('IDAT', deflateSync(rows)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** A plain colour JPEG, made with the image library Astro uses. */
+function jpeg(width, height) {
+  const astro = realpathSync(join(ROOT, 'node_modules/astro/package.json'));
+  const sharp = createRequire(astro)('sharp');
+  return sharp({
+    create: { width, height, channels: 3, background: '#7e2936' },
+  })
+    .jpeg()
+    .toBuffer();
 }
 
 const SVG =
@@ -99,7 +112,8 @@ const meta = (html, key) =>
 const headerImage = (html) =>
   html.match(/<img[^>]*class="post-image"[^>]*>/)?.[0];
 
-const attribute = (tag, name) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
+const attribute = (tag, name) =>
+  tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
 
 before(async () => {
   site = await mkdtemp(join(tmpdir(), 'site-schema-'));
@@ -146,12 +160,22 @@ describe('post front matter in a build', () => {
         drawing: { image: './drawing/header.svg', imageAlt: 'A red box' },
         small: { image: './small/header.png', imageAlt: 'A small box' },
         tall: { image: './tall/header.png', imageAlt: 'A tall box' },
+        // Each is refused for one reason only.
+        banner: { image: './banner/header.png', imageAlt: 'A wide box' },
+        poster: { image: './poster/header.svg', imageAlt: 'A large drawing' },
+        photo: { image: './photo/header.jpg', imageAlt: 'A photograph' },
       },
       {
         'story/header.png': png(1600, 840),
         'drawing/header.svg': SVG,
         'small/header.png': png(400, 200),
         'tall/header.png': png(1200, 1600),
+        'banner/header.png': png(2600, 1000),
+        'poster/header.svg': SVG.replaceAll('800', '1600').replaceAll(
+          '400',
+          '840',
+        ),
+        'photo/header.jpg': await jpeg(1600, 840),
       },
     );
     list = await output('blog/index.html');
@@ -199,7 +223,7 @@ describe('post front matter in a build', () => {
 
   test('the feed lists posts of both languages', async () => {
     const feed = await output('blog/rss.xml');
-    assert.equal(feed.match(/<item>/g).length, 5);
+    assert.equal(feed.match(/<item>/g).length, 8);
     assert.match(feed, /<title>Opowieść<\/title>/);
   });
 
@@ -244,10 +268,17 @@ describe('post front matter in a build', () => {
     assert.equal(meta(html, 'twitter:image:alt'), 'A grey rectangle');
   });
 
-  test('SVG, small and tall images keep the default card', async () => {
+  test('a JPEG header stays a JPEG as the social preview', async () => {
+    const url = new URL(meta(await page('photo'), 'og:image'));
+    assert.match(url.pathname, /^\/_astro\/.*\.jpg$/);
+    const file = await readFile(join(site, 'dist', url.pathname));
+    assert.deepEqual([...file.subarray(0, 2)], [0xff, 0xd8]);
+  });
+
+  test('SVG, small, tall and very wide images keep the default card', async () => {
     const card = meta(await page('plain'), 'og:image');
     assert.match(card, /\/img\/og-default\./);
-    for (const id of ['drawing', 'small', 'tall']) {
+    for (const id of ['drawing', 'small', 'tall', 'banner', 'poster']) {
       assert.equal(meta(await page(id), 'og:image'), card, id);
     }
   });
@@ -280,7 +311,9 @@ describe('front matter that fails the build', () => {
   for (const [name, [fields, reason]] of Object.entries(cases)) {
     test(name, async () => {
       await assert.rejects(build({ bad: fields }, image), (error) => {
-        assert.match(`${error.stdout}${error.stderr}`, reason);
+        // CI colours the message, which would split the field name from its colon.
+        const log = stripVTControlCharacters(`${error.stdout}${error.stderr}`);
+        assert.match(log, reason);
         return true;
       });
     });

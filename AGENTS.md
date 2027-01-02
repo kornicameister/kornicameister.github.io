@@ -72,4 +72,4 @@ Documentation is in English, plain and short. Text published under the owner's n
 
 ## Checks
 
-Light gates only, listed in [docs/checks.md](docs/checks.md): `pnpm run build`, `pnpm run format:check` (Prettier for Markdown, YAML, Astro, CSS and TS), `pnpm run validate:html` (html-validate over `dist/`, also in the build workflow), axe and Lighthouse by hand, and a dependency freshness check with its date. Do not add heavy tooling to reach a number.
+Light gates only, listed in [docs/checks.md](docs/checks.md): `pnpm run build`, `pnpm test`, `pnpm run format:check` (Prettier for Markdown, YAML, Astro, CSS and TS), `pnpm run validate:html` (html-validate over `dist/`, also in the build workflow), axe and Lighthouse by hand, and a dependency freshness check with its date. Do not add heavy tooling to reach a number.
