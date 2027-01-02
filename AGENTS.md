@@ -13,6 +13,7 @@ This is the owner's personal site, served from `https://kornicameister.github.io
 - Work on a branch and submit a pull request. Use draft PRs until the owner reviews.
 - Conventional Commits for every commit and the PR title. No signatures and no automatic co-author trailers.
 - Do not merge. The owner merges.
+- One exception: a pull request opened by the automated post publishing step, containing only blog post files and their images, opens as ready and may auto-merge once the required checks pass. The owner approves it earlier, when approving the post for publishing.
 
 ## Scope and cost
 
