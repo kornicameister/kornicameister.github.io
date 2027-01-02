@@ -10,7 +10,9 @@ The site deploys continuously from `master`, the default branch. The `deploy` wo
 
 Every start needs `DEPLOY_ENABLED` set to `true`. To stop publishing, set the variable to anything else or disable the workflow.
 
-Each run builds the current tip of `master`, whichever commit started it. One run works at a time and one waits; a newer run replaces the waiting one, so quick successive merges end with the latest `master` online. A run in progress is not cancelled. To roll back content, revert the commit through a pull request; re-running an old run does not publish an old site.
+Each run builds the current tip of `master`, whichever commit started it. One run works at a time and one waits; a newer run replaces the waiting one, so quick successive merges end with the latest `master` online. A run in progress is not cancelled. To roll back content, revert the commit through a pull request. To repeat a failed deployment, use "Re-run all jobs" or start a manual run: re-running only failed jobs or only the `deploy` job publishes the artifact built earlier in that run, which can be older than what is online.
+
+A merge made with a workflow's `GITHUB_TOKEN` [does not start other workflows](https://docs.github.com/en/actions/concepts/security/github_token), so `deploy` would wait for the next daily run, and a pull request opened with that token needs manual approval before its checks run. An automated publishing step must use a GitHub App or personal access token to merge or enable auto-merge.
 
 ## Scheduled posts
 

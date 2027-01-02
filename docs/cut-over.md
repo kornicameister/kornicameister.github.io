@@ -31,6 +31,6 @@ The live site before the cut-over is the `master` branch served from its root (P
 
 What step 2 serves is the root `index.html` of `master`. While that file is still in the repository the rollback is complete. After cut-over step 5 removed it, first revert that commit on `master` through a pull request, then switch the source. If `/CV/` already redirects to `/cv/` and `korni` is archived, revert those separately: the CV repository stub by its own pull request, the `korni` repository by un-archiving it and re-enabling its Pages.
 
-To take `/cv/` out of search results without a rollback, set `CV_NOINDEX` back to `true` and deploy.
+To take `/cv/` out of search results without a rollback, set `CV_NOINDEX` back to `true` and merge; the merge deploys.
 
 Current source, read-only check: `gh api repos/kornicameister/kornicameister.github.io/pages -q '{build_type,source}'` (`legacy` is a branch source, `workflow` is GitHub Actions).

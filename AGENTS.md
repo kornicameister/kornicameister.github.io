@@ -6,7 +6,7 @@ This is the owner's personal site, served from `https://kornicameister.github.io
 
 ## Live site first
 
-`master` is what the world sees. Until the owner approves a switch, `master` keeps serving the current `index.html`, and the old sites (`/korni/`, `/CV/`) keep working from their own repositories. Do not change `master` directly, do not push to it, and do not touch the Pages settings.
+`master` is what the world sees: every push to it deploys the site ([publishing](docs/publishing.md)). The old sites (`/korni/`, `/CV/`) live in their own repositories; retiring them needs the owner's approval ([cut-over](docs/cut-over.md)). Do not change `master` directly, do not push to it, and do not touch the Pages settings.
 
 ## Git and pull requests
 
