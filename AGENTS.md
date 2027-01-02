@@ -6,14 +6,14 @@ This is the owner's personal site, served from `https://kornicameister.github.io
 
 ## Live site first
 
-`master` is what the world sees: every push to it deploys the site ([publishing](docs/publishing.md)). The old sites (`/korni/`, `/CV/`) live in their own repositories; retiring them needs the owner's approval ([cut-over](docs/cut-over.md)). Do not change `master` directly, do not push to it, and do not touch the Pages settings.
+`master` is what the world sees: every push to it deploys the site ([publishing](docs/publishing.md)). The old sites (`/korni/`, `/CV/`) live in their own repositories; retiring them needs my approval ([cut-over](docs/cut-over.md)). Do not change `master` directly, do not push to it, and do not touch the Pages settings.
 
 ## Git and pull requests
 
 - Work on a branch and submit a pull request. Use draft PRs until the owner reviews.
 - Conventional Commits for every commit and the PR title. No signatures and no automatic co-author trailers.
 - Do not merge. The owner merges.
-- One exception: a pull request opened by the automated post publishing step, containing only blog post files and their images, opens as ready and may auto-merge once the required checks pass. The owner approves it earlier, when approving the post for publishing.
+- One exception: a pull request opened by the automated post publishing step, containing only blog post files and their images, opens as ready and may auto-merge once the required checks pass. I approve it earlier, when approving the post for publishing.
 
 ## Scope and cost
 

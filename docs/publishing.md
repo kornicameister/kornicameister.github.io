@@ -16,9 +16,7 @@ A merge made with a workflow's `GITHUB_TOKEN` [does not start other workflows](h
 
 ## Scheduled posts
 
-A post with a future `pubDate` can be merged to `master` ahead of time. The owner approves a post before it is merged. It appears with the first deployment at or after its `pubDate`. `pubDate` (and `updatedDate`) must be a date that exists, written as `YYYY-MM-DD` on its own line; anything else, such as an empty value, `01/06/2027` or `2026-06-31`, fails the build. It means midnight UTC, so a post dated 1 June appears on 1 June with the 03:17 UTC run (04:17 or 05:17 in Poland), or earlier if something is merged after midnight UTC. An unknown front matter key fails the build, and so does a title longer than 54 characters: ", Tomasz Trębski" is added to it and the page title may have 70. `&`, `<`, `>`, `"` and `'` count as their HTML escapes, 4 to 6 characters each.
-
-The repository is public, so a merged post can be read on GitHub before its date. The site can leak one thing too: an SVG that an unpublished post (a draft or a future date) refers to is copied into `dist/_astro/` under its own name, so it is deployed although nothing links to it. Do not rely on a date to keep such a file secret.
+A post with a future `pubDate` can be merged to `master` ahead of time. I approve a post before it is merged. It appears with the first deployment at or after its `pubDate`. `pubDate` (and `updatedDate`) must be a date that exists, written as `YYYY-MM-DD` on its own line; anything else, such as an empty value, `01/06/2027` or `2026-06-31`, fails the build. It means midnight UTC, so a post dated 1 June appears on 1 June with the 03:17 UTC run (04:17 or 05:17 in Poland), or earlier if something is merged after midnight UTC. An unknown front matter key fails the build, and so does a title longer than 54 characters: ", Tomasz Trębski" is added to it and the page title may have 70. `&`, `<`, `>`, `"` and `'` count as their HTML escapes, 4 to 6 characters each.
 
 Pull request CI builds once with the override and validates that HTML, so problems in a post show up before its date.
 
@@ -40,4 +38,4 @@ PREVIEW_ALL=1 pnpm run dev
 pnpm run preview:all   # production build with every post, then serve it
 ```
 
-`preview:all` leaves unpublished posts in `dist/`; run `pnpm run build` before using `dist/` for anything else. A deploy build (`REQUIRE_REAL_CV=1` or the `deploy` workflow) fails if `PREVIEW_ALL` is set at all.
+A deploy build (`REQUIRE_REAL_CV=1` or the `deploy` workflow) fails if `PREVIEW_ALL` is set at all.
