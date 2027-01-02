@@ -16,7 +16,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { promisify, stripVTControlCharacters } from 'node:util';
 import { crc32, deflateSync } from 'node:zlib';
 
 const run = promisify(execFile);
@@ -280,7 +280,9 @@ describe('front matter that fails the build', () => {
   for (const [name, [fields, reason]] of Object.entries(cases)) {
     test(name, async () => {
       await assert.rejects(build({ bad: fields }, image), (error) => {
-        assert.match(`${error.stdout}${error.stderr}`, reason);
+        // CI colours the message, which would split the field name from its colon.
+        const log = stripVTControlCharacters(`${error.stdout}${error.stderr}`);
+        assert.match(log, reason);
         return true;
       });
     });
