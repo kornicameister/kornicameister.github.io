@@ -251,6 +251,65 @@
   background: var(--color-surface);
 }
 
+/* ---------- Diagrams ---------- */
+
+/* Markup from src/lib/mermaid-figure.mjs; src/lib/diagrams.ts adds .diagram-canvas and hides the text.
+   The text is all a reader gets without JavaScript or when a diagram fails to draw. */
+.diagram-alt {
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+}
+
+/* A wide diagram scrolls here, not the page. */
+.diagram-canvas {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Shown only when the drawing is wider than its box: not every system shows a scrollbar. */
+.diagram-hint {
+  margin-block: var(--space-2) 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  text-align: end;
+}
+
+.diagram-hint::after {
+  content: ' \2192';
+}
+
+/* The line for "today" lands on the labels when the chart lies in the future, and says little in a post. */
+.diagram-canvas .today {
+  display: none;
+}
+
+/* Gantt dates come at 10 px. */
+.diagram-canvas .tick text {
+  font-size: 12px !important;
+}
+
+/* C4 draws its relations in a fixed dark grey, which the dark page swallows. */
+.diagram-canvas[data-scheme='dark'] svg [stroke='#444444'] {
+  stroke: #e2ddd4;
+}
+
+.diagram-canvas[data-scheme='dark'] svg text[fill='#444444'] {
+  fill: #e2ddd4;
+}
+
+.diagram-canvas svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
+/* Sankey links are multiplied into the page, which makes them vanish on a dark one. */
+.diagram-canvas .link {
+  mix-blend-mode: normal !important;
+}
+
 /* ---------- Header image and kind label ---------- */
 
 /* The width and height attributes reserve the space; the file never gets wider than the column. */
@@ -388,6 +447,20 @@
 
   .prose :is(pre, figure, table, blockquote, img) {
     break-inside: avoid;
+  }
+
+  /* On paper there is no scrolling: the whole diagram fits the page. */
+  .diagram-canvas svg {
+    min-width: 0 !important;
+  }
+
+  .diagram-hint {
+    display: none;
+  }
+
+  /* A drawing made for the dark page is turned light for paper: the print does not wait for a redraw. */
+  .diagram-canvas[data-scheme='dark'] svg {
+    filter: invert(1) hue-rotate(180deg);
   }
 
   .prose pre {

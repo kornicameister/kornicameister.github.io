@@ -34,3 +34,7 @@ The file is `src/content/blog/<slug>/header.png`. Do not repeat it in the body. 
 Use a landscape image, ideally 1200x630 or 16:9. The page sets no height limit, so a portrait picture pushes the text far down.
 
 The image also becomes the social preview when it is not SVG, is at least 1200x630 and its width is 1.7 to 2.1 times its height. It is cropped to 1200x630. Any other image leaves the default card.
+
+## Diagrams
+
+A `mermaid` block needs a text alternative on its fence line: [diagrams](diagrams.md).

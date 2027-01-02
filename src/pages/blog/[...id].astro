@@ -77,3 +77,12 @@ const social = header && (await socialImage(header.image, header.alt));
     <Content />
   </div>
 </Layout>
+
+<script>
+  import { watchDiagrams } from '../../lib/diagram-loader';
+
+  watchDiagrams(
+    [...document.querySelectorAll<HTMLElement>('figure.diagram')],
+    () => import('../../lib/diagrams'),
+  );
+</script>

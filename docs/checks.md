@@ -32,6 +32,10 @@ async (page) => {
 
 Accept when the list is empty for every route. Run it at 390 and 1280 px wide, and check `document.documentElement.scrollWidth > document.documentElement.clientWidth` (horizontal scroll) in the same pass. Last run: 2027-01-01, axe-core 4.14.1, 390 and 1280 px, `/`, `/me/`, `/cv/`, `/blog/`, a throwaway post and `/404.html`: no violations at any impact level and no horizontal scroll.
 
+## Diagrams (by hand, after a change to how they are drawn)
+
+The tests run the loader and the markup with stand-ins, but not Mermaid or a browser ([diagrams.ts](../src/lib/diagrams.ts)). Add a throwaway post with headings "Diagram 1" and "Diagram 2" and a few `mermaid` blocks, one of them broken ([diagrams](diagrams.md)), and open it in the built preview. In both colour schemes, switched without a reload: every heading is still there, the valid diagrams are drawn, the broken one shows its text, the page does not scroll sideways, and a wide diagram says that it scrolls. With a heading below several diagrams, its navigation link and its `#` address land on it, with and without reduced motion. At 390 and 1280 px, then print the dark page to PDF: the diagrams are readable. Delete the post.
+
 ## Lighthouse, mobile (by hand, per route)
 
 For each route (`/`, `/me/`, `/cv/`, `/blog/`, a post page) on the built preview (`pnpm run build`, `pnpm run preview`):
@@ -53,6 +57,8 @@ Last run: 2027-01-01, Lighthouse 13.9.1, headless Chrome, mobile profile (defaul
 | a throwaway post | 100         | 100           | 100            | 100 | 1.67 s       | 0   | 0   |
 | `/404.html`      | 100         | 100           | 100            | 63  | 1.52 s       | 0   | 0   |
 
+Diagram posts: 2027-01-02, Lighthouse 13.9.1, headless Chrome, mobile, production build on a local static server, five runs each. A demo post with six diagrams, the first just below the first screen: performance 100, TBT 0 to 13 ms, LCP 1.1 to 1.4 s, CLS 0, the other three categories 100. A post that is only one flowchart, visible at load: performance **73 to 76, under the target**, TBT 170 to 270 ms, LCP 5.8 to 6.0 s, CLS 0.004, the other three 100.
+
 Result of the performance pass before the release: nothing to fix. All four targets are met on every route; the only audit below 100 in a category is SEO "page is blocked from indexing" on `/cv/` (69) and on the 404 page (63), which is the intended `noindex` (on `/cv/` until the cut-over, see [cut-over.md](cut-over.md)). The open item about `/` scoring 66 once did not come back in three runs (TBT 0, LCP 0.76 s), so it stays a cold-start artefact. The remaining non-scored insights (render-blocking stylesheet, network dependency tree) cost no score; inlining or splitting CSS is not worth the complexity. Images carry `width` and `height`, fonts are self-hosted with `font-display: swap` and the two text faces are preloaded, and CLS is 0 everywhere. The Open Graph tags were added after this run; they change no request the page makes.
 
 ## Dependency freshness
@@ -64,6 +70,10 @@ Repeat before each pull request that touches dependencies, and at least monthly.
 3. Pinned Actions: `gh api repos/<owner>/<action>/releases/latest -q .tag_name`, then the commit of that tag with `gh api repos/<owner>/<action>/commits/<tag> -q .sha`; the workflows pin the commit and name the tag in a comment.
 4. Patch and minor updates go in with the check. A major update gets its own changelog read and a build, and a note in the pull request. Lockfile and pins stay committed.
 5. Record the date and the result below.
+
+### Check for Mermaid: 2027-01-02
+
+`mermaid` added at 12.4.1, the newest 12. 13.0.0 is `latest` and is **not** used: the posts and the publication step stay on major 12 ([diagrams](diagrams.md)). `pnpm outdated` shows only that and `prettier-plugin-astro`.
 
 ### Last check: 2027-01-01
 
