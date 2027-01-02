@@ -3,6 +3,10 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { SITE } from './site.config.mjs';
 import { tableAlign, tableWrapper } from './src/lib/table-wrapper.mjs';
 import { codeTheme, classTransformer } from './src/lib/code-highlight.mjs';
+import { includeUnpublished } from './src/lib/preview.mjs';
+
+// Fails a deploy build that has the preview override, even one with no posts.
+includeUnpublished();
 
 export default defineConfig({
   site: SITE,

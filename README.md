@@ -10,6 +10,7 @@ Status: bootstrap. The live site is still the single `index.html` on `master`. N
 - Backgrounds and image slot: [docs/assets.md](docs/assets.md)
 - Search, sharing (Open Graph card) and the CV PDF name: [docs/seo.md](docs/seo.md)
 - Cut-over and rollback: [docs/cut-over.md](docs/cut-over.md)
+- Scheduled posts and preview of unpublished ones: [docs/publishing.md](docs/publishing.md)
 - Setup and worktrees: [docs/setup.md](docs/setup.md)
 - Installed agent skills: [docs/skills.md](docs/skills.md)
 - Agent instructions and engineering standards: [AGENTS.md](AGENTS.md)
