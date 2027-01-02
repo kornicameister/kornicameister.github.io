@@ -76,13 +76,14 @@ async function build(posts, images = {}) {
     await mkdir(join(blog, path, '..'), { recursive: true });
     await writeFile(join(blog, path), data);
   }
+  const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
+  delete env.PREVIEW_ALL;
+  delete env.REQUIRE_REAL_CV;
+  delete env.GITHUB_WORKFLOW;
   return run(
     process.execPath,
     [join(site, 'node_modules/astro/bin/astro.mjs'), 'build'],
-    {
-      cwd: site,
-      env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
-    },
+    { cwd: site, env },
   );
 }
 
@@ -184,6 +185,11 @@ describe('post front matter in a build', () => {
     assert.doesNotMatch(html, /<header[^>]* lang=/);
   });
 
+  test('only a Polish page names its locale for link previews', async () => {
+    assert.equal(meta(await page('story'), 'og:locale'), 'pl_PL');
+    assert.equal(meta(await page('plain'), 'og:locale'), undefined);
+  });
+
   test('the listing stays English and marks the Polish text', () => {
     assert.match(list, /<html lang="en"/);
     assert.match(listItem('story'), /<a[^>]*lang="pl"[^>]*>\s*Opowieść/);
@@ -255,6 +261,13 @@ describe('front matter that fails the build', () => {
       { image: './bad/header.png', imageAlt: '  ' },
       /imageAlt/,
     ],
+    'imageAlt without an image': [{ imageAlt: 'Forgotten picture' }, /image/],
+    'an empty image value': [{ image: '' }, /image:/],
+    'an empty image value with imageAlt': [
+      { image: '', imageAlt: 'Nothing' },
+      /image:/,
+    ],
+    'an image key with no value': [{ image: null }, /image:/],
     'an image file that is missing': [
       { image: './bad/missing.png', imageAlt: 'Nothing' },
       /missing\.png/,

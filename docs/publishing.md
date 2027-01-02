@@ -16,6 +16,8 @@ A merge made with a workflow's `GITHUB_TOKEN` [does not start other workflows](h
 
 ## Scheduled posts
 
+The fields a post accepts are in [post front matter](post-front-matter.md).
+
 A post with a future `pubDate` can be merged to `master` ahead of time. The owner approves a post before it is merged. It appears with the first deployment at or after its `pubDate`. Write `pubDate` as `YYYY-MM-DD`: it means midnight UTC, so a post dated 1 June appears on 1 June with the 03:17 UTC run (04:17 or 05:17 in Poland), or earlier if something is merged after midnight UTC. Other date formats can be read in the build machine's time zone and land a day off. An unknown front matter key fails the build.
 
 The repository is public, so a merged post can be read on GitHub before its date.
