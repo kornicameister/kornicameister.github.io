@@ -55,6 +55,6 @@ Gates for all increments: `pnpm run build` succeeds, Prettier check passes on ch
 ## Later (separate items, not in the first pull request)
 
 - **L1. Publisher adapter in the pipeline project.** Pushes an approved package to a branch of this repository and opens a pull request. Accepts when a package becomes a pull request containing the Markdown file and assets and nothing else.
-- **L2. Scheduled publishing.** Future `pubDate` keeps a post out of the build; the scheduled run of the deploy workflow publishes it on the day; the owner approves the post before its pull request is opened. Accepts when a post dated tomorrow is absent today and present after the scheduled run.
+- **L2. Scheduled publishing.** Future `pubDate` keeps a post out of the build; the scheduled run of the deploy workflow publishes it on the day; I approve the post before its pull request is opened. Accepts when a post dated tomorrow is absent today and present after the scheduled run.
 - **L3. LinkedIn teaser packages.** The pipeline produces, per approved post, an excerpt plus the canonical blog link for manual posting on LinkedIn. Accepts when the package text contains the excerpt and the exact canonical URL of the published post. Nothing is posted automatically.
 - **L4. Custom domain.** `CNAME` file, `site` constant, canonical and feed check. Starts when the owner has bought the domain.
