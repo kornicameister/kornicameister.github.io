@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
 import { MAX_DYNAMIC_NODES, type NavItem } from '../../lib/brain';
 import { visiblePosts } from '../../lib/posts';
+import AiNote from '../../components/AiNote.astro';
 import PostImage from '../../components/PostImage.astro';
 import { socialImage } from '../../lib/social-image';
 
@@ -61,8 +62,16 @@ const social = header && (await socialImage(header.image, header.alt));
       }
     </p>
     <h1>{post.data.title}</h1>
-    {header && <PostImage image={header.image} alt={header.alt} />}
+    {
+      header && (
+        <>
+          <PostImage image={header.image} alt={header.alt} />
+          <AiNote about="image" lang={lang} />
+        </>
+      )
+    }
     <p class="lede">{post.data.description}</p>
+    <AiNote about="article" lang={lang} />
   </Hero>
   <div class="prose">
     <Content />

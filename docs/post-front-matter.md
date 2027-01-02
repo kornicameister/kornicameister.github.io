@@ -18,6 +18,10 @@ The schema in `src/content.config.ts` is the source of truth. A post is `src/con
 
 Dates must exist and be written as `YYYY-MM-DD` on their own line. `title` may have 54 characters, and `&`, `<`, `>`, `"` and `'` count as 4 to 6 each ([publishing](publishing.md)).
 
+## AI disclosure
+
+Every post page has an (i) button that says "AI assisted", and a header image has its own that says "AI generated". A Polish post says "Napisane z pomocą AI" and "Wygenerowane przez AI". No front matter field turns either off.
+
 ## Header image
 
 ```yaml
@@ -30,5 +34,3 @@ The file is `src/content/blog/<slug>/header.png`. Do not repeat it in the body. 
 Use a landscape image, ideally 1200x630 or 16:9. The page sets no height limit, so a portrait picture pushes the text far down.
 
 The image also becomes the social preview when it is not SVG, is at least 1200x630 and its width is 1.7 to 2.1 times its height. It is cropped to 1200x630. Any other image leaves the default card.
-
-An SVG header of a draft or future post is still deployed as a file ([publishing](publishing.md)).

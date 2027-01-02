@@ -1,0 +1,29 @@
+---
+// What AI had a hand in, said on request. A native disclosure: keyboard, touch and no script.
+interface Props {
+  about: 'image' | 'article';
+  lang: 'en' | 'pl';
+}
+
+const NOTES = {
+  en: {
+    image: { name: 'About the header image', text: 'AI generated' },
+    article: { name: 'About this article', text: 'AI assisted' },
+  },
+  pl: {
+    image: { name: 'O obrazie w nagłówku', text: 'Wygenerowane przez AI' },
+    article: { name: 'O tym artykule', text: 'Napisane z pomocą AI' },
+  },
+};
+
+const { about, lang } = Astro.props;
+const { name, text } = NOTES[lang][about];
+---
+
+<details class="ai-note">
+  <summary aria-label={name}>
+    <span class="ai-note-icon" aria-hidden="true">i</span>
+    <span class="ai-note-print">{text}</span>
+  </summary>
+  <p>{text}</p>
+</details>
