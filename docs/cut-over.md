@@ -25,7 +25,7 @@ The owner runs every step below; each needs the owner's explicit approval. The c
 
 The live site before the cut-over is the `master` branch served from its root (Pages source "Deploy from a branch", branch `master`, folder `/`). To go back:
 
-1. Set `DEPLOY_ENABLED` to `false` (or delete it) first, so that neither the daily run nor a manual one can publish again.
+1. Set `DEPLOY_ENABLED` to `false` (or delete it) first, so that no push, schedule or manual run can publish again.
 2. Settings, Pages, Build and deployment, Source: Deploy from a branch, branch `master`, folder `/ (root)`. Save.
 3. Wait for the Pages build to finish (Actions tab, "pages build and deployment"), then check `/`.
 

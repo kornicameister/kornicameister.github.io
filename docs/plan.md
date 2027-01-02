@@ -39,7 +39,7 @@ Gates for all increments: `pnpm run build` succeeds, Prettier check passes on ch
 
 ## 4. Deploy workflow and preview
 
-- PR #2 includes an artifact workflow for pull requests and manual runs. The separate Pages workflow runs daily and on manual dispatch, only on `master`, and requires the repository variable `DEPLOY_ENABLED` set to `true`.
+- PR #2 includes an artifact workflow for pull requests and manual runs. The separate Pages workflow runs on every push to `master`, daily and on manual dispatch, and requires the repository variable `DEPLOY_ENABLED` set to `true`.
 - Verification of a manual artifact build on GitHub remains pending until the workflow is on the default branch. The owner enables Pages deployment in increment 5.
 - Accepts when: a pull request produces a downloadable artifact that opens locally with all three routes; the deploy job cannot run from a branch other than `master`; no secret is used; the workflow never touches the live site during pull requests.
 
@@ -55,6 +55,6 @@ Gates for all increments: `pnpm run build` succeeds, Prettier check passes on ch
 ## Later (separate items, not in the first pull request)
 
 - **L1. Publisher adapter in the pipeline project.** Pushes an approved package to a branch of this repository and opens a pull request. Accepts when a package becomes a pull request containing the Markdown file and assets and nothing else.
-- **L2. Scheduled publishing.** Future `pubDate` keeps a post out of the build; a scheduled workflow (or a manual dispatch) rebuilds and deploys on the day; the owner's approval is the merge of that post's pull request. Accepts when a post dated tomorrow is absent today and present after the scheduled run.
+- **L2. Scheduled publishing.** Future `pubDate` keeps a post out of the build; the scheduled run of the deploy workflow publishes it on the day; the owner's approval is the merge of that post's pull request. Accepts when a post dated tomorrow is absent today and present after the scheduled run.
 - **L3. LinkedIn teaser packages.** The pipeline produces, per approved post, an excerpt plus the canonical blog link for manual posting on LinkedIn. Accepts when the package text contains the excerpt and the exact canonical URL of the published post. Nothing is posted automatically.
 - **L4. Custom domain.** `CNAME` file, `site` constant, canonical and feed check. Starts when the owner has bought the domain.
