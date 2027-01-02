@@ -70,12 +70,10 @@ const social = header && (await socialImage(header.image, header.alt));
 </Layout>
 
 <script>
-  // Mermaid is large: it is fetched only when this post has a diagram.
-  const diagrams = [
-    ...document.querySelectorAll<HTMLElement>('figure.diagram'),
-  ];
-  if (diagrams.length > 0) {
-    const { drawDiagrams } = await import('../../lib/diagrams');
-    drawDiagrams(diagrams);
-  }
+  import { watchDiagrams } from '../../lib/diagram-loader';
+
+  watchDiagrams(
+    [...document.querySelectorAll<HTMLElement>('figure.diagram')],
+    () => import('../../lib/diagrams'),
+  );
 </script>

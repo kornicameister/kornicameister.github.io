@@ -125,6 +125,8 @@ describe('a post with a diagram', () => {
 
     assert.match(code, /figure\.diagram/);
     assert.match(code, /import\(/);
+    // Tree-shaken away if the page stops calling the loader.
+    assert.match(code, /IntersectionObserver/);
     assert.ok(code.length < 5000, `post scripts are ${code.length} bytes`);
   });
 

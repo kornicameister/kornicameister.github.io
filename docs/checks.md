@@ -34,7 +34,7 @@ Accept when the list is empty for every route. Run it at 390 and 1280 px wide, a
 
 ## Diagrams (by hand, after a change to how they are drawn)
 
-The tests do not run [diagrams.ts](../src/lib/diagrams.ts). Add a throwaway post with headings "Diagram 1" and "Diagram 2" and a few `mermaid` blocks, one of them broken ([diagrams](diagrams.md)), and open it in the built preview. In both colour schemes, switched without a reload: every heading is still there, the valid diagrams are drawn, the broken one shows its text, and the page does not scroll sideways. Delete the post.
+The tests run the loader and the markup with stand-ins, but not Mermaid or a browser ([diagrams.ts](../src/lib/diagrams.ts)). Add a throwaway post with headings "Diagram 1" and "Diagram 2" and a few `mermaid` blocks, one of them broken ([diagrams](diagrams.md)), and open it in the built preview. In both colour schemes, switched without a reload: every heading is still there, the valid diagrams are drawn, the broken one shows its text, the page does not scroll sideways, and a wide diagram says that it scrolls. At 390 and 1280 px, then print the dark page to PDF: the diagrams are readable. Delete the post.
 
 ## Lighthouse, mobile (by hand, per route)
 
@@ -56,6 +56,8 @@ Last run: 2027-01-01, Lighthouse 13.9.1, headless Chrome, mobile profile (defaul
 | `/blog/`         | 100         | 100           | 100            | 100 | 1.66 s       | 0   | 0   |
 | a throwaway post | 100         | 100           | 100            | 100 | 1.67 s       | 0   | 0   |
 | `/404.html`      | 100         | 100           | 100            | 63  | 1.52 s       | 0   | 0   |
+
+Diagram posts: 2027-01-02, Lighthouse 13.9.1, headless Chrome, mobile, production build on a local static server, five runs each. A demo post with six diagrams, the first just below the first screen: performance 99 to 100, TBT 0 ms, LCP 1.1 to 1.6 s, CLS 0, the other three categories 100. A post that is only one flowchart, visible at load: performance **66 to 75, under the target**, TBT 320 to 490 ms, LCP 4.6 to 5.8 s, CLS 0.004, the other three 100.
 
 Result of the performance pass before the release: nothing to fix. All four targets are met on every route; the only audit below 100 in a category is SEO "page is blocked from indexing" on `/cv/` (69) and on the 404 page (63), which is the intended `noindex` (on `/cv/` until the cut-over, see [cut-over.md](cut-over.md)). The open item about `/` scoring 66 once did not come back in three runs (TBT 0, LCP 0.76 s), so it stays a cold-start artefact. The remaining non-scored insights (render-blocking stylesheet, network dependency tree) cost no score; inlining or splitting CSS is not worth the complexity. Images carry `width` and `height`, fonts are self-hosted with `font-display: swap` and the two text faces are preloaded, and CLS is 0 everywhere. The Open Graph tags were added after this run; they change no request the page makes.
 
