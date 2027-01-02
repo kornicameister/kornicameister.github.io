@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:all": "PREVIEW_ALL=1 astro build && astro preview",
     "format": "prettier --write \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"src/**/*.{astro,css,ts}\" \"*.{mjs,json,md}\" \"docs/**/*.md\" \".github/**/*.yml\"",
     "skills:restore": "DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 pnpm dlx skills@1.13.1 install --frozen-lockfile -a claude-code --copy",

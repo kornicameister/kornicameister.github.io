@@ -1,16 +1,17 @@
 # Checks
 
-The standards are in [AGENTS.md](../AGENTS.md); this page says how to check them. Everything is light on purpose: one script gate in CI, the rest by hand.
+The standards are in [AGENTS.md](../AGENTS.md); this page says how to check them. Everything is light on purpose: a few script gates in CI, the rest by hand.
 
 ## Gates (run before every pull request)
 
 | Gate                   | Command                  | Where                            |
 | ---------------------- | ------------------------ | -------------------------------- |
 | Build                  | `pnpm run build`         | CI (`build.yml`) and locally     |
+| Tests                  | `pnpm test`              | CI and locally                   |
 | Formatting             | `pnpm run format:check`  | CI and locally                   |
 | HTML validity and a11y | `pnpm run validate:html` | CI (after the build) and locally |
 
-`validate:html` runs `html-validate` over `dist/**/*.html` with the recommended and accessibility rule sets ([.htmlvalidate.json](../.htmlvalidate.json)). It needs a fresh `pnpm run build` first. It fails the build workflow on any error.
+`validate:html` runs `html-validate` over `dist/**/*.html` with the recommended and accessibility rule sets ([.htmlvalidate.json](../.htmlvalidate.json)). It needs a fresh `pnpm run build` first. It fails the build workflow on any error. CI also builds with `PREVIEW_ALL=1` and validates that output first, so drafts and future-dated posts are checked ([publishing](publishing.md)).
 
 ## axe (by hand, no dependency committed)
 
@@ -77,7 +78,7 @@ Repeat before each pull request that touches dependencies, and at least monthly.
 | `actions/checkout`              | v4.4.0                        | v7.0.1    | Majors v5 to v7: Node 24 runtime, credentials stored in a separate file, ESM. No input we use changed.                                                                                                                                                                                           |
 | `actions/setup-node`            | v4.4.0                        | v7.2.0    | Majors v5 to v7: Node 24 runtime, automatic cache only for npm (pnpm needs `cache: pnpm`, which we set) , new cache outputs.                                                                                                                                                                     |
 | `actions/upload-artifact`       | v4.6.2                        | v7.0.2    | Majors v5 to v7: Node 24 runtime, ESM, optional unzipped single-file upload (`archive: false`, not used).                                                                                                                                                                                        |
-| `actions/upload-pages-artifact` | v3.0.1                        | v5.0.1    | Majors v4 and v5: uses upload-artifact v7, new `include-hidden-files` input. Used only by the inert deploy workflow.                                                                                                                                                                             |
+| `actions/upload-pages-artifact` | v3.0.1                        | v5.0.1    | Majors v4 and v5: uses upload-artifact v7, new `include-hidden-files` input. Used only by the deploy workflow.                                                                                                                                                                                   |
 | `pnpm/action-setup`             | v6.1.1                        | v6.1.1    | Current (newest tag, commit 73e4699).                                                                                                                                                                                                                                                            |
-| `actions/deploy-pages`          | v4.0.5                        | v5.0.1    | Major v5: Node 24 runtime. Inert deploy workflow, not exercised.                                                                                                                                                                                                                                 |
+| `actions/deploy-pages`          | v4.0.5                        | v5.0.1    | Major v5: Node 24 runtime. Used only by the deploy workflow.                                                                                                                                                                                                                                     |
 | Node                            | `>=22.23.4` in `package.json` | unchanged | CI resolves the newest 22.x (22.24.0). Node 22 enters end of life on 2027-04-30; Node 24 (24.24.0, maintenance since 2026-10-20, end of life 2028-04-30) and Node 26 (26.15.1, LTS, EOL 2029-04-30) are current. Moving the minimum is an owner decision because it forces a local Node upgrade. |

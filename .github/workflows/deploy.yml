@@ -1,13 +1,22 @@
 name: deploy
 
 # The owner enables deployment by setting DEPLOY_ENABLED to true at cut-over.
+# Every push to master deploys. The daily schedule is there only so that future-dated posts
+# appear; manual dispatch is the fallback (docs/publishing.md).
 on:
+  push:
+    branches: [master]
+  schedule:
+    # 03:17 UTC: away from the start of the hour, when GitHub delays or drops runs.
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: pages
+  # Per ref: a run started from another branch deploys nothing and must not replace a waiting
+  # master run.
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +33,9 @@ jobs:
         run: test "$GITHUB_REF" = refs/heads/master && test "$DEPLOY_ENABLED" = true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The tip of master, not the commit that queued the run: GitHub does not guarantee
+          # the order of queued runs, and an older one must not publish an older site.
+          ref: master
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
